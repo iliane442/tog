@@ -577,7 +577,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="OursDeLaPlaine" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(2100.0, 1100.0)
+position = Vector2(2144, 1120)
 nom = "Lapahn de la plaine"
 pv_max = 700
 degats_attaque = 38

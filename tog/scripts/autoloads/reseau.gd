@@ -3219,6 +3219,8 @@ func reviver_rencontre(cle: String) -> void:
 	var ennemi := scene.get_node_or_null(cle)
 	if ennemi == null or not is_instance_valid(ennemi):
 		return
+	if not ennemi.visible and ennemi.has_method("reinitialiser_patrouille"):
+		ennemi.reinitialiser_patrouille()
 	ennemi.show()
 	ennemi.set("pv", int(ennemi.get("pv_max")))
 	var zone := ennemi.get_node_or_null("ZoneDetection")

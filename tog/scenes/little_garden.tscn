@@ -580,7 +580,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="RamasseurDeLaJungle" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(2200.0, 1800.0)
+position = Vector2(2208, 1824)
 nom = "Agent de Baroque Works"
 pv_max = 640
 degats_attaque = 35

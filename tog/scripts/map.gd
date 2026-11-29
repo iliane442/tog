@@ -88,6 +88,7 @@ func _ready() -> void:
 			"niveau_personnalise": ennemi.niveau_personnalise,
 			"texture_personnalisee": ennemi.texture_personnalisee,
 			"groupe": ennemi.groupe,
+			"rayon_patrouille": ennemi.rayon_patrouille,
 			"quetes_a_progresser": ennemi.quetes_a_progresser,
 		}
 		_surveille_renfort(ennemi, donnees)

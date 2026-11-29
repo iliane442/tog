@@ -303,6 +303,9 @@ func rejoindre_interaction(destination: Vector2, action: Callable) -> void:
 	if _en_deplacement:
 		_action_arrivee = action
 
+func interaction_en_cours(action: Callable) -> bool:
+	return _en_deplacement and _action_arrivee == action
+
 func _aller_vers(destination: Vector2) -> void:
 	_arreter_exploration()
 	if _sol == null or not _navigation.region.has_area():

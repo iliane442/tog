@@ -715,7 +715,7 @@ texture_personnalisee = ExtResource("sprite_ile_arlong")
 attaques_par_tour = 3
 
 [node name="LaCompteuse" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(3264.0, 1980.0)
+position = Vector2(3296, 1952)
 nom = "Pélagie, la Compteuse"
 pv_max = 380
 degats_attaque = 28

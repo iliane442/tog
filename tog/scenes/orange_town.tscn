@@ -890,7 +890,7 @@ groupe = "crabes_du_ressac"
 texture_personnalisee = ExtResource("sprite_ile_crabe_cotier")
 
 [node name="CrabeDuBancDeSable" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(1164.800, 2374.400)
+position = Vector2(1184, 2400)
 nom = "Crabe du banc de sable"
 pv_max = 95
 degats_attaque = 11

@@ -542,7 +542,7 @@ groupe = "remorqueurs_vigie"
 texture_personnalisee = ExtResource("sprite_ile_remorqueur_vigie")
 
 [node name="RemorqueurDuCol" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(1000.0, 900.0)
+position = Vector2(1120, 800)
 nom = "Gabier de la Vigie"
 pv_max = 480
 degats_attaque = 30
