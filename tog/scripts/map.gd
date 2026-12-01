@@ -6,6 +6,8 @@ const ESCALE_NAVIRES := preload("res://scripts/world/escale_navires.gd")
 @export var renouveler_rencontres := true
 @export var mouillage_chaloupe := Vector2.INF
 @export var quai_chaloupe := Vector2.INF
+@export var texture_chaloupe: Texture2D
+@export var revenir_au_quai_hors_sol := false
 
 @onready var notification: PanelContainer = $CarteFushia/Notification
 @onready var texte_notification: Label = $CarteFushia/Notification/Texte
@@ -36,17 +38,23 @@ func _enter_tree() -> void:
 		_scene_arrivee = ""
 		_point_arrivee = &""
 		_position_arrivee = Vector2.INF
+		if revenir_au_quai_hors_sol:
+			_replacer_au_quai_si_hors_sol()
 	else:
 		# retour sur une map sans arrivée précise (lancement du jeu,
 		# reconnexion) : le joueur reprend sa dernière position
 		# mémorisée sur cette carte
-		var reprendre_au_port := scene_file_path == Personnage.PORT_NAVIRE_DEFAUT \
+		var reprendre_au_port := revenir_au_quai_hors_sol or scene_file_path == Personnage.PORT_NAVIRE_DEFAUT \
 			or scene_file_path == "res://scenes/fushia.tscn"
-		if Reseau.appliquer_position_memorisee(scene_file_path, $player) and reprendre_au_port \
-				and quai_chaloupe.is_finite():
-			var sol: TileMapLayer = $ground
-			if sol.get_cell_source_id(sol.local_to_map(sol.to_local($player.global_position))) == -1:
-				$player.position = quai_chaloupe
+		if Reseau.appliquer_position_memorisee(scene_file_path, $player) and reprendre_au_port:
+			_replacer_au_quai_si_hors_sol()
+
+func _replacer_au_quai_si_hors_sol() -> void:
+	if not quai_chaloupe.is_finite():
+		return
+	var sol: TileMapLayer = $ground
+	if sol.get_cell_source_id(sol.local_to_map(sol.to_local($player.global_position))) == -1:
+		$player.position = quai_chaloupe
 
 func _ready() -> void:
 	Navires.decouvrir_port(scene_file_path)
@@ -55,7 +63,8 @@ func _ready() -> void:
 	var terrain := get_node_or_null("TerrainZone")
 	if terrain != null:
 		var mini_carte := $CarteFushia/PanneauCarte/Marges/Colonne/Carte
-		mini_carte.texture = terrain.apercu
+		if mini_carte.texture == null:
+			mini_carte.texture = terrain.apercu
 		mini_carte.dimensions_monde = terrain.dimensions_monde()
 	CartesTresor.dessiner_sur_carte.call_deferred()
 	if not Personnage.perso_cree:
@@ -99,7 +108,7 @@ func _installer_chaloupe() -> void:
 	var port := ESCALE_NAVIRES.new()
 	port.name = "EscaleNavires"
 	add_child(port)
-	port.installer(self, quai_chaloupe, mouillage_chaloupe)
+	port.installer(self, quai_chaloupe, mouillage_chaloupe, texture_chaloupe)
 
 func rejoindre_zone(fichier: String, arrivee: StringName, position_arrivee := Vector2.INF) -> void:
 	if _changement_zone or get_tree().paused or $CombatManager.en_combat:

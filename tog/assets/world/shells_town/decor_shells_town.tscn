@@ -1,0 +1,237 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/shells_town/terrain/terrain_shells_town.tscn" id="terrain"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/marine/forteresse.png" id="forteresse"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/marine/statue_morgan.png" id="statue_morgan"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/marine/fanion.png" id="fanion"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/port/ferry.png" id="ferry"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/port/borne.png" id="borne"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/port/lanterne.png" id="lanterne"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/port/panneau.png" id="panneau"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/port/caisses.png" id="caisses"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/ville/entrepot.png" id="entrepot"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/ville/taverne.png" id="taverne"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/ville/maison_ancre.png" id="maison_ancre"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/ville/maison_ardoise.png" id="maison_ardoise"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/ville/etal.png" id="etal"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/ville/fontaine_coquillage.png" id="fontaine_coquillage"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/nature/grange.png" id="grange"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/nature/buisson_littoral.png" id="buisson_littoral"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/ville/entrepot_ouest.png" id="entrepot_ouest"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/ville/maison_ardoise_ouest.png" id="maison_ardoise_ouest"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/ville/maison_ardoise_nord.png" id="maison_ardoise_nord"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/ville/taverne_nord.png" id="taverne_nord"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/ville/taverne_ouest.png" id="taverne_ouest"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/ville/maison_ancre_nord.png" id="maison_ancre_nord"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/ville/etal_nord.png" id="etal_nord"]
+
+[node name="DecorShellsTown" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+
+[node name="Terrain" parent="." instance=ExtResource("terrain")]
+
+[node name="Marine" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Forteresse" type="Sprite2D" parent="Marine"]
+position = Vector2(2397, 948)
+scale = Vector2(1.307547, 1.307547)
+texture = ExtResource("forteresse")
+offset = Vector2(0, -343)
+
+[node name="StatueMorgan" type="Sprite2D" parent="Marine"]
+position = Vector2(3198, 1293)
+scale = Vector2(0.955994, 0.955994)
+texture = ExtResource("statue_morgan")
+offset = Vector2(0, -224)
+
+[node name="FanionGauche" type="Sprite2D" parent="Marine"]
+position = Vector2(2211, 1425)
+scale = Vector2(0.723214, 0.723214)
+texture = ExtResource("fanion")
+offset = Vector2(0, -88)
+
+[node name="FanionDroit" type="Sprite2D" parent="Marine"]
+position = Vector2(2715, 1425)
+scale = Vector2(0.723214, 0.723214)
+texture = ExtResource("fanion")
+offset = Vector2(0, -88)
+
+[node name="Port" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Ferry" type="Sprite2D" parent="Port"]
+position = Vector2(411, 2037)
+scale = Vector2(1.506608, 1.506608)
+texture = ExtResource("ferry")
+offset = Vector2(0, -173)
+
+[node name="BorneNord" type="Sprite2D" parent="Port"]
+position = Vector2(786, 1632)
+scale = Vector2(0.661017, 0.661017)
+texture = ExtResource("borne")
+offset = Vector2(0, -22.5)
+
+[node name="BorneFerry" type="Sprite2D" parent="Port"]
+position = Vector2(801, 1920)
+scale = Vector2(0.711864, 0.711864)
+texture = ExtResource("borne")
+offset = Vector2(0, -22.5)
+
+[node name="BorneSud" type="Sprite2D" parent="Port"]
+position = Vector2(900, 2166)
+scale = Vector2(0.711864, 0.711864)
+texture = ExtResource("borne")
+offset = Vector2(0, -22.5)
+
+[node name="LanterneDuQuai" type="Sprite2D" parent="Port"]
+position = Vector2(873, 1755)
+scale = Vector2(0.625, 0.625)
+texture = ExtResource("lanterne")
+offset = Vector2(0, -53.5)
+
+[node name="PanneauDuQuai" type="Sprite2D" parent="Port"]
+position = Vector2(906, 2004)
+scale = Vector2(0.778846, 0.778846)
+texture = ExtResource("panneau")
+offset = Vector2(0, -64.5)
+
+[node name="CaissesQuaiNord" type="Sprite2D" parent="Port"]
+position = Vector2(282, 1320)
+scale = Vector2(0.789474, 0.789474)
+texture = ExtResource("caisses")
+offset = Vector2(0, -62.5)
+
+[node name="CaissesEmbarcadere" type="Sprite2D" parent="Port"]
+position = Vector2(921, 2178)
+scale = Vector2(0.868421, 0.868421)
+texture = ExtResource("caisses")
+offset = Vector2(0, -62.5)
+
+[node name="CaissesQuaiSud" type="Sprite2D" parent="Port"]
+position = Vector2(780, 2550)
+scale = Vector2(0.842105, 0.842105)
+texture = ExtResource("caisses")
+offset = Vector2(0, -62.5)
+
+[node name="Ville" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="EntrepotDuQuai" type="Sprite2D" parent="Ville"]
+position = Vector2(939, 1515)
+scale = Vector2(0.877500, 0.877500)
+texture = ExtResource("entrepot_ouest")
+offset = Vector2(0, -102)
+
+[node name="TaverneDuQuai" type="Sprite2D" parent="Ville"]
+position = Vector2(1167, 1836)
+scale = Vector2(1.119122, 1.119122)
+texture = ExtResource("taverne")
+offset = Vector2(0, -188)
+
+[node name="MaisonAncre" type="Sprite2D" parent="Ville"]
+position = Vector2(1533, 1848)
+scale = Vector2(1.154605, 1.154605)
+texture = ExtResource("maison_ancre")
+offset = Vector2(0, -197)
+
+[node name="HangarDuHautQuai" type="Sprite2D" parent="Ville"]
+position = Vector2(495, 1284)
+scale = Vector2(0.847458, 0.847458)
+texture = ExtResource("entrepot")
+offset = Vector2(0, -121)
+
+[node name="MaisonEscalier" type="Sprite2D" parent="Ville"]
+position = Vector2(2970, 1872)
+scale = Vector2(0.894602, 0.894602)
+texture = ExtResource("maison_ardoise_ouest")
+offset = Vector2(0, -225.5)
+
+[node name="ComptoirDuMarche" type="Sprite2D" parent="Ville"]
+position = Vector2(3306, 1902)
+scale = Vector2(1.065903, 1.065903)
+texture = ExtResource("maison_ardoise")
+offset = Vector2(0, -160)
+
+[node name="MaisonRueEst" type="Sprite2D" parent="Ville"]
+position = Vector2(3768, 1926)
+scale = Vector2(1.043887, 1.043887)
+texture = ExtResource("taverne")
+offset = Vector2(0, -188)
+
+[node name="MaisonQuaiSud" type="Sprite2D" parent="Ville"]
+position = Vector2(1218, 2298)
+scale = Vector2(0.894602, 0.894602)
+texture = ExtResource("maison_ardoise_nord")
+offset = Vector2(0, -168)
+
+[node name="MaisonSud" type="Sprite2D" parent="Ville"]
+position = Vector2(1542, 2391)
+scale = Vector2(0.732648, 0.732648)
+texture = ExtResource("maison_ardoise_ouest")
+offset = Vector2(0, -225.5)
+flip_h = true
+
+[node name="MaisonSurLesChamps" type="Sprite2D" parent="Ville"]
+position = Vector2(1959, 2424)
+scale = Vector2(0.863753, 0.863753)
+texture = ExtResource("taverne_nord")
+offset = Vector2(0, -224.5)
+
+[node name="MaisonFontaine" type="Sprite2D" parent="Ville"]
+position = Vector2(3522, 2367)
+scale = Vector2(0.910026, 0.910026)
+texture = ExtResource("taverne_ouest")
+offset = Vector2(0, -192.5)
+
+[node name="MaisonRouteEst" type="Sprite2D" parent="Ville"]
+position = Vector2(3852, 2361)
+scale = Vector2(0.832905, 0.832905)
+texture = ExtResource("maison_ancre_nord")
+offset = Vector2(0, -236.5)
+
+[node name="EtalNordOuest" type="Sprite2D" parent="Ville"]
+position = Vector2(2289, 1965)
+scale = Vector2(0.974453, 0.974453)
+texture = ExtResource("etal")
+offset = Vector2(0, -112)
+
+[node name="EtalNordEst" type="Sprite2D" parent="Ville"]
+position = Vector2(2661, 1956)
+scale = Vector2(0.974453, 0.974453)
+texture = ExtResource("etal")
+offset = Vector2(0, -112)
+
+[node name="EtalSudOuest" type="Sprite2D" parent="Ville"]
+position = Vector2(2214, 2133)
+scale = Vector2(0.732648, 0.732648)
+texture = ExtResource("etal_nord")
+offset = Vector2(0, -182)
+
+[node name="Fontaine" type="Sprite2D" parent="Ville"]
+position = Vector2(2922, 2190)
+scale = Vector2(0.889831, 0.889831)
+texture = ExtResource("fontaine_coquillage")
+offset = Vector2(0, -139)
+
+[node name="Nature" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Grange" type="Sprite2D" parent="Nature"]
+position = Vector2(4050, 2742)
+scale = Vector2(0.973856, 0.973856)
+texture = ExtResource("grange")
+offset = Vector2(0, -163.5)
+
+[node name="BuissonPlace" type="Sprite2D" parent="Nature"]
+position = Vector2(3153, 2319)
+scale = Vector2(0.920455, 0.920455)
+texture = ExtResource("buisson_littoral")
+offset = Vector2(0, -51)
+
+[node name="BuissonQuai" type="Sprite2D" parent="Nature"]
+position = Vector2(1092, 2469)
+scale = Vector2(0.767045, 0.767045)
+texture = ExtResource("buisson_littoral")
+offset = Vector2(0, -51)

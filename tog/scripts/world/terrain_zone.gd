@@ -21,6 +21,7 @@ const SHADER_SOL := preload("res://assets/shaders/terrain_zone.gdshader")
 @export var littoral := false
 @export var emprises_decors: Array[Rect2i] = []
 @export var shader_terrain: Shader = SHADER_SOL
+@export var illustration: Texture2D
 @export var dallage: Texture2D
 @export var maconnerie: Texture2D
 @export var fond_arene: Texture2D
@@ -71,6 +72,12 @@ func _construire_textures() -> PackedByteArray:
 				hauteurs[_index(case_sol)] = -1
 			else:
 				file.append(case_sol)
+	if illustration != null:
+		apercu = illustration
+		material = null
+		queue_redraw()
+		return codes
+
 	# Distance au pied de la pente, utilisée pour éclairer les crêtes.
 	var cadre := Rect2i(Vector2i.ZERO, _dimensions)
 	var debut := 0
@@ -135,4 +142,8 @@ func _planter_arbre(paysage: Node2D, case_sol: Vector2i, hasard: RandomNumberGen
 	paysage.add_child(arbre)
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, dimensions_monde()), Color.WHITE)
+	var cadre := Rect2(Vector2.ZERO, dimensions_monde())
+	if illustration != null:
+		draw_texture_rect(illustration, cadre, false)
+	else:
+		draw_rect(cadre, Color.WHITE)

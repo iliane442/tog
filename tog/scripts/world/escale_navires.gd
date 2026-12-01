@@ -10,7 +10,7 @@ var _sprite: Sprite2D
 var _etiquette_chaloupe: Label
 var _dialogue: AcceptDialog
 
-func installer(carte: Node, quai: Vector2, mouillage: Vector2) -> void:
+func installer(carte: Node, quai: Vector2, mouillage: Vector2, texture_chaloupe: Texture2D = null) -> void:
 	_scene = carte
 	_quai = quai
 	global_position = mouillage
@@ -18,7 +18,7 @@ func installer(carte: Node, quai: Vector2, mouillage: Vector2) -> void:
 	add_to_group("entites_minicarte")
 
 	_sprite = Sprite2D.new()
-	_sprite.texture = CHALOUPE
+	_sprite.texture = texture_chaloupe if texture_chaloupe != null else CHALOUPE
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite.scale = Vector2.ONE * 0.86
 	add_child(_sprite)
