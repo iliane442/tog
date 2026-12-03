@@ -189,7 +189,11 @@ func _dessiner_pointe(point: Vector2, rayon: float, couleur: Color, losange: boo
 
 func _position_carte(position_monde: Vector2) -> Vector2:
 	var point: Vector2 = position_vers_plan.call(position_monde) if position_vers_plan.is_valid() else position_monde
-	return point / dimensions_monde * size
+	var taille := size
+	if stretch_mode == STRETCH_KEEP_ASPECT_CENTERED and texture != null:
+		var format_texture := texture.get_size()
+		taille = format_texture * minf(size.x / format_texture.x, size.y / format_texture.y)
+	return (size - taille) * 0.5 + point / dimensions_monde * taille
 
 func _get_tooltip(point: Vector2) -> String:
 	var proches: Array[Dictionary] = []

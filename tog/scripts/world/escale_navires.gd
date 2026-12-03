@@ -47,7 +47,7 @@ func _unhandled_input(evenement: InputEvent) -> void:
 	if not (evenement is InputEventMouseButton and evenement.pressed and evenement.button_index == MOUSE_BUTTON_LEFT):
 		return
 	var survol := _sprite.get_rect().grow(8).has_point(_sprite.get_local_mouse_position()) \
-		or _etiquette_chaloupe.get_global_rect().grow(6).has_point(get_global_mouse_position())
+		or Rect2(Vector2.ZERO, _etiquette_chaloupe.size).grow(6).has_point(_etiquette_chaloupe.get_local_mouse_position())
 	if survol and approcher():
 		get_viewport().set_input_as_handled()
 

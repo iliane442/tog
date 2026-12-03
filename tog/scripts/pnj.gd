@@ -70,7 +70,7 @@ func _clic_sur_pnj(point: Vector2) -> bool:
 		Vector2(-largeur_zone_clic / 2.0, -hauteur_zone_clic + 20.0),
 		Vector2(largeur_zone_clic, hauteur_zone_clic)
 	)
-	return zone.has_point(point - global_position)
+	return zone.has_point(to_local(point))
 
 # Détermine la quête à proposer : la première de la chaîne qui n'est ni déjà
 # en cours ni terminée (y compris lors d'une session précédente).

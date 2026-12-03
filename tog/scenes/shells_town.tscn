@@ -17,12 +17,15 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ennemis/officier_marine.png" id="officier"]
 
 [ext_resource type="PackedScene" path="res://scenes/pnj_marchand.tscn" id="MarchandPnj"]
+[ext_resource type="Script" path="res://scripts/world/shells_town.gd" id="Projection"]
+[ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
 [sub_resource type="CircleShape2D" id="RayonDialogue"]
 radius = 47.0
 
 [node name="ShellsTown" instance=ExtResource("Zone")]
-mouillage_chaloupe = Vector2(585, 2367)
-quai_chaloupe = Vector2(608, 2528)
+script = ExtResource("Projection")
+mouillage_chaloupe = Vector2(2588, 2902)
+quai_chaloupe = Vector2(2784, 2912)
 texture_chaloupe = ExtResource("Chaloupe")
 revenir_au_quai_hors_sol = true
 
@@ -32,42 +35,57 @@ script = ExtResource("Terrain")
 geometrie = NodePath("../Paysage/DecorShellsTown/Terrain")
 
 [node name="player" parent="." index="5"]
-position = Vector2(992, 1888)
+position = Vector2(3104, 2656)
 
 [node name="Titre" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="0"]
 text = "Shells Town"
 
 [node name="Carte" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="1"]
-reperes = Dictionary[Vector2, String]({Vector2(992, 1888): "Quai de Shells Town", Vector2(800, 1696): "Ferry pour Orange Town", Vector2(2528, 2144): "Place du Marché", Vector2(2528, 928): "Base de la Marine", Vector2(4256, 608): "Forêt de l’Est", Vector2(2528, 2656): "Champs du Sud"})
+reperes = Dictionary[Vector2, String]({Vector2(3104, 2656): "Quai de Shells Town", Vector2(3360, 2720): "Ferry pour Orange Town", Vector2(2528, 2144): "Place du Marché", Vector2(2400, 1120): "Base de la Marine", Vector2(4256, 608): "Forêt de l’Est", Vector2(2464, 2592): "Champs du Sud"})
 
 [node name="DepuisFushia" type="Marker2D" parent="Arrivees"]
-position = Vector2(992, 1888)
+position = Vector2(3104, 2656)
 
 [node name="DepuisOrangeTown" type="Marker2D" parent="Arrivees"]
-position = Vector2(928, 1952)
+position = Vector2(3296, 2656)
+
+[node name="DepuisBaseMarine" type="Marker2D" parent="Arrivees"]
+position = Vector2(2464, 1184)
+
+[node name="VersBaseMarine" type="Area2D" parent="."]
+position = Vector2(2400, 1120)
+collision_layer = 0
+monitoring = false
+monitorable = false
+script = ExtResource("Passage")
+destination = "res://scenes/donjon_morgan.tscn"
+arrivee = &"DepuisShellsTown"
+zone_clic = Rect2(7, -325, 182, 318)
+
+[node name="Etiquette" type="Label" parent="VersBaseMarine"]
+z_index = 24
+offset_left = -38.0
+offset_top = -139.0
+offset_right = 234.0
+offset_bottom = -109.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.67, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.10, 0.07, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 19
+text = "Entrer dans la base"
+horizontal_alignment = 1
 
 [node name="MarchandAmbulant" parent="." instance=ExtResource("MarchandPnj")]
-position = Vector2(1120, 1888)
+position = Vector2(2592, 2464)
 
 [node name="CapitaineBrise" parent="." instance=ExtResource("FerryOrange")]
-position = Vector2(800, 1696)
+position = Vector2(3360, 2720)
 
 [node name="capitaine_ferry" parent="." instance=ExtResource("Capitaine")]
-position = Vector2(800, 2016)
+position = Vector2(2912, 2656)
 
 [node name="DecorShellsTown" parent="Paysage" instance=ExtResource("Decor")]
-
-[node name="PanneauDuQuai" parent="Paysage/DecorShellsTown/Port" index="5"]
-visible = false
-
-[node name="CaissesQuaiNord" parent="Paysage/DecorShellsTown/Port" index="6"]
-visible = false
-
-[node name="CaissesEmbarcadere" parent="Paysage/DecorShellsTown/Port" index="7"]
-visible = false
-
-[node name="CaissesQuaiSud" parent="Paysage/DecorShellsTown/Port" index="8"]
-visible = false
 
 [node name="Coby" type="Node2D" parent="." groups=["pnj_fushia"]]
 position = Vector2(1504, 1888)
@@ -76,7 +94,7 @@ largeur_zone_clic = 88.0
 hauteur_zone_clic = 120.0
 chain_quetes = Array[String](["shells_patrouille", "shells_morgan"])
 nom_affiche = "Coby"
-paroles = "Morgan s'est proclamé roi de cette base, et personne n'ose le contredire. Sa patrouille rôde entre la rue et l'esplanade. Repousse-la d'abord. Ensuite... il faudra bien que quelqu'un lui rende son galon. Ça ne sera pas moi."
+paroles = "La patrouille de Morgan rôde sur l’esplanade. Repousse-la d’abord. Morgan s’est retranché dans la base derrière le rempart. Il faudra passer la garnison pour le trouver dans sa salle de commandement."
 
 [node name="Sprite2D" type="Sprite2D" parent="Coby"]
 position = Vector2(0, -55)
@@ -134,7 +152,7 @@ text = "Lise du marché"
 horizontal_alignment = 1
 
 [node name="PanneauDuQuai" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(928, 2016)
+position = Vector2(2720, 2592)
 script = ExtResource("PointFushia")
 titre = "Quai de Shells Town"
 description = "« Le port de Shells Town dessert tout l'East Blue. Marins en permission : présenter son grade à la base. Contrevenants : quatre heures de quai. »"
@@ -184,10 +202,10 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanneauDeLaBase" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2208, 1312)
+position = Vector2(1824, 1184)
 script = ExtResource("PointFushia")
 titre = "Esplanade de la Marine"
-description = "« Base navale de Shells Town. Accès interdit aux personnes non accréditées. Le capitaine Morgan veille sur la ville. La ville veille sur ses arêtes. »"
+description = "« Base navale de Shells Town. Le quartier général se trouve derrière le rempart. Cliquez sur sa porte pour entrer. La garnison tient la grille qui mène à la salle de commandement. »"
 quete = "shells_panneaux"
 
 [node name="Sprite2D" type="Sprite2D" parent="PanneauDeLaBase"]
@@ -209,7 +227,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="CaissesDuQuaiNord" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(288, 1312)
+position = Vector2(2720, 2656)
 script = ExtResource("PointFushia")
 titre = "Caisses de ravitaillement"
 description = ""
@@ -236,7 +254,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="CaissesDeLEmbarcadere" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(928, 2144)
+position = Vector2(3360, 2848)
 script = ExtResource("PointFushia")
 titre = "Caisses de ravitaillement"
 description = ""
@@ -263,7 +281,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="CaissesDuQuaiSud" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(800, 2528)
+position = Vector2(2848, 2912)
 script = ExtResource("PointFushia")
 titre = "Caisses de ravitaillement"
 description = ""
@@ -289,20 +307,9 @@ theme_override_font_sizes/font_size = 15
 text = ""
 horizontal_alignment = 1
 
-[node name="CapitaineMorgan" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(2528, 928)
-nom = "Capitaine Morgan"
-pv_max = 230
-degats_attaque = 17
-portee_attaque = 2
-quetes_a_progresser = Array[String](["shells_morgan"])
-mob_id = 4
-groupe = "morgan"
-niveau_personnalise = 12
-texture_personnalisee = ExtResource("officier")
-
 [node name="MarinPatrouilleOuest" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(1824, 1056)
+position = Vector2(1696, 1184)
+rayon_patrouille = 24.0
 nom = "Marin de la patrouille"
 pv_max = 70
 degats_attaque = 8
@@ -314,7 +321,8 @@ niveau_personnalise = 5
 texture_personnalisee = ExtResource("moussaillon")
 
 [node name="MarinPatrouilleEst" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(2848, 1056)
+position = Vector2(2860, 1184)
+rayon_patrouille = 40.0
 nom = "Marin de la patrouille"
 pv_max = 70
 degats_attaque = 8
@@ -326,7 +334,8 @@ niveau_personnalise = 5
 texture_personnalisee = ExtResource("moussaillon")
 
 [node name="SergentDeMorgan" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(2592, 1312)
+position = Vector2(2640, 1232)
+rayon_patrouille = 24.0
 nom = "Sergent de Morgan"
 pv_max = 110
 degats_attaque = 12
@@ -360,7 +369,7 @@ groupe = "meute_est"
 niveau_personnalise = 2
 
 [node name="CerfDesChamps" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(2528, 2656)
+position = Vector2(2464, 2592)
 nom = "Cerf des champs"
 pv_max = 75
 degats_attaque = 9

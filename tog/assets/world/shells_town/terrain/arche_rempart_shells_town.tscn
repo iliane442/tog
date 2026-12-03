@@ -1,0 +1,409 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/terrain/paves.png" id="paves"]
+
+[node name="ArcheDuRempart" type="Node2D"]
+z_as_relative = false
+z_index = 478
+
+[node name="Maconnerie" type="Node2D" parent="."]
+
+[node name="RetourEst" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 48, 0, 48, 120, 0, 120)
+color = Color(0.65, 0.57, 0.465, 1)
+polygon = PackedVector2Array(-71.744, -295.744, -71.744, -239.744, 168, 0, 168, -56)
+
+[node name="Arc1" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 11.129, 0, 11.129, 13.4, 0, 13.4)
+color = Color(0.95, 0.83, 0.66, 1)
+polygon = PackedVector2Array(-248.846, -153.846, -274.896, -193.468, -251.819, -170.391, -225.769, -130.769)
+
+[node name="Raccord1" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 11.129, 0, 11.129, 22, 0, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-334.744, -239.744, -321.172, -239.744, -274.896, -193.468, -248.846, -153.846)
+
+[node name="Arc2" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(13.571, 0, 24.7, 0, 24.7, 13.4, 13.571, 13.4)
+color = Color(0.875, 0.77, 0.611, 1)
+polygon = PackedVector2Array(-274.896, -193.468, -275.538, -207.681, -252.461, -184.604, -251.819, -170.391)
+
+[node name="Raccord2" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(13.571, 0, 24.7, 0, 24.7, 22, 13.571, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-321.172, -239.744, -307.601, -239.744, -275.538, -207.681, -274.896, -193.468)
+
+[node name="Arc3" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(27.143, 0, 38.271, 0, 38.271, 13.4, 27.143, 13.4)
+color = Color(0.95, 0.83, 0.66, 1)
+polygon = PackedVector2Array(-275.538, -207.681, -271.259, -216.973, -248.182, -193.896, -252.461, -184.604)
+
+[node name="Raccord3" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(27.143, 0, 38.271, 0, 38.271, 22, 27.143, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-307.601, -239.744, -294.029, -239.744, -271.259, -216.973, -275.538, -207.681)
+
+[node name="Arc4" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(40.714, 0, 51.843, 0, 51.843, 13.4, 40.714, 13.4)
+color = Color(0.875, 0.77, 0.611, 1)
+polygon = PackedVector2Array(-271.259, -216.973, -264.061, -223.347, -240.984, -200.27, -248.182, -193.896)
+
+[node name="Raccord4" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(40.714, 0, 51.843, 0, 51.843, 22, 40.714, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-294.029, -239.744, -280.458, -239.744, -264.061, -223.347, -271.259, -216.973)
+
+[node name="Arc5" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(54.286, 0, 65.414, 0, 65.414, 13.4, 54.286, 13.4)
+color = Color(0.95, 0.83, 0.66, 1)
+polygon = PackedVector2Array(-264.061, -223.347, -254.706, -227.563, -231.629, -204.486, -240.984, -200.27)
+
+[node name="Raccord5" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(54.286, 0, 65.414, 0, 65.414, 22, 54.286, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-280.458, -239.744, -266.886, -239.744, -254.706, -227.563, -264.061, -223.347)
+
+[node name="Arc6" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(67.857, 0, 78.986, 0, 78.986, 13.4, 67.857, 13.4)
+color = Color(0.875, 0.77, 0.611, 1)
+polygon = PackedVector2Array(-254.706, -227.563, -243.552, -229.98, -220.475, -206.903, -231.629, -204.486)
+
+[node name="Raccord6" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(67.857, 0, 78.986, 0, 78.986, 22, 67.857, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-266.886, -239.744, -253.315, -239.744, -243.552, -229.98, -254.706, -227.563)
+
+[node name="Arc7" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(81.429, 0, 92.557, 0, 92.557, 13.4, 81.429, 13.4)
+color = Color(0.95, 0.83, 0.66, 1)
+polygon = PackedVector2Array(-243.552, -229.98, -230.769, -230.769, -207.692, -207.692, -220.475, -206.903)
+
+[node name="Raccord7" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(81.429, 0, 92.557, 0, 92.557, 22, 81.429, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-253.315, -239.744, -239.744, -239.744, -230.769, -230.769, -243.552, -229.98)
+
+[node name="SousFace8" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 11.536, 0, 11.536, 42, 0, 42)
+color = Color(0.571, 0.48, 0.38, 1)
+polygon = PackedVector2Array(-207.692, -263.692, -193.332, -262.903, -193.332, -206.903, -207.692, -207.692)
+
+[node name="Arc8" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(95, 0, 106.129, 0, 106.129, 13.4, 95, 13.4)
+color = Color(0.875, 0.77, 0.611, 1)
+polygon = PackedVector2Array(-230.769, -230.769, -216.409, -229.98, -193.332, -206.903, -207.692, -207.692)
+
+[node name="Raccord8" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(95, 0, 106.129, 0, 106.129, 22, 95, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-239.744, -239.744, -226.172, -239.744, -216.409, -229.98, -230.769, -230.769)
+
+[node name="SousFace9" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 11.536, 0, 11.536, 42, 0, 42)
+color = Color(0.571, 0.48, 0.38, 1)
+polygon = PackedVector2Array(-193.332, -262.903, -177.343, -260.486, -177.343, -204.486, -193.332, -206.903)
+
+[node name="Arc9" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(108.571, 0, 119.7, 0, 119.7, 13.4, 108.571, 13.4)
+color = Color(0.95, 0.83, 0.66, 1)
+polygon = PackedVector2Array(-216.409, -229.98, -200.42, -227.563, -177.343, -204.486, -193.332, -206.903)
+
+[node name="Raccord9" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(108.571, 0, 119.7, 0, 119.7, 22, 108.571, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-226.172, -239.744, -212.601, -239.744, -200.42, -227.563, -216.409, -229.98)
+
+[node name="SousFace10" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 11.536, 0, 11.536, 42, 0, 42)
+color = Color(0.571, 0.48, 0.38, 1)
+polygon = PackedVector2Array(-177.343, -260.486, -159.556, -256.27, -159.556, -200.27, -177.343, -204.486)
+
+[node name="Arc10" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(122.143, 0, 133.271, 0, 133.271, 13.4, 122.143, 13.4)
+color = Color(0.875, 0.77, 0.611, 1)
+polygon = PackedVector2Array(-200.42, -227.563, -182.632, -223.347, -159.556, -200.27, -177.343, -204.486)
+
+[node name="Raccord10" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(122.143, 0, 133.271, 0, 133.271, 22, 122.143, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-212.601, -239.744, -199.029, -239.744, -182.632, -223.347, -200.42, -227.563)
+
+[node name="SousFace11" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 11.536, 0, 11.536, 42, 0, 42)
+color = Color(0.571, 0.48, 0.38, 1)
+polygon = PackedVector2Array(-159.556, -256.27, -139.611, -249.896, -139.611, -193.896, -159.556, -200.27)
+
+[node name="Arc11" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(135.714, 0, 146.843, 0, 146.843, 13.4, 135.714, 13.4)
+color = Color(0.95, 0.83, 0.66, 1)
+polygon = PackedVector2Array(-182.632, -223.347, -162.688, -216.973, -139.611, -193.896, -159.556, -200.27)
+
+[node name="Raccord11" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(135.714, 0, 146.843, 0, 146.843, 22, 135.714, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-199.029, -239.744, -185.458, -239.744, -162.688, -216.973, -182.632, -223.347)
+
+[node name="SousFace12" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 11.536, 0, 11.536, 42, 0, 42)
+color = Color(0.571, 0.48, 0.38, 1)
+polygon = PackedVector2Array(-139.611, -249.896, -116.747, -240.604, -116.747, -184.604, -139.611, -193.896)
+
+[node name="Arc12" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(149.286, 0, 160.414, 0, 160.414, 13.4, 149.286, 13.4)
+color = Color(0.875, 0.77, 0.611, 1)
+polygon = PackedVector2Array(-162.688, -216.973, -139.824, -207.681, -116.747, -184.604, -139.611, -193.896)
+
+[node name="Raccord12" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(149.286, 0, 160.414, 0, 160.414, 22, 149.286, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-185.458, -239.744, -171.886, -239.744, -139.824, -207.681, -162.688, -216.973)
+
+[node name="SousFace13" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 11.536, 0, 11.536, 42, 0, 42)
+color = Color(0.571, 0.48, 0.38, 1)
+polygon = PackedVector2Array(-116.747, -240.604, -88.962, -226.391, -88.962, -170.391, -116.747, -184.604)
+
+[node name="Arc13" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(162.857, 0, 173.986, 0, 173.986, 13.4, 162.857, 13.4)
+color = Color(0.95, 0.83, 0.66, 1)
+polygon = PackedVector2Array(-139.824, -207.681, -112.039, -193.468, -88.962, -170.391, -116.747, -184.604)
+
+[node name="Raccord13" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(162.857, 0, 173.986, 0, 173.986, 22, 162.857, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-171.886, -239.744, -158.315, -239.744, -112.039, -193.468, -139.824, -207.681)
+
+[node name="SousFace14" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 11.536, 0, 11.536, 42, 0, 42)
+color = Color(0.571, 0.48, 0.38, 1)
+polygon = PackedVector2Array(-88.962, -226.391, -35.769, -186.769, -35.769, -130.769, -88.962, -170.391)
+
+[node name="Arc14" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(176.429, 0, 187.557, 0, 187.557, 13.4, 176.429, 13.4)
+color = Color(0.875, 0.77, 0.611, 1)
+polygon = PackedVector2Array(-112.039, -193.468, -58.846, -153.846, -35.769, -130.769, -88.962, -170.391)
+
+[node name="Raccord14" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(176.429, 0, 187.557, 0, 187.557, 22, 176.429, 22)
+color = Color(0.87, 0.75, 0.595, 1)
+polygon = PackedVector2Array(-158.315, -239.744, -144.744, -239.744, -58.846, -153.846, -112.039, -193.468)
+
+[node name="JambageOuest" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 61.32, 0, 61.32, 125.29, 0, 125.29)
+color = Color(0.91, 0.805, 0.65, 1)
+polygon = PackedVector2Array(-407.744, -239.744, -334.744, -239.744, -95, 0, -168, 0)
+
+[node name="JambageEst" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(263, 0, 324.32, 0, 324.32, 125.29, 263, 125.29)
+color = Color(0.91, 0.805, 0.65, 1)
+polygon = PackedVector2Array(-144.744, -239.744, -71.744, -239.744, 168, 0, 95, 0)
+
+[node name="AssiseOuest" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 61.32, 0, 61.32, 12.06, 0, 12.06)
+color = Color(0.83, 0.72, 0.562, 1)
+polygon = PackedVector2Array(-191.077, -20.077, -118.077, -20.077, -95, 3, -168, 3)
+
+[node name="AssiseEst" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(263, 0, 324.32, 0, 324.32, 12.06, 263, 12.06)
+color = Color(0.83, 0.72, 0.562, 1)
+polygon = PackedVector2Array(71.923, -20.077, 144.923, -20.077, 168, 3, 95, 3)
+
+[node name="Couronnement" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 256, 0, 256, 43, 0, 43)
+color = Color(0.98, 0.91, 0.755, 1)
+polygon = PackedVector2Array(-420.154, -309.154, -72.154, -309.154, -72.154, -239.154, -420.154, -239.154)
+
+[node name="Bandeau" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(-6, 0, 286.32, 0, 286.32, 9.38, -6, 9.38)
+color = Color(0.91, 0.81, 0.677, 1)
+polygon = PackedVector2Array(-420.154, -239.154, -72.154, -239.154, -54.205, -221.205, -402.205, -221.205)
+
+[node name="CreneauFace1" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(16, 0, 41.2, 0, 41.2, 14.07, 16, 14.07)
+color = Color(0.925, 0.818, 0.661, 1)
+polygon = PackedVector2Array(-425.077, -283.077, -395.077, -283.077, -368.154, -256.154, -398.154, -256.154)
+
+[node name="CreneauCote1" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 25, 0, 25, 18, 0, 18)
+color = Color(0.706, 0.621, 0.50, 1)
+polygon = PackedVector2Array(-395.077, -322.077, -395.077, -283.077, -368.154, -256.154, -368.154, -295.154)
+
+[node name="CreneauDessus1" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 23, 0, 23, 28, 0, 28)
+color = Color(0.98, 0.902, 0.775, 1)
+polygon = PackedVector2Array(-425.077, -322.077, -395.077, -322.077, -395.077, -283.077, -425.077, -283.077)
+
+[node name="CreneauFace2" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(84.5, 0, 109.7, 0, 109.7, 14.07, 84.5, 14.07)
+color = Color(0.925, 0.818, 0.661, 1)
+polygon = PackedVector2Array(-356.577, -283.077, -326.577, -283.077, -299.654, -256.154, -329.654, -256.154)
+
+[node name="CreneauCote2" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 25, 0, 25, 18, 0, 18)
+color = Color(0.706, 0.621, 0.50, 1)
+polygon = PackedVector2Array(-326.577, -322.077, -326.577, -283.077, -299.654, -256.154, -299.654, -295.154)
+
+[node name="CreneauDessus2" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 23, 0, 23, 28, 0, 28)
+color = Color(0.98, 0.902, 0.775, 1)
+polygon = PackedVector2Array(-356.577, -322.077, -326.577, -322.077, -326.577, -283.077, -356.577, -283.077)
+
+[node name="CreneauFace3" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(153, 0, 178.2, 0, 178.2, 14.07, 153, 14.07)
+color = Color(0.925, 0.818, 0.661, 1)
+polygon = PackedVector2Array(-288.077, -283.077, -258.077, -283.077, -231.154, -256.154, -261.154, -256.154)
+
+[node name="CreneauCote3" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 25, 0, 25, 18, 0, 18)
+color = Color(0.706, 0.621, 0.50, 1)
+polygon = PackedVector2Array(-258.077, -322.077, -258.077, -283.077, -231.154, -256.154, -231.154, -295.154)
+
+[node name="CreneauDessus3" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 23, 0, 23, 28, 0, 28)
+color = Color(0.98, 0.902, 0.775, 1)
+polygon = PackedVector2Array(-288.077, -322.077, -258.077, -322.077, -258.077, -283.077, -288.077, -283.077)
+
+[node name="CreneauFace4" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(221.5, 0, 246.7, 0, 246.7, 14.07, 221.5, 14.07)
+color = Color(0.925, 0.818, 0.661, 1)
+polygon = PackedVector2Array(-219.577, -283.077, -189.577, -283.077, -162.654, -256.154, -192.654, -256.154)
+
+[node name="CreneauCote4" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 25, 0, 25, 18, 0, 18)
+color = Color(0.706, 0.621, 0.50, 1)
+polygon = PackedVector2Array(-189.577, -322.077, -189.577, -283.077, -162.654, -256.154, -162.654, -295.154)
+
+[node name="CreneauDessus4" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 23, 0, 23, 28, 0, 28)
+color = Color(0.98, 0.902, 0.775, 1)
+polygon = PackedVector2Array(-219.577, -322.077, -189.577, -322.077, -189.577, -283.077, -219.577, -283.077)
+
+[node name="CreneauFace5" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(290, 0, 315.2, 0, 315.2, 14.07, 290, 14.07)
+color = Color(0.925, 0.818, 0.661, 1)
+polygon = PackedVector2Array(-151.077, -283.077, -121.077, -283.077, -94.154, -256.154, -124.154, -256.154)
+
+[node name="CreneauCote5" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 25, 0, 25, 18, 0, 18)
+color = Color(0.706, 0.621, 0.50, 1)
+polygon = PackedVector2Array(-121.077, -322.077, -121.077, -283.077, -94.154, -256.154, -94.154, -295.154)
+
+[node name="CreneauDessus5" type="Polygon2D" parent="Maconnerie"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 23, 0, 23, 28, 0, 28)
+color = Color(0.98, 0.902, 0.775, 1)
+polygon = PackedVector2Array(-151.077, -322.077, -121.077, -322.077, -121.077, -283.077, -151.077, -283.077)
+

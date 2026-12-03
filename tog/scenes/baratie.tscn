@@ -6,7 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_coco.tscn" id="FerryCoco"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="PNJ"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="Recolte"]
-[ext_resource type="Texture2D" path="res://assets/world/baratie/baratie.png" id="Illustration"]
+[ext_resource type="Script" path="res://scripts/world/baratie.gd" id="Baratie"]
+[ext_resource type="Script" path="res://scripts/world/terrain_baratie.gd" id="TerrainBaratie"]
 [ext_resource type="Texture2D" path="res://assets/world/baratie/sacs_depices.png" id="Sacs"]
 [ext_resource type="Texture2D" path="res://assets/world/baratie/chaloupe.png" id="Chaloupe"]
 [ext_resource type="Texture2D" path="res://assets/world/baratie/planches.png" id="Planches"]
@@ -23,13 +24,18 @@
 [sub_resource type="CircleShape2D" id="RayonDialogue"]
 radius = 47.0
 
+[sub_resource type="PlaceholderTexture2D" id="CibleTable"]
+size = Vector2(85, 65)
+
 [node name="Baratie" instance=ExtResource("Zone")]
+script = ExtResource("Baratie")
 mouillage_chaloupe = Vector2(205, 1640)
 quai_chaloupe = Vector2(352, 1632)
 texture_chaloupe = ExtResource("Chaloupe")
 revenir_au_quai_hors_sol = true
 
 [node name="TerrainZone" parent="." index="0"]
+script = ExtResource("TerrainBaratie")
 plan = PackedStringArray(
 	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
 	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
@@ -62,7 +68,6 @@ plan = PackedStringArray(
 	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
 	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
 )
-illustration = ExtResource("Illustration")
 dallage = ExtResource("Planches")
 maconnerie = ExtResource("Planches")
 fond_arene = ExtResource("Mer")
@@ -260,17 +265,14 @@ retour_secondes = 0.0
 
 [node name="Sprite2D" type="Sprite2D" parent="TableDuPatron"]
 self_modulate = Color(1, 1, 1, 0)
-position = Vector2(-36, -98)
-scale = Vector2(2.03, 2.04)
-texture = ExtResource("Illustration")
-region_enabled = true
-region_rect = Rect2(1212, 338, 94, 75)
+position = Vector2(-5, -44)
+texture = SubResource("CibleTable")
 
 [node name="Etiquette" type="Label" parent="TableDuPatron"]
-offset_left = -171.0
-offset_top = -198.0
-offset_right = 99.0
-offset_bottom = -173.0
+offset_left = -140.0
+offset_top = -89.0
+offset_right = 130.0
+offset_bottom = -64.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.89, 0.68, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.08, 0.05, 1)

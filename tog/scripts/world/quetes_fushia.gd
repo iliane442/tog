@@ -51,7 +51,7 @@ const DEFINITIONS := {
 	},
 	"shells_morgan": {
 		"titre": "Le roi de la base",
-		"description": "Le capitaine Morgan s'est proclamé roi de Shells Town. Grimpe l'esplanade de la base de la Marine, au nord de la place, et remets-lui son galon à sa place.",
+		"description": "Monte à l’esplanade et entre dans la base de la Marine. Vaincs la garnison pour ouvrir la grille, puis affronte le capitaine Morgan dans sa salle de commandement.",
 		"objectif": 1, "recompense_xp": 300, "recompense_berry": 500,
 		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
 	},
@@ -75,13 +75,13 @@ const DEFINITIONS := {
 	},
 	"orange_patrouille": {
 		"titre": "Les pirates du chapiteau",
-		"description": "Boodle a repéré Cabaji, Mohji et le lion Richie sur le chemin du chapiteau, au nord-est de la ville. Repousse-les pour ouvrir le passage vers Baggy.",
+		"description": "Boodle a repéré Cabaji, Mohji et le lion Richie sur le chemin du chapiteau, au nord-est de la ville. Repousse-les pour dégager le sentier des falaises.",
 		"objectif": 3, "recompense_xp": 245, "recompense_berry": 390,
 		"recompenses_objets": [{"item_id": 865, "quantity": 1}],
 	},
 	"orange_baggy": {
 		"titre": "Le dernier numéro de Baggy",
-		"description": "Le capitaine pirate s’est installé devant le grand chapiteau, au bout du sentier des falaises. Vaincs Baggy le Clown.",
+		"description": "Le capitaine pirate t’attend à l’intérieur du grand chapiteau, au bout du sentier des falaises. Entre dans le chapiteau et vaincs Baggy le Clown.",
 		"objectif": 1, "recompense_xp": 420, "recompense_berry": 720,
 		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
 	},
