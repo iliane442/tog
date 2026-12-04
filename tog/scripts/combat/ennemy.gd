@@ -1,6 +1,8 @@
 @tool
 extends CharacterBody2D
 
+const CLIC_EXPLORATION := preload("res://scripts/world/clic_exploration.gd")
+
 signal sante_modifiee(vie: int, vie_max: int)
 signal vaincu
 
@@ -174,7 +176,7 @@ func _appliquer_surbrillance(surligne: bool) -> void:
 func _clic_sur_ennemi(point: Vector2) -> bool:
 	if sprite.texture == null:
 		return false
-	var point_local := to_local(point)
+	var point_local := CLIC_EXPLORATION.point_local(self, self, point)
 	if (
 		_etiquette_mob != null
 		and _etiquette_mob.visible
@@ -459,10 +461,14 @@ func jouer_tour(joueur: Node2D, sol: TileMapLayer, emetteur := Callable()) -> vo
 	var emet := emetteur.is_valid()
 	if not is_instance_valid(joueur) or sol == null:
 		return
-	if _combat_manager != null and _combat_manager.preparer_tour(self):
-		_combat_manager.afficher_message("L’ennemi perd son tour.")
-		_combat_manager.terminer_tour(self)
-		return
+	if _combat_manager != null:
+		var tour_bloque: bool = _combat_manager.preparer_tour(self)
+		if pv <= 0 or not _combat_manager.en_combat or _combat_manager.conclusion_en_cours:
+			return
+		if tour_bloque:
+			_combat_manager.afficher_message("L’ennemi perd son tour.")
+			_combat_manager.terminer_tour(self)
+			return
 	if not is_inside_tree():
 		return
 	var numero: int = _combat_manager.numero_combat if _combat_manager != null else 0
@@ -489,7 +495,9 @@ func jouer_tour(joueur: Node2D, sol: TileMapLayer, emetteur := Callable()) -> vo
 		# le Sceau du silence (état 7) prive l'ennemi de sa capacité
 		# spéciale, comme il prive le joueur de ses sorts
 		if _combat_manager == null or _combat_manager.sort_autorise(self):
-			_appliquer_ralentissement_test(joueur)
+			var etats := _appliquer_ralentissement_test(joueur)
+			if emet and not etats.is_empty():
+				emetteur.call({"t": "ennemi_etats", "nom": nom, "etats": etats})
 		else:
 			_combat_manager.afficher_message("L’ennemi est réduit au silence : sa capacité spéciale échoue.")
 		# difficulté : l'ennemi frappe tant qu'il lui reste des attaques
@@ -499,8 +507,9 @@ func jouer_tour(joueur: Node2D, sol: TileMapLayer, emetteur := Callable()) -> vo
 			if _combat_manager == null:
 				joueur.recevoir_degats(degats_attaque)
 			else:
-				if not _combat_manager.en_combat:
-					return
+				if not _combat_manager.en_combat or _combat_manager.conclusion_en_cours \
+						or not _combat_manager.combattant_vivant(joueur):
+					break
 				if _combat_manager.precision_reussie(self, joueur):
 					_jouer_animation_attaque(joueur)
 					var degats: int = int(_combat_manager.calculer_degats(self, joueur, degats_attaque))
@@ -553,9 +562,9 @@ func _peut_attaquer(depart: Vector2i, cible: Vector2i) -> bool:
 	var distance := absi(depart.x - cible.x) + absi(depart.y - cible.y)
 	return distance <= portee_attaque and (_combat_manager == null or _combat_manager.ligne_de_vue_libre(depart, cible))
 
-func _appliquer_ralentissement_test(joueur: Node) -> void:
-	if _combat_manager == null:
-		return
+func _appliquer_ralentissement_test(joueur: Node) -> Array:
+	if _combat_manager == null or _combat_manager.a_etat(joueur, 10):
+		return []
 	var effet: Dictionary = {
 		"id": ID_ETAT_TEST,
 		"chance": 1.0,
@@ -563,7 +572,7 @@ func _appliquer_ralentissement_test(joueur: Node) -> void:
 		"valeur": 1.0,
 	}
 	var attaque: Dictionary = {"effets": [effet]}
-	_combat_manager.appliquer_effets_sort(joueur, attaque)
+	return _combat_manager.appliquer_effets_sort(joueur, attaque, self)
 
 func _case_de(sol: TileMapLayer, position_globale: Vector2) -> Vector2i:
 	return sol.local_to_map(sol.to_local(position_globale))
@@ -582,11 +591,15 @@ func recompenser_victoire() -> void:
 	var drops := _butin_specifique()
 	if BaseDonnees.disponible and mob_id > 0:
 		var lignes := BaseDonnees.lire(
-			"SELECT xp_reward, berry_reward_min, berry_reward_max, drops_json"
+			"SELECT health, xp_reward, berry_reward_min, berry_reward_max, drops_json"
 			+ " FROM mobs WHERE id = %d AND is_active = 1;" % mob_id)
 		if not lignes.is_empty():
 			var ligne: Dictionary = lignes[0]
-			xp = int(ligne.get("xp_reward", xp))
+			# Les variantes des scènes avancées réutilisent parfois un mob de départ.
+			var vie_scene := _pv_max_original if _pv_max_original > 0 else pv_max
+			var vie_catalogue := maxi(int(ligne.get("health", vie_scene)), 1)
+			var facteur_xp := maxf(float(vie_scene) / float(vie_catalogue), 1.0)
+			xp = roundi(float(ligne.get("xp_reward", xp)) * facteur_xp)
 			berry_min = int(ligne.get("berry_reward_min", berry_min))
 			berry_max = int(ligne.get("berry_reward_max", berry_max))
 			var liste: Variant = JSON.parse_string(str(ligne.get("drops_json", "[]")))

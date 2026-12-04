@@ -1,6 +1,8 @@
 # pnj.gd — sur le nœud racine CharacterBody2D ou Node2D du PNJ
 extends Node2D
 
+const CLIC_EXPLORATION := preload("res://scripts/world/clic_exploration.gd")
+
 # Dimension de la zone cliquable autour du PNJ (englobe le sprite)
 @export var largeur_zone_clic: float = 128.0
 @export var hauteur_zone_clic: float = 160.0
@@ -70,7 +72,7 @@ func _clic_sur_pnj(point: Vector2) -> bool:
 		Vector2(-largeur_zone_clic / 2.0, -hauteur_zone_clic + 20.0),
 		Vector2(largeur_zone_clic, hauteur_zone_clic)
 	)
-	return zone.has_point(to_local(point))
+	return zone.has_point(CLIC_EXPLORATION.point_local(self, self, point))
 
 # Détermine la quête à proposer : la première de la chaîne qui n'est ni déjà
 # en cours ni terminée (y compris lors d'une session précédente).

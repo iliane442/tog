@@ -10,6 +10,7 @@ const PORTEE := 72.0
 var _sous_le_pont := false
 var _interactions: Dictionary = {}
 var _signaletique: Node2D
+var _reperes_etage: Array[Button] = []
 var _routes_ui: AcceptDialog
 
 func _ready() -> void:
@@ -126,15 +127,20 @@ func _actualiser_interactions() -> void:
 	for etiquette in _signaletique.get_children():
 		_signaletique.remove_child(etiquette)
 		etiquette.queue_free()
+	for repere in _reperes_etage:
+		repere.set_process(false)
+		repere.hide()
+		repere.queue_free()
+	_reperes_etage.clear()
 	_interactions.clear()
 	if not _sous_le_pont:
 		if Navires.peut_utiliser_galion() or Navires.est_pilote():
-			_ajouter_interaction(_terrain.point_pont("trappe"), "Descendre sous le pont", _changer_etage.bind(true), Vector2(0, -54))
-		_ajouter_interaction(_terrain.point_pont("quai"), "Retour au quai", Navires.debarquer, Vector2(82, -33))
+			_ajouter_voyage(_terrain.point_pont("trappe"), "Descendre sous le pont", _changer_etage.bind(true))
+		_ajouter_voyage(_terrain.point_pont("quai"), "Retour au quai", Navires.debarquer)
 		if Navires.est_pilote():
-			_ajouter_interaction(_terrain.point_pont("barre"), "Navigation et invités", _ouvrir_routes, Vector2(-73, -42))
+			_ajouter_voyage(_terrain.point_pont("barre"), "Navigation et invités", _ouvrir_routes, 48.0)
 		return
-	_ajouter_interaction(ECHELLE, "Remonter sur le pont", _changer_etage.bind(false), Vector2(0, -28))
+	_ajouter_voyage(ECHELLE, "Remonter sur le pont", _changer_etage.bind(false))
 	var modele := Navires.modele_a_bord()
 	var pieces: Dictionary = _terrain.pieces_bord()
 	for id: String in pieces:
@@ -187,6 +193,12 @@ func _ajouter_interaction(case_sol: Vector2i, texte: String, action: Callable, d
 		"position": position,
 		"action": action,
 	}
+
+func _ajouter_voyage(case_sol: Vector2i, texte: String, action: Callable, decalage_vertical := 0.0) -> void:
+	var position := _centre(case_sol)
+	var approcher: Callable = $player.rejoindre_interaction.bind(position, action)
+	_reperes_etage.append(ajouter_repere_voyage(self, to_local(position), texte, approcher, decalage_vertical))
+	_interactions[case_sol] = {"etiquette": Rect2(), "position": position, "action": action}
 
 func _changer_etage(descendre: bool) -> void:
 	var cible: Vector2i = (ECHELLE if descendre else _terrain.point_pont("trappe")) + Vector2i.DOWN

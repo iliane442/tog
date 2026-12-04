@@ -113,7 +113,7 @@ func _classe_selectionnee() -> Dictionary:
 
 func _texte_bonus(donnees: Dictionary) -> String:
 	var libelles: Dictionary = {
-		"vie": "Vie", "attaque": "Attaque", "defense": "Défense", "vitesse": "Vitesse",
+		"vie": "Vie", "attaque": "Attaque", "defense": "Défense", "vitesse": "Vitesse d’exploration",
 		"force": "Force", "intelligence": "Intelligence", "agilite": "Vitesse",
 		"vitalite": "Vitalité", "sagesse": "Sagesse", "chance": "Précision",
 	}
@@ -175,7 +175,7 @@ func _maj_affichage() -> void:
 			stats.append("%s %+d" % [cle, total])
 	if not stats.is_empty():
 		resume += " — Suppléments : " + " ; ".join(PackedStringArray(stats))
-	resume += " — Vie de départ : %d" % maxi(100 + int(race.get("vie", 0)) + int(classe.get("vie", 0)), 1)
+	resume += " — Vie de départ : %d" % Personnage.vie_initiale(race, classe)
 	label_resume.text = resume
 
 func _on_commencer() -> void:

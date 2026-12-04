@@ -2,6 +2,7 @@ extends Node2D
 
 const SCENE_ENNEMI := preload("res://scenes/ennemy.tscn")
 const ESCALE_NAVIRES := preload("res://scripts/world/escale_navires.gd")
+const REPERE_VOYAGE := preload("res://scripts/world/repere_voyage.gd")
 
 @export var renouveler_rencontres := true
 @export var mouillage_chaloupe := Vector2.INF
@@ -14,6 +15,7 @@ const ESCALE_NAVIRES := preload("res://scripts/world/escale_navires.gd")
 @onready var carte: CanvasLayer = $CarteFushia
 var _animation_notification: Tween
 var _changement_zone := false
+var _reperes_voyage: CanvasLayer
 static var _scene_arrivee := ""
 static var _point_arrivee: StringName
 static var _position_arrivee := Vector2.INF
@@ -78,6 +80,9 @@ func _ready() -> void:
 	$CombatManager.combat_termine.connect(func(_victoire: bool):
 		if not $MenuUI.fenetre.visible:
 			_afficher_carte_en_exploration())
+	for enfant in get_children():
+		if enfant.has_method("installer_repere_voyage"):
+			enfant.installer_repere_voyage(self)
 	for pnj in get_tree().get_nodes_in_group("pnj_fushia"):
 		pnj.dialogue_opened.connect($DialogueUI.ouvrir)
 	# tous les camps de monstres reviennent : les rencontres de la
@@ -109,6 +114,20 @@ func _installer_chaloupe() -> void:
 	port.name = "EscaleNavires"
 	add_child(port)
 	port.installer(self, quai_chaloupe, mouillage_chaloupe, texture_chaloupe)
+
+func ajouter_repere_voyage(ancre: Node2D, point: Vector2, libelle: String, action: Callable,
+		decalage_vertical := 0.0) -> Button:
+	if _reperes_voyage == null:
+		_reperes_voyage = CanvasLayer.new()
+		_reperes_voyage.name = &"ReperesVoyage"
+		_reperes_voyage.layer = 4
+		_reperes_voyage.visible = carte.visible
+		add_child(_reperes_voyage)
+		carte.visibility_changed.connect(func(): _reperes_voyage.visible = carte.visible)
+	var repere := REPERE_VOYAGE.new()
+	_reperes_voyage.add_child(repere)
+	repere.installer(ancre, point, libelle, action, decalage_vertical)
+	return repere
 
 func rejoindre_zone(fichier: String, arrivee: StringName, position_arrivee := Vector2.INF) -> void:
 	if _changement_zone or get_tree().paused or $CombatManager.en_combat:

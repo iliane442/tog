@@ -43,7 +43,7 @@ func _actualiser_projection(delta: float) -> void:
 	_en_exploration = true
 	var centre := vue.get_visible_rect().get_center()
 	var projection := PROJECTION
-	projection.origin = centre - PROJECTION * _joueur.global_position
+	projection.origin = centre - PROJECTION * _position_affichee(_joueur.global_position)
 	vue.canvas_transform = projection
 
 	for acteur in _acteurs_statiques:
@@ -56,6 +56,9 @@ func _actualiser_projection(delta: float) -> void:
 		for acteur in distants.get_children():
 			_placer_acteur(acteur)
 	_actualiser_toits(delta)
+
+func _position_affichee(point: Vector2) -> Vector2:
+	return point
 
 func _profondeur(point: Vector2) -> int:
 	# Les diagonales x + y sont les lignes de même profondeur à l'écran.
@@ -127,7 +130,7 @@ func _retablir_acteurs() -> void:
 	_acteurs.clear()
 
 func _actualiser_toits(delta: float) -> void:
-	var buste := _joueur.global_position + _redresser * Vector2(0.0, -24.0)
+	var buste := _position_affichee(_joueur.global_position) + _redresser * Vector2(0.0, -24.0)
 	for sprite in _toits:
 		var cache := sprite.z_index >= _joueur.z_index and sprite.is_pixel_opaque(sprite.to_local(buste))
 		var teinte := sprite.self_modulate

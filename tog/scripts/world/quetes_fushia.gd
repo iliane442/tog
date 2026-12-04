@@ -117,7 +117,7 @@ const DEFINITIONS := {
 	},
 	"trm_c3_kuro": {
 		"titre": "Le plan de Kuro",
-		"description": "Le majordome de Kaya est Kuro aux Cent Plans. Il tient le perron du manoir, au sommet de la colline. Affronte-le avant qu'il ne mette son plan à exécution.",
+		"description": "Le majordome de Kaya est Kuro aux Cent Plans. Entre dans le manoir au sommet de la colline, traverse la galerie et affronte-le dans le grand salon avant qu'il ne mette son plan à exécution.",
 		"objectif": 1, "recompense_xp": 640, "recompense_berry": 1100,
 		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
 	},

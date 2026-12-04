@@ -1,0 +1,17 @@
+[Unit]
+Description=Interface web d'administration ToG (mmo.db)
+After=network.target tog-serveur.service
+
+[Service]
+User=tog
+WorkingDirectory=/opt/tog
+Environment=TOG_ADMIN_PORT=8080
+Environment=TOG_ADMIN_BIND=0.0.0.0
+Environment=TOG_ADMIN_TOKEN_FILE=/opt/tog/deploy/admin_token
+Environment=TOG_MMO_DB=/home/tog/.local/share/godot/app_userdata/tog/mmo.db
+ExecStart=/usr/bin/python3 /opt/tog/deploy/admin_web.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

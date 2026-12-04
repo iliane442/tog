@@ -2,6 +2,7 @@
 extends Node
 
 const MARITIME := preload("res://scripts/world/navigation_maritime.gd")
+const POUVOIRS_FRUIT := preload("res://scripts/combat/pouvoirs_fruit.gd")
 
 var objets: Dictionary = {}  # id -> quantité
 var _cales_navire: Dictionary = {}
@@ -247,6 +248,8 @@ func details_objet(id: String) -> Dictionary:
 			details["type"] = ligne.get("type", "")
 			details["sous_type"] = ligne.get("subtype", "")
 			details["description"] = str(ligne.get("description", ""))
+			if details["type"] == "fruit_demon":
+				details["description"] = POUVOIRS_FRUIT.DESCRIPTIONS_FRUITS.get(id.to_int(), details["description"])
 			details["prix"] = int(ligne.get("base_price", 0))
 			details["niveau_min"] = int(ligne.get("min_level", 1))
 			var classe_req: Variant = ligne.get("required_class", "")

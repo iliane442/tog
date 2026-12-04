@@ -1,5 +1,7 @@
 extends Node2D
 
+const CLIC_EXPLORATION := preload("res://scripts/world/clic_exploration.gd")
+
 @export var titre: String
 @export_multiline var description: String
 @export var quete: String
@@ -33,7 +35,7 @@ func _process(_delta: float) -> void:
 	etiquette.visible = _disponible and _survole()
 
 func _survole() -> bool:
-	return sprite.get_rect().grow(8.0).has_point(sprite.get_local_mouse_position())
+	return sprite.get_rect().grow(8.0).has_point(CLIC_EXPLORATION.souris_locale(sprite, self))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _disponible or not event is InputEventMouseButton or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:

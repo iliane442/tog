@@ -7,6 +7,7 @@ const ORIGINE := Vector2(-2624, 2880)
 const FORMAT_PLAN := Vector2(1642, 958)
 const MARGE_MER := Vector2(768, 640)
 const TAILLE_MONDE := Vector2(10240, 10240)
+const ALTITUDE := preload("res://scripts/world/altitude_orange_town.gd")
 const VOISINES := [
 	Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0),
 	Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1),
@@ -69,6 +70,7 @@ const OBSTACLES := [
 ]
 
 var _inverse := PROJECTION.affine_inverse()
+var altitude := ALTITUDE.new()
 
 func dimensions_monde() -> Vector2:
 	return TAILLE_MONDE
@@ -81,6 +83,12 @@ func monde_depuis_plan(point: Vector2) -> Vector2:
 
 func position_sur_carte(position_monde: Vector2) -> Vector2:
 	return (PROJECTION * position_monde - ORIGINE) / ECHELLE
+
+func position_affichee(position_monde: Vector2) -> Vector2:
+	return monde_depuis_plan(altitude.projection(position_sur_carte(position_monde)))
+
+func position_depuis_clic(position_monde: Vector2) -> Vector2:
+	return monde_depuis_plan(altitude.point_au_sol(position_sur_carte(position_monde)))
 
 func preparer(sol: TileMapLayer, falaises: TileMapLayer, paysage: Node2D) -> void:
 	var relief := $Relief

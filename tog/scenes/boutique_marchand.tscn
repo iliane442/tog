@@ -32,25 +32,80 @@ layout_mode = 2
 text = "Berry : 0"
 horizontal_alignment = 1
 
-[node name="Recherche" type="LineEdit" parent="Fenetre/VBox"]
+[node name="Onglets" type="HBoxContainer" parent="Fenetre/VBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="BtnAcheter" type="Button" parent="Fenetre/VBox/Onglets"]
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+text = "Acheter"
+
+[node name="BtnVendre" type="Button" parent="Fenetre/VBox/Onglets"]
+layout_mode = 2
+toggle_mode = true
+text = "Vendre"
+
+[node name="PanneauAcheter" type="VBoxContainer" parent="Fenetre/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="Recherche" type="LineEdit" parent="Fenetre/VBox/PanneauAcheter"]
 layout_mode = 2
 placeholder_text = "Rechercher un item..."
 
-[node name="Compteur" type="Label" parent="Fenetre/VBox"]
+[node name="Compteur" type="Label" parent="Fenetre/VBox/PanneauAcheter"]
 layout_mode = 2
 text = ""
 horizontal_alignment = 1
 
-[node name="Defilement" type="ScrollContainer" parent="Fenetre/VBox"]
+[node name="Defilement" type="ScrollContainer" parent="Fenetre/VBox/PanneauAcheter"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 follow_focus = true
 
-[node name="Liste" type="VBoxContainer" parent="Fenetre/VBox/Defilement"]
+[node name="Liste" type="VBoxContainer" parent="Fenetre/VBox/PanneauAcheter/Defilement"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
+
+[node name="PanneauVendre" type="VBoxContainer" parent="Fenetre/VBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="InfoVente" type="Label" parent="Fenetre/VBox/PanneauVendre"]
+layout_mode = 2
+text = "Le marchand rachète tes objets à 50 % du prix de base."
+horizontal_alignment = 1
+
+[node name="TotalVente" type="Label" parent="Fenetre/VBox/PanneauVendre"]
+layout_mode = 2
+text = ""
+horizontal_alignment = 1
+
+[node name="DefilementVente" type="ScrollContainer" parent="Fenetre/VBox/PanneauVendre"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="ListeVente" type="VBoxContainer" parent="Fenetre/VBox/PanneauVendre/DefilementVente"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="BoutonsVendre" type="HBoxContainer" parent="Fenetre/VBox/PanneauVendre"]
+layout_mode = 2
+alignment = 1
+
+[node name="BtnToutVendre" type="Button" parent="Fenetre/VBox/PanneauVendre/BoutonsVendre"]
+layout_mode = 2
+text = "Tout vendre"
 
 [node name="Popup" type="Label" parent="Fenetre/VBox"]
 layout_mode = 2

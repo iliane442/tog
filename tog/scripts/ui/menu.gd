@@ -11,6 +11,10 @@ var _catalogue_wiki: Array = []
 var _wiki_a_actualiser := true
 var _prochaine_maj_hotel_ms := 0
 const MARITIME := preload("res://scripts/world/navigation_maritime.gd")
+const SORTS_CLASSE := preload("res://scripts/combat/sorts_classe.gd")
+# plafond d'ouverture groupée ("Tout ouvrir") : évite de générer des milliers
+# de lignes de butin d'un coup, ce qui faisait crash le jeu
+const LOT_OUVERTURE_MAX := 1000
 
 const FICHE_MENU := preload("res://themes/fiche_menu.tres")
 const TAILLE_MENU := Vector2(1380, 840)
@@ -37,7 +41,10 @@ const ILLUSTRATIONS_SORTS := {
 }
 var _grille_sale := true
 var _sorts_sales := true
+var _xp_fruit_affichee := -1
 var _boutons_sorts: Dictionary = {}
+var _boutons_pouvoirs_fruit: Dictionary = {}
+var _prochaine_maj_pouvoirs_ms := 0
 var _barre_apercu: PanelContainer
 var _mise_a_jour_sac_prevue := false
 var _mode_inventaire_compact := false
@@ -75,11 +82,11 @@ const LIBELLES_TYPES_INVENTAIRE := {
 
 const AIDE_STATS := {
 	"vitalite": "Vitalité : +5 points de vie par point.",
-	"sagesse": "Sagesse : +2% d'expérience gagnée par point.",
-	"force": "Force : +1 dégât par point sur tous les sorts d'attaque.",
-	"intelligence": "Intelligence : +1 point de soin par point sur les sorts de soin.",
-	"chance": "Précision : +1% de chances de toucher par point.",
-	"agilite": "Vitesse : +1% d'esquive et +1% d'initiative par point, jusqu'à +50% de chances de gagner un PM supplémentaire par tour.",
+	"sagesse": "Sagesse : augmente l’expérience gagnée jusqu’à +75 %, avec des gains décroissants.",
+	"force": "Force : +1 dégât par point pour une attaque à 2 PA. Le bonus suit le coût du sort.",
+	"intelligence": "Intelligence : +1 point de soin par point. Sur une entrave offensive, +0,5 dégât par point pour 2 PA, selon le coût du sort.",
+	"chance": "Précision : augmente les chances de toucher jusqu’à +13 points de pourcentage, avec des gains décroissants.",
+	"agilite": "Vitesse : améliore l’esquive, l’initiative et la fuite. Augmente aussi les chances de gagner un PM par tour. Chaque point apporte moins que le précédent.",
 	"defense": "Défense : chaque point absorbe une part croissante des dégâts reçus (dégâts x 100 / (100 + défense)) — 100 points réduisent tout coup de moitié.",
 }
 
@@ -152,7 +159,6 @@ const SCENE_CASE_EQUIPEMENT := preload("res://scenes/case_equipement.tscn")
 @onready var btn_auto_equipement: Button = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSilhouette/ColonnePersonnage/BtnAutoEquipement
 @onready var btn_ouvrir_coffre: Button = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/DetailItem/MargesDetail/ColonneDetail/ActionsItem/BtnOuvrirCoffre
 @onready var btn_ouvrir_tous: Button = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/DetailItem/MargesDetail/ColonneDetail/ActionsItem/BtnOuvrirTous
-@onready var btn_vendre: Button = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/DetailItem/MargesDetail/ColonneDetail/ActionsItem/BtnVendre
 @onready var btn_navire: Button = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/DetailItem/MargesDetail/ColonneDetail/ActionsItem/BtnNavire
 @onready var slots_navire: VBoxContainer = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSilhouette/ColonnePersonnage/SlotsNavire
 @onready var bonus_navire: Label = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSilhouette/ColonnePersonnage/BonusNavire
@@ -339,7 +345,6 @@ func _ready() -> void:
 	btn_auto_equipement.pressed.connect(_on_auto_equipement)
 	btn_ouvrir_coffre.pressed.connect(_on_bouton_ouvrir_coffre)
 	btn_ouvrir_tous.pressed.connect(_on_bouton_ouvrir_tous)
-	btn_vendre.pressed.connect(_on_bouton_vendre)
 	btn_navire.pressed.connect(_on_bouton_navire)
 	btn_vue_equipement.toggled.connect(_basculer_vue_equipement)
 	btn_vue_navire.toggled.connect(_basculer_vue_navire)
@@ -439,6 +444,11 @@ func _process(_delta: float) -> void:
 		fermer()
 	elif section_actuelle == "hotel" and Time.get_ticks_msec() >= _prochaine_maj_hotel_ms:
 		_maj_delai_hotel()
+	elif section_actuelle == "sorts" and fenetre.visible and not _boutons_pouvoirs_fruit.is_empty() \
+			and Time.get_ticks_msec() >= _prochaine_maj_pouvoirs_ms:
+		_prochaine_maj_pouvoirs_ms = Time.get_ticks_msec() + 250
+		for id: String in _boutons_pouvoirs_fruit:
+			_maj_bouton_pouvoir_fruit(id, _boutons_pouvoirs_fruit[id])
 
 func _input(event: InputEvent) -> void:
 	if not fenetre.visible or not event is InputEventKey or not event.pressed or event.echo:
@@ -533,7 +543,7 @@ func maj_section() -> void:
 		"personnage":
 			maj_personnage()
 		"sorts":
-			if _sorts_sales or _niveau_sorts != Personnage.niveau:
+			if _sorts_sales or _niveau_sorts != Personnage.niveau or _xp_fruit_affichee != Personnage.fruit_xp:
 				maj_sorts()
 		"quetes":
 			maj_quetes()
@@ -561,7 +571,7 @@ func maj_personnage() -> void:
 	label_niveau.text = "Niveau %d" % Personnage.niveau
 	label_xp.text = "Expérience : %d / %d" % [Personnage.xp, Personnage.xp_prochain_niveau()]
 	_maj_resume_navire()
-	var vie_max_affichee: int = Personnage.vie_max + 5 * int(points_en_attente.get("vitalite", 0))
+	var vie_max_affichee: int = Personnage.vie_max + Personnage.PV_PAR_VITALITE * int(points_en_attente.get("vitalite", 0))
 	label_vie.text = "Vie : %d / %d" % [Personnage.vie, vie_max_affichee]
 	label_argent.text = "Berry : %d" % Personnage.berry
 	label_points.text = "Points à répartir : %d" % restants
@@ -592,7 +602,7 @@ func _maj_resume_navire() -> void:
 	var fiche := Personnage.NAVIRES.fiche(Personnage.modele_bateau())
 	label_navire.text = "%s\n+%d PV · +%d DEF · +%d%% vitesse (%d solidité · %d%% tempête)" % [
 		fiche["nom"],
-		int(stats["solidite"]) / 20, int(stats["solidite"]) / 200,
+		int(stats["solidite"]) / Personnage.SOLIDITE_PAR_PV, int(stats["solidite"]) / 200,
 		roundi(float(stats["tempete"])), int(stats["solidite"]), int(stats["tempete"]),
 	]
 
@@ -608,7 +618,6 @@ func _sur_personnage_modifie() -> void:
 		if detail_id_courant != "":
 			var details_inventaire := Inventaire.details_objet(detail_id_courant)
 			_maj_bouton_equiper(details_inventaire, detail_id_courant)
-			_maj_bouton_vendre(details_inventaire)
 			_maj_bouton_navire(details_inventaire, detail_id_courant)
 	elif section_actuelle == "equipage" and not Equipages.mon_equipage.is_empty():
 		_actualiser_solde_equipage()
@@ -780,7 +789,9 @@ var _btn_onglet_sorts_fruit: Button
 func maj_sorts() -> void:
 	_sorts_sales = false
 	_niveau_sorts = Personnage.niveau
+	_xp_fruit_affichee = Personnage.fruit_xp
 	_boutons_sorts.clear()
+	_boutons_pouvoirs_fruit.clear()
 	for enfant in liste_sorts.get_children():
 		liste_sorts.remove_child(enfant)
 		enfant.queue_free()
@@ -847,8 +858,6 @@ func _construire_fiche_fruit(ids_fruit: Array[String], verrous_fruit: Array[Dict
 	titre.add_theme_font_size_override("font_size", 22)
 	colonne.add_child(titre)
 	var niveau := Personnage.niveau_fruit()
-	var seuil_actuel := Personnage.seuil_xp_fruit(niveau)
-	var seuil_suivant := Personnage.seuil_xp_fruit(niveau + 1)
 	var prochain := -1
 	for verrou in verrous_fruit:
 		var niveau_verrou := int(verrou.get("niveau", 0))
@@ -861,25 +870,26 @@ func _construire_fiche_fruit(ids_fruit: Array[String], verrous_fruit: Array[Dict
 	var infos := Label.new()
 	infos.text = texte_infos
 	colonne.add_child(infos)
-	# l'expérience se lit dans le palier courant : ce que le fruit a
-	# gagné depuis son dernier niveau sur ce qu'il lui faut pour le
-	# prochain
-	var xp_palier := clampi(Personnage.fruit_xp - seuil_actuel, 0, maxi(seuil_suivant - seuil_actuel, 1))
-	# le prochain palier ne dépend pas du prochain pouvoir : le fruit
-	# monte par ses seuils cumulés, les pouvoirs suivent son niveau
 	var texte_xp := Label.new()
-	texte_xp.text = "XP du fruit : %d / %d vers le niveau %d" % [xp_palier, seuil_suivant - seuil_actuel, niveau + 1]
-	colonne.add_child(texte_xp)
-	var barre := ProgressBar.new()
-	barre.max_value = maxi(seuil_suivant - seuil_actuel, 1)
-	barre.value = xp_palier
-	barre.show_percentage = false
-	colonne.add_child(barre)
-	# fruit pas encore au plafond : un bouton l'y porte d'un coup,
-	# débloquant tous ses pouvoirs restants
-	if niveau < Personnage.niveau_max_fruit():
+	if prochain >= 0:
+		var seuil_suivant := Personnage.seuil_xp_fruit(prochain)
+		texte_xp.text = "Maîtrise · %d / %d XP" % [Personnage.fruit_xp, seuil_suivant]
+		colonne.add_child(texte_xp)
+		var barre := ProgressBar.new()
+		barre.max_value = seuil_suivant
+		barre.value = Personnage.fruit_xp
+		barre.show_percentage = false
+		colonne.add_child(barre)
+		var aide := Label.new()
+		aide.text = "Victoire contre des ennemis · +4 XP si un pouvoir a eu un effet, +6 XP avec deux pouvoirs différents."
+		aide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		colonne.add_child(aide)
+	else:
+		texte_xp.text = "Maîtrise maximale"
+		colonne.add_child(texte_xp)
+	if prochain >= 0 and Personnage.peut_tester_maitrise_fruit():
 		var bouton_max := Button.new()
-		bouton_max.text = "Monter au niveau max"
+		bouton_max.text = "Développement · Tester l’éveil"
 		bouton_max.pressed.connect(_monter_fruit_niveau_max)
 		colonne.add_child(bouton_max)
 	encadre.add_child(colonne)
@@ -1004,15 +1014,9 @@ func _construire_carte_sort(id: String, texte_verrou: String = "", hors_combat :
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var btn_barre := Button.new()
 	if hors_combat and texte_verrou.is_empty():
-		var repos := Personnage.recharge_restante_pouvoir_fruit(id)
-		if repos > 0:
-			btn_barre.text = "Repos : %d min" % maxi(ceili(repos / 60.0), 1)
-			btn_barre.tooltip_text = "Ce pouvoir se repose encore."
-			btn_barre.disabled = true
-		else:
-			btn_barre.text = "Utiliser"
-			btn_barre.tooltip_text = "Hors combat, depuis ce menu : le prochain clic sur la carte désigne le patient."
-			btn_barre.pressed.connect(_on_utiliser_pouvoir_fruit.bind(id))
+		_boutons_pouvoirs_fruit[id] = btn_barre
+		btn_barre.pressed.connect(_on_utiliser_pouvoir_fruit.bind(id))
+		_maj_bouton_pouvoir_fruit(id, btn_barre)
 	elif texte_verrou.is_empty():
 		_boutons_sorts[id] = btn_barre
 		_maj_action_sort(id, btn_barre)
@@ -1028,15 +1032,24 @@ func _construire_carte_sort(id: String, texte_verrou: String = "", hors_combat :
 	var infos := Label.new()
 	var texte_infos := ""
 	if hors_combat:
-		# pas de stats de combat : un pouvoir du fruit se lit dans sa
-		# description, il vit hors de la barre et des affrontements
-		texte_infos = "Pouvoir hors combat   •   Utilisable uniquement depuis ce menu"
+		var pouvoir: Dictionary = Personnage.EFFETS_POUVOIRS_FRUIT.get(id, {})
+		texte_infos = "Hors combat · Repos de %d min" % int(pouvoir.get("repos", 5))
 	else:
-		texte_infos = "Type : %s   •   Portée : %d   •   PA : %d   •   Recharge de base : %d" % [
-			sort.get("type", "-"), int(sort.get("portee", 0)), int(sort.get("cout_pa", 2)), int(sort.get("recharge", 0)),
-		]
-		if int(sort.get("degats", 0)) > 0:
-			texte_infos += " | Dégâts : %d" % int(sort["degats"])
+		var portee := int(sort.get("portee", 0))
+		var ciblage := str(sort.get("ciblage_fiche", "Portée %d" % portee if portee > 0 else "Sur soi"))
+		var recharge := int(sort.get("recharge", 0))
+		var texte_recharge := "Recharge %d tours" % recharge if recharge > 1 else "Sans recharge"
+		texte_infos = "%s · %d PA · %s" % [ciblage, int(sort.get("cout_pa", 2)), texte_recharge]
+		var degats := int(sort.get("degats", 0))
+		if sort.has("degats_fiche"):
+			texte_infos += " · Dégâts %s" % sort["degats_fiche"]
+		elif degats > 0:
+			texte_infos += " · Dégâts de base %d" % degats
+		elif degats < 0:
+			texte_infos += " · Soin de base %d PV" % absi(degats)
+		if degats != 0 and str(sort.get("forme", "")) in ["croix", "barre", "losange", "ligne"]:
+			var libelle := "Dégâts" if degats > 0 else "Soin"
+			texte_infos += " · %s à %d %% sur les cibles secondaires" % [libelle, roundi(SORTS_CLASSE.PUISSANCE_SECONDAIRE * 100.0)]
 		var stat_boost := Personnage.stat_booster_sort(sort)
 		if not stat_boost.is_empty():
 			texte_infos += " · %s +%d" % [stat_boost, roundi(Personnage.bonus_sort_actuel(sort))]
@@ -1044,23 +1057,21 @@ func _construire_carte_sort(id: String, texte_verrou: String = "", hors_combat :
 	infos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var description := Label.new()
 	var texte_description: String = str(sort.get("description", ""))
+	if hors_combat:
+		var pouvoir: Dictionary = Personnage.EFFETS_POUVOIRS_FRUIT.get(id, {})
+		var bonus: Dictionary = pouvoir.get("buff", {})
+		if not bonus.is_empty():
+			var libelles: Array[String] = []
+			for cle in bonus:
+				libelles.append("+%d %s" % [int(bonus[cle]), LIBELLES_EFFETS.get(cle, cle)])
+			texte_description += "\n%s pendant %d min." % [", ".join(libelles), int(pouvoir["duree"])]
 	var effets: Array = sort.get("effets", [])
-	if not effets.is_empty():
-		var noms_effets: Array[String] = []
-		for effet: Variant in effets:
-			if effet is Dictionary:
-				var id_etat: int = int(effet.get("id", 0))
-				var donnees_etat: Dictionary = Personnage.etats.get(id_etat, {})
-				var nom_effet: String = str(donnees_etat.get("nom", "État %d" % id_etat))
-				var duree: int = int(effet.get("duree", 0))
-				var chance_brute: float = float(effet.get("chance", 1.0))
-				var chance: int = roundi(chance_brute * 100.0 if chance_brute <= 1.0 else chance_brute)
-				var texte_effet: String = "%s - %d%%" % [nom_effet, chance]
-				if duree > 0:
-					texte_effet += " - %d tour%s" % [duree, "s" if duree > 1 else ""]
-				noms_effets.append(texte_effet)
-		if not noms_effets.is_empty():
-			texte_description += "\nEffets : " + ", ".join(noms_effets)
+	var secondaires: Array = sort.get("effets_secondaires", effets)
+	if effets != secondaires:
+		texte_description += "\nCible principale · " + _texte_effets_sort(effets)
+		texte_description += "\nCibles secondaires · " + _texte_effets_sort(secondaires)
+	elif not effets.is_empty():
+		texte_description += "\nEffets · " + _texte_effets_sort(effets)
 	description.text = texte_description if texte_verrou.is_empty() else texte_description + "\n" + texte_verrou
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	boite.add_child(entete)
@@ -1068,6 +1079,44 @@ func _construire_carte_sort(id: String, texte_verrou: String = "", hors_combat :
 	boite.add_child(description)
 	encadre.add_child(boite)
 	liste_sorts.add_child(encadre)
+
+func _maj_bouton_pouvoir_fruit(id: String, bouton: Button) -> void:
+	var repos := Personnage.recharge_restante_pouvoir_fruit(id)
+	bouton.tooltip_text = ""
+	bouton.disabled = repos > 0 or Personnage._est_en_combat()
+	if repos >= 60:
+		bouton.text = "Repos · %d min" % ceili(repos / 60.0)
+	elif repos > 0:
+		bouton.text = "Repos · %d s" % repos
+	elif bouton.disabled:
+		bouton.text = "Disponible hors combat"
+	else:
+		bouton.text = "Utiliser"
+		if id == "250":
+			bouton.tooltip_text = "Le prochain clic sur la carte désigne le patient."
+
+func _texte_effets_sort(effets: Array) -> String:
+	var libelles: Array[String] = []
+	for effet: Dictionary in effets:
+		var id := int(effet["id"])
+		var etat: Dictionary = Personnage.etats.get(id, {})
+		var texte := "%s %d %%" % [etat.get("nom", "État %d" % id), roundi(float(effet["chance"]) * 100.0)]
+		var valeur := float(effet["valeur"])
+		var duree := maxi(int(effet["duree"]), 1)
+		match id:
+			2, 3:
+				texte += " (%d dégâts par tour)" % roundi(valeur)
+			5:
+				texte += " (−%d PM)" % maxi(roundi(valeur), 1)
+			8, 9:
+				libelles.append(texte + " (%d case(s))" % int(valeur))
+				continue
+			12:
+				texte += " (%d %% des PV max par tour)" % roundi(valeur * 100.0)
+			6, 11, 13, 14, 15, 16, 17:
+				texte += " (%d %%)" % roundi(valeur * 100.0)
+		libelles.append(texte + " · %d tour%s" % [duree, "s" if duree > 1 else ""])
+	return ", ".join(libelles) if not libelles.is_empty() else "Aucun état"
 
 func _basculer_sort_barre(id: String) -> void:
 	if Personnage.sort_dans_barre(id):
@@ -1375,7 +1424,6 @@ func maj_detail_item(id: String) -> void:
 	_maj_bouton_equiper(details, id)
 	_maj_bouton_utiliser(details)
 	_maj_bouton_barre_objets(details)
-	_maj_bouton_vendre(details)
 	_maj_bouton_navire(details, id)
 
 func maj_detail_aucun() -> void:
@@ -1395,7 +1443,6 @@ func maj_detail_aucun() -> void:
 	btn_barre_objets.hide()
 	btn_ouvrir_coffre.visible = false
 	btn_ouvrir_tous.visible = false
-	btn_vendre.visible = false
 	btn_navire.visible = false
 
 # construit le paperdoll : portrait du personnage au centre, un slot
@@ -1448,11 +1495,17 @@ func _positionner_emplacement(emplacement: String, x: float, y: float) -> void:
 func _maj_bouton_equiper(details: Dictionary, id: String) -> void:
 	var est_coffre := str(details.get("type", "")) == "coffre"
 	btn_ouvrir_coffre.visible = est_coffre
-	btn_ouvrir_tous.visible = est_coffre and int(Inventaire.objets.get(id, 0)) >= 2
+	var nb_coffres := int(Inventaire.objets.get(id, 0))
+	btn_ouvrir_tous.visible = est_coffre and nb_coffres >= 2
+	if btn_ouvrir_tous.visible:
+		btn_ouvrir_tous.text = "Tout ouvrir (x%d)" % mini(nb_coffres, LOT_OUVERTURE_MAX)
 	var est_fruit := str(details.get("type", "")) == "fruit_demon"
 	btn_manger_fruit.visible = est_fruit
 	if est_fruit:
-		if Personnage.fruit_id != "":
+		if Personnage._est_en_combat():
+			btn_manger_fruit.text = "Disponible hors combat"
+			btn_manger_fruit.disabled = true
+		elif Personnage.fruit_id != "":
 			btn_manger_fruit.text = "Fruit déjà mangé"
 			btn_manger_fruit.disabled = true
 		else:
@@ -1618,7 +1671,7 @@ func _on_bouton_manger_fruit() -> void:
 	var id_fruit := detail_id_courant
 	var dialogue := ConfirmationDialog.new()
 	dialogue.title = "Manger le fruit"
-	dialogue.dialog_text = "Manger %s est définitif : ses pouvoirs deviendront les tiens, mais aucun autre fruit du démon ne pourra jamais être mangé.\n\nSes pouvoirs rejoignent ta barre de sorts." % Inventaire.nom_objet(id_fruit)
+	dialogue.dialog_text = "Manger %s est définitif. Un personnage peut manger un seul fruit.\n\nTu retrouveras ses premiers pouvoirs et ses paliers de maîtrise dans l’onglet Sorts." % Inventaire.nom_objet(id_fruit)
 	dialogue.ok_button_text = "Manger"
 	dialogue.cancel_button_text = "Attendre"
 	dialogue.confirmed.connect(_confirmer_manger_fruit.bind(id_fruit))
@@ -1638,7 +1691,7 @@ func _confirmer_manger_fruit(id_fruit: String) -> void:
 	maj_sorts()
 	var info := AcceptDialog.new()
 	info.title = "Fruit mangé !"
-	info.dialog_text = "Le fruit a été absorbé : ses pouvoirs sont débloqués (onglet Sorts) et son aura t'a transformé pour toujours."
+	info.dialog_text = "Tes premiers pouvoirs sont disponibles dans l’onglet Sorts. Les suivants se débloquent avec la maîtrise."
 	add_child(info)
 	info.popup_centered()
 	info.visibility_changed.connect(func() -> void:
@@ -1689,15 +1742,18 @@ func _on_bouton_ouvrir_tous() -> void:
 	var nombre := int(Inventaire.objets.get(detail_id_courant, 0))
 	if nombre < 2:
 		return
+	# plafond d'ouverture groupée : au-delà, la fenêtre de butin créerait
+	# trop de lignes d'un coup et ferait ramer voire crash le jeu
+	var lot := mini(nombre, LOT_OUVERTURE_MAX)
 	# état temporaire unique : une section pour tout le lot
 	var id_coffre := "inventaire_%s_%d" % [detail_id_courant, randi()]
-	var contenu := Coffres.ouvrir_lot(id_coffre, rarete, nombre)
-	Inventaire.retirer_objet(detail_id_courant, nombre)
+	var contenu := Coffres.ouvrir_lot(id_coffre, rarete, lot)
+	Inventaire.retirer_objet(detail_id_courant, lot)
 	var ui := get_tree().get_first_node_in_group("coffres_ui")
 	if ui != null:
 		fermer()
 		ui.ouvrir_contenu(
-			"Coffres %s (x%d)" % [str(details.get("sous_type", "commun")).to_lower(), nombre],
+			"Coffres %s (x%d)" % [str(details.get("sous_type", "commun")).to_lower(), lot],
 			id_coffre, contenu, rarete)
 
 # debug : crédite un million de Berry pour tester la boutique
@@ -1739,10 +1795,10 @@ func maj_equipement() -> void:
 
 # libellés français des effets stockés dans effects_json
 const LIBELLES_EFFETS := {
-	"attack": "Attaque", "defense": "Défense", "speed": "Vitesse", "heal": "Soin",
+	"attack": "Attaque", "defense": "Défense", "speed": "Vitesse d’exploration", "heal": "Soin",
 	"vie": "Vie", "health": "Vie", "vitalite": "Vitalité", "sagesse": "Sagesse",
-	"force": "Force", "intelligence": "Intelligence", "chance": "Chance",
-	"agilite": "Agilité",
+	"force": "Force", "intelligence": "Intelligence", "chance": "Précision",
+	"agilite": "Vitesse",
 }
 
 func _texte_stats(details: Dictionary) -> String:
@@ -1875,13 +1931,14 @@ func maj_wiki() -> void:
 
 func maj_detail_wiki(id: String) -> void:
 	id_wiki_courant = id
-	btn_donner_item_wiki.visible = OS.is_debug_build()
 	nom_wiki.text = Inventaire.nom_objet(id)
 	nom_wiki.remove_theme_color_override("font_color")
 	type_wiki.remove_theme_color_override("font_color")
 	var details := Inventaire.details_objet(id)
+	var est_fruit := str(details.get("type", "")) == "fruit_demon"
+	btn_donner_item_wiki.visible = Personnage.peut_tester_maitrise_fruit() if est_fruit else OS.is_debug_build()
 	# l'encyclopédie des fruits du démon révèle leur fiche sans rencontre
-	var fruit_revele := str(details.get("type", "")) == "fruit_demon" and _encyclopedie_fruits_possedee()
+	var fruit_revele := est_fruit and _encyclopedie_fruits_possedee()
 	# les ressources sont des repères de terrain : leur fiche est
 	# publique dès le départ
 	var ressource_revelee := str(details.get("type", "")) == "ressource"
@@ -1998,16 +2055,18 @@ func _sources_ressource(id: String) -> String:
 			fragments.append("butin de : %s" % " ; ".join(butins))
 	return " | ".join(fragments)
 
-# pouvoirs d'un fruit du démon (tables `fruit_skills` + `skills`),
-# au format "Nom (coût PA)" ; vide si le fruit n'a aucun pouvoir rattaché
 func _pouvoirs_fruit(id_fruit: String) -> Array[String]:
 	var pouvoirs: Array[String] = []
 	if not BaseDonnees.disponible or not id_fruit.is_valid_int():
 		return pouvoirs
 	for ligne in BaseDonnees.lire(
-		"SELECT s.name, s.base_cooldown FROM fruit_skills fs"
-		+ " JOIN skills s ON s.id = fs.skill_id WHERE fs.fruit_item_id = %d ORDER BY fs.skill_id;" % id_fruit.to_int()):
-		pouvoirs.append("%s (%d PA)" % [str(ligne["name"]), maxi(int(ligne["base_cooldown"]), 1)])
+		"SELECT skill_id FROM fruit_skills WHERE fruit_item_id = %d ORDER BY unlock_level, skill_id;" % id_fruit.to_int()):
+		var id := str(ligne["skill_id"])
+		var sort: Dictionary = Personnage.sorts.get(id, {})
+		if sort.is_empty():
+			continue
+		var details := "hors combat" if Personnage.POUVOIRS_FRUIT_MENU.has(id) else "%d PA" % int(sort["cout_pa"])
+		pouvoirs.append("%s (%s)" % [sort["nom"], details])
 	return pouvoirs
 
 func maj_detail_aucun_wiki() -> void:
@@ -2023,8 +2082,10 @@ func maj_detail_aucun_wiki() -> void:
 
 # debug : ajoute 5 exemplaires de l'objet affiché dans la fiche du wiki
 func _on_donner_item_wiki() -> void:
-	if id_wiki_courant != "":
+	if OS.is_debug_build() and id_wiki_courant != "":
 		var id := id_wiki_courant
+		if Inventaire.details_objet(id).get("type", "") == "fruit_demon" and not Personnage.peut_tester_maitrise_fruit():
+			return
 		if id in [MARITIME.ITEM_TROIS_AIGUILLES, MARITIME.ITEM_CADRE]:
 			var destinations: Array[String] = []
 			destinations.assign(MARITIME.PORTS.keys().slice(0, 3 if id == MARITIME.ITEM_TROIS_AIGUILLES else 4))
@@ -2277,41 +2338,6 @@ func _on_fabriquer(id_recette: String) -> void:
 	Personnage.artisaner(id_recette)
 	maj_metiers()
 
-# --- Vente rapide ---
-
-# bouton de vente directe : moitié du prix de base, sans hôtel ni
-# confirmation ; masqué si l'objet ne vaut même pas 1 Berry à la revente
-func _maj_bouton_vendre(details: Dictionary) -> void:
-	var possedes := int(Inventaire.objets.get(detail_id_courant, 0))
-	var demi_prix := int(details.get("prix", 0)) / 2
-	btn_vendre.visible = possedes > 0 and demi_prix >= 1
-	if btn_vendre.visible:
-		btn_vendre.text = "Vendre · %d Berry" % demi_prix
-		btn_vendre.tooltip_text = "Vend une unité, moitié du prix de base."
-
-# vend une unité de l'objet sélectionné : le Berry est crédité
-# aussitôt, l'hôtel des ventes reste la voie du prix fort
-func _on_bouton_vendre() -> void:
-	if detail_id_courant == "":
-		return
-	var details := Inventaire.details_objet(detail_id_courant)
-	var restants := int(Inventaire.objets.get(detail_id_courant, 0))
-	var demi_prix := int(details.get("prix", 0)) / 2
-	if restants <= 0 or demi_prix < 1:
-		return
-	var nom := Inventaire.nom_objet(detail_id_courant)
-	Inventaire.retirer_objet(detail_id_courant, 1)
-	Personnage.ajouter_berry(demi_prix)
-	if restants == 1:
-		# dernière unité : l'objet quitte aussi la barre d'objets
-		Personnage.filtrer_barre_objets()
-		maj_detail_aucun()
-	else:
-		maj_detail_item(detail_id_courant)
-	# retour immédiat : la monnaie et la quantité se rafraîchissent,
-	# pas de popup au milieu d'une série de ventes
-	prix_detail.text = "+%d Berry — %s vendu." % [demi_prix, nom]
-
 # --- Navire ---
 
 # bouton d'installation d'une pièce de navire : visible sur les
@@ -2404,7 +2430,7 @@ func maj_panneau_navire() -> void:
 	else:
 		bonus_navire.text = "%d solidité · %d%% tempête\n+%d PV · +%d DEF · +%d%% vitesse" % [
 			int(stats["solidite"]), int(stats["tempete"]),
-			int(stats["solidite"]) / 20, int(stats["solidite"]) / 200,
+			int(stats["solidite"]) / Personnage.SOLIDITE_PAR_PV, int(stats["solidite"]) / 200,
 			roundi(float(stats["tempete"]))]
 
 # affiche en détail la pièce installée sur un emplacement du navire ;

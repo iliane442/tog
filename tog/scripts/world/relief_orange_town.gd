@@ -4,7 +4,7 @@ extends Node2D
 const TUILES := preload("res://assets/world/orange_town/isometrique/tuiles/sols.tres")
 const EAU := preload("res://assets/shaders/eau_orange_town.gdshader")
 const ECUME := preload("res://assets/shaders/ecume_fushia.gdshader")
-const HERBE_ECLAIREE := preload("res://assets/shaders/herbe_orange_town.gdshader")
+const MAILLAGE_SOL := preload("res://scripts/world/maillage_sol_orange_town.gd")
 enum { PAVES, TERRE, HERBE, CALCAIRE, BOIS, MER }
 
 # Les coordonnées sont dans le même plan isométrique que les repères et les collisions.
@@ -45,7 +45,6 @@ const MURS_TERRASSES := [
 		1406, 775, 1453, 780, 1490, 749, 1528, 723],
 	[475, 287, 502, 299, 523, 303, 541, 311],
 	[587, 288, 614, 305, 644, 321, 676, 334, 713, 339],
-	[921, 485, 952, 491, 982, 500, 1017, 503],
 ]
 const PALIERS := [
 	[Vector2(394, 677), Vector2(467, 713), Vector2(363, 714), Vector2(436, 750), 7],
@@ -62,6 +61,7 @@ const LISIERES := Color("#929154")
 
 @onready var _terrain := get_parent()
 var _textures: Array[Texture2D] = []
+var _rive := PackedVector2Array()
 
 static func points(coordonnees: Array) -> PackedVector2Array:
 	var contour := PackedVector2Array()
@@ -90,9 +90,10 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	for id in TUILES.get_source_count():
 		_textures.append((TUILES.get_source(id) as TileSetAtlasSource).texture)
+	_rive = _diviser_ligne(points(ILE), true)
 	_installer_mer()
 	_installer_ecume()
-	_installer_herbe()
+	_installer_sols()
 	queue_redraw()
 
 func _installer_mer() -> void:
@@ -116,36 +117,40 @@ func _uv_sol(contour: PackedVector2Array, repetition: float) -> PackedVector2Arr
 		uv.append(Vector2(point.y + 0.5 * point.x, point.y - 0.5 * point.x) / repetition)
 	return uv
 
-func _installer_herbe() -> void:
+func _installer_sols() -> void:
 	var couche := Node2D.new()
-	couche.name = &"Herbe"
+	couche.name = &"SolsEnRelief"
 	couche.z_index = -1
-	var matiere := ShaderMaterial.new()
-	matiere.shader = HERBE_ECLAIREE
-	couche.material = matiere
-	couche.draw.connect(_dessiner_herbe.bind(couche))
 	add_child(couche)
-
-func _dessiner_herbe(couche: Node2D) -> void:
-	var rive := points(ILE)
-	couche.draw_polygon(rive, PackedColorArray([Color("#e6dea9")]), _uv_sol(rive, 83.0), _textures[HERBE])
+	_ajouter_sol(couche, points(ILE), HERBE, Color("#dad7a8"), 87.0, 0.77)
 	for i in [6, 7]:
-		var terrasse := points(_terrain.SURFACES[i])
-		couche.draw_polygon(terrasse, PackedColorArray([Color("#ede5ad")]), _uv_sol(terrasse, 83.0), _textures[HERBE])
+		_ajouter_sol(couche, points(_terrain.SURFACES[i]), HERBE, Color("#e5dfae"), 87.0, 0.77)
+	_ajouter_sol(couche, points(PLAGE), TERRE, Color("#ffdcac"), 68.0)
+	for i in [3, 4, 5]:
+		_ajouter_sol(couche, points(_terrain.SURFACES[i]), TERRE, Color("#f5d4ae"), 69.0)
+	for i in [1, 2, 9]:
+		_ajouter_sol(couche, points(_terrain.SURFACES[i]), PAVES, Color("#f2e3ca"), 81.0)
 
-func _dessiner_sol(contour: PackedVector2Array, id: int, teinte: Color, repetition: float) -> void:
-	if id == PAVES or id == TERRE:
-		var sens := -1.0 if Geometry2D.is_polygon_clockwise(contour) else 1.0
-		for i in contour.size():
-			var a := contour[i]
-			var b := contour[(i + 1) % contour.size()]
-			var ecart := Vector2((b - a).y, (a - b).x).normalized() * 5.0 * sens
-			var frange := PackedVector2Array([a, b, b + ecart, a + ecart])
-			var bord := Color(teinte, 0.65)
-			var fondu := Color(teinte, 0.0)
-			draw_polygon(frange, PackedColorArray([bord, bord, fondu, fondu]),
-				_uv_sol(frange, repetition), _textures[id])
-	draw_polygon(contour, PackedColorArray([teinte]), _uv_sol(contour, repetition), _textures[id])
+func _ajouter_sol(couche: Node2D, contour: PackedVector2Array, id: int, teinte: Color,
+		repetition: float, aspect := 1.0) -> void:
+	var surface := MeshInstance2D.new()
+	surface.mesh = MAILLAGE_SOL.new().creer(contour, _terrain.altitude, teinte, repetition, aspect)
+	surface.texture = _textures[id]
+	couche.add_child(surface)
+
+func _projeter(point: Vector2) -> Vector2:
+	return _terrain.altitude.projection(point)
+
+func _diviser_ligne(contour: PackedVector2Array, fermee := false) -> PackedVector2Array:
+	var ligne := PackedVector2Array()
+	var segments := contour.size() if fermee else contour.size() - 1
+	for i in segments:
+		var portion: PackedVector2Array = _terrain.altitude.segment(contour[i], contour[(i + 1) % contour.size()])
+		portion.remove_at(portion.size() - 1)
+		ligne.append_array(portion)
+	if not fermee:
+		ligne.append(contour[-1])
+	return ligne
 
 func _face(a: Vector2, b: Vector2, c: Vector2, d: Vector2, id: int,
 		haut: Color, bas: Color, u: float, profondeur: float) -> void:
@@ -155,17 +160,20 @@ func _face(a: Vector2, b: Vector2, c: Vector2, d: Vector2, id: int,
 	draw_polygon(PackedVector2Array([a, b, c, d]), PackedColorArray([haut, haut, bas, bas]), uv, _textures[id])
 
 func _profondeur_rive(point: Vector2) -> float:
-	var crique := point.x >= 776 and point.x <= 1062 and point.y >= 850
-	return 6.0 if crique else 27.0 + 29.0 * (0.5 + 0.5 * sin(point.x * 0.022 + point.y * 0.016))
+	var sable := smoothstep(766.0, 806.0, point.x) * (1.0 - smoothstep(1017.0, 1073.0, point.x))
+	sable *= smoothstep(836.0, 864.0, point.y)
+	var roche := 27.0 + 29.0 * (0.5 + 0.5 * sin(point.x * 0.022 + point.y * 0.016))
+	return lerpf(roche, 6.0, sable)
 
-func _pied_rive(rive: PackedVector2Array, indice: int) -> Vector2:
+func _normale_rive(rive: PackedVector2Array, indice: int) -> Vector2:
 	var point := rive[indice]
 	var precedente := (point - rive[posmod(indice - 1, rive.size())]).normalized()
 	var suivante := (rive[(indice + 1) % rive.size()] - point).normalized()
 	var sens := (precedente + suivante).normalized()
-	var normale := Vector2(sens.y, -sens.x)
-	var hauteur := _profondeur_rive(point)
-	return point + Vector2.DOWN * hauteur + normale * hauteur * 0.34
+	return Vector2(sens.y, -sens.x)
+
+func _pied_rive(point: Vector2) -> Vector2:
+	return point + Vector2.DOWN * _profondeur_rive(point)
 
 func _dessiner_rive(rive: PackedVector2Array) -> void:
 	var distance := 0.0
@@ -174,23 +182,26 @@ func _dessiner_rive(rive: PackedVector2Array) -> void:
 		var a := rive[i]
 		var b := rive[suivant]
 		var normale := Vector2((b - a).y, (a - b).x).normalized()
-		var pied_a := _pied_rive(rive, i)
-		var pied_b := _pied_rive(rive, suivant)
+		var pied_a := _pied_rive(a)
+		var pied_b := _pied_rive(b)
 		var couleur := Color("#eee0be").lerp(Color("#b8ac9c"), clampf(normale.x * 0.45 + 0.42, 0.0, 1.0))
 		var hauteur := (_profondeur_rive(a) + _profondeur_rive(b)) / 2.0
-		if normale.y > -0.17:
+		if normale.y > -0.17 and absf(a.x - b.x) > 0.01:
 			var remous := normale * (28.0 if hauteur < 10.0 else 17.0)
 			var turquoise := Color(0.26, 0.78, 0.75, 0.48)
 			var transparent := Color(turquoise, 0.0)
 			draw_polygon(PackedVector2Array([pied_a, pied_b, pied_b + remous, pied_a + remous]),
 				PackedColorArray([turquoise, turquoise, transparent, transparent]))
-			_face(a, b, pied_b, pied_a, CALCAIRE, couleur, FLANCS, distance, hauteur)
+			var crete_a := _projeter(a)
+			var crete_b := _projeter(b)
+			_face(crete_a, crete_b, pied_b, pied_a, CALCAIRE, couleur, FLANCS, distance,
+				(pied_a.y + pied_b.y - crete_a.y - crete_b.y) * 0.5)
 			var crete := Color("#e0c591") if hauteur < 10.0 else LISIERES
-			draw_line(a, b, crete, 2.0, true)
+			draw_line(crete_a, crete_b, crete, 2.0, true)
 		distance += a.distance_to(b) / 85.0
 
 func _installer_ecume() -> void:
-	var contour := points(ILE)
+	var contour := _rive
 	var matiere := ShaderMaterial.new()
 	matiere.shader = ECUME
 	for epaisseur: float in [5.0, 2.0]:
@@ -203,8 +214,8 @@ func _installer_ecume() -> void:
 		ligne.z_index = -1
 		ligne.material = matiere
 		for i in contour.size():
-			var pied := _pied_rive(contour, i)
-			var normale := (pied - contour[i] - Vector2.DOWN * _profondeur_rive(contour[i])).normalized()
+			var pied := _pied_rive(contour[i])
+			var normale := _normale_rive(contour, i)
 			ligne.add_point(pied + normale * (3.0 if epaisseur == 5.0 else 11.0))
 		add_child(ligne)
 	var sillage := Line2D.new()
@@ -218,24 +229,36 @@ func _installer_ecume() -> void:
 	add_child(sillage)
 
 func _muret(contour: PackedVector2Array, hauteur: float) -> void:
+	var ligne := _diviser_ligne(contour)
+	var retrait := Vector2(-2, -6)
 	var u := 0.0
-	for i in contour.size() - 1:
-		var a := contour[i]
-		var b := contour[i + 1]
-		var pied := Vector2.DOWN * hauteur
-		_face(a, b, b + pied, a + pied, CALCAIRE, Color("#f0dec6"), FLANCS, u, hauteur)
-		_face(a - Vector2(0, 2), b - Vector2(0, 2), b + Vector2(0, 3), a + Vector2(0, 3),
-			CALCAIRE, Color("#fff1cc"), Color("#b5a68b"), u, 7.0)
+	for i in ligne.size() - 1:
+		var a := ligne[i]
+		var b := ligne[i + 1]
+		var sommet_a := _projeter(a) + Vector2.UP * 3.0
+		var sommet_b := _projeter(b) + Vector2.UP * 3.0
+		var pied_a := _projeter(a + Vector2.DOWN * hauteur)
+		var pied_b := _projeter(b + Vector2.DOWN * hauteur)
+		var dos_a := _projeter(a + retrait) + Vector2.UP * 3.0
+		var dos_b := _projeter(b + retrait) + Vector2.UP * 3.0
+		draw_line(pied_a, pied_b, Color("#403d3190"), 3.5, true)
+		_face(sommet_a, sommet_b, pied_b, pied_a, CALCAIRE, Color("#e3d1b3"), FLANCS, u,
+			(pied_a.y + pied_b.y - sommet_a.y - sommet_b.y) * 0.5)
+		_face(dos_a, dos_b, sommet_b, sommet_a, CALCAIRE, Color("#e8d7af"), Color("#b5a68b"), u, 7.0)
 		u += a.distance_to(b) / 85.0
+	for bout: Vector2 in [ligne[0], ligne[-1]]:
+		var pied := bout + Vector2.DOWN * hauteur
+		_face(_projeter(bout + retrait) + Vector2.UP * 3.0, _projeter(bout) + Vector2.UP * 3.0,
+			_projeter(pied), _projeter(pied + retrait), CALCAIRE, Color("#c7b596"), FLANCS, u, hauteur)
 
 func _escalier(a: Vector2, b: Vector2, c: Vector2, d: Vector2, marches: int) -> void:
 	for i in marches:
 		var t := float(i) / marches
 		var suivant := float(i + 1) / marches
-		var gauche := a.lerp(c, t)
-		var droite := b.lerp(d, t)
-		var bas_gauche := a.lerp(c, suivant)
-		var bas_droite := b.lerp(d, suivant)
+		var gauche := _projeter(a.lerp(c, t))
+		var droite := _projeter(b.lerp(d, t))
+		var bas_gauche := _projeter(a.lerp(c, suivant))
+		var bas_droite := _projeter(b.lerp(d, suivant))
 		_face(gauche, droite, bas_droite, bas_gauche, CALCAIRE, Color("#f7e3c9"),
 			Color("#b2a495"), float(i % 3) * 0.26, gauche.distance_to(bas_gauche))
 		draw_line(bas_gauche, bas_droite, Color("#806f5d"), 1.6, true)
@@ -277,12 +300,12 @@ func _cordages(bord: Array) -> void:
 
 func _cloture(contour: PackedVector2Array) -> void:
 	var rail := PackedVector2Array()
-	for point in contour:
-		rail.append(point - Vector2(0, 9))
+	for point in _diviser_ligne(contour):
+		rail.append(_projeter(point) + Vector2.UP * 12.0)
 	draw_polyline(rail, Color("#58412b"), 5.0, true)
 	draw_polyline(rail, Color("#b28a54"), 2.0, true)
 	for point in contour:
-		_poteau(point, 14.0, 0.0, 6.0)
+		_poteau(_projeter(point) + Vector2.UP * 3.0, 14.0, 0.0, 6.0)
 
 func _ponton() -> void:
 	for bord: Array in [BORD_FERRY, BORD_PONTON]:
@@ -295,21 +318,15 @@ func _ponton() -> void:
 		var b: Vector2 = BORD_PONTON[i + 1]
 		_face(a, b, b + Vector2.DOWN * 11.0, a + Vector2.DOWN * 11.0,
 			BOIS, Color("#b88e64"), Color("#4d3628"), float(i) * 0.53, 24.0)
-	_dessiner_sol(points(PLANCHES), BOIS, Color("#ffdfb4"), 67.0)
+	var tablier := points(PLANCHES)
+	draw_polygon(tablier, PackedColorArray([Color("#ffdfb4")]), _uv_sol(tablier, 67.0), _textures[BOIS])
 	_cordages(BORD_FERRY)
 	_cordages(BORD_PONTON)
 
 func _draw() -> void:
 	if _textures.is_empty():
 		return
-	var rive := points(ILE)
-	_dessiner_rive(rive)
-	_dessiner_sol(points(PLAGE), TERRE, Color("#ffdcac"), 68.0)
-	var surfaces: Array = _terrain.SURFACES
-	for i in [3, 4, 5]:
-		_dessiner_sol(points(surfaces[i]), TERRE, Color("#f5d4ae"), 69.0)
-	for i in [1, 2, 9]:
-		_dessiner_sol(points(surfaces[i]), PAVES, Color("#f2e3ca"), 81.0)
+	_dessiner_rive(_rive)
 	for i in MURS_TERRASSES.size():
 		var mur := points(MURS_TERRASSES[i])
 		_muret(mur, _hauteur_muret(i))

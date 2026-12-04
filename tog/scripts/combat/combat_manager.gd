@@ -15,25 +15,19 @@ signal tour_actif_change(combattant: Node2D)
 const ARENE_COMBAT := preload("res://scripts/combat/arene_combat.gd")
 const ANIMATION_SORT := preload("res://scripts/combat/animation_sort.gd")
 const VISUELS_SORTS := preload("res://scripts/combat/visuels_sorts.gd")
+const SORTS_CLASSE := preload("res://scripts/combat/sorts_classe.gd")
+const POUVOIRS_FRUIT := preload("res://scripts/combat/pouvoirs_fruit.gd")
 const POSITION_ARENE := Vector2(-16384, -16384)
-# difficulté des combats : PV et dégâts des ennemis sont multipliés à
-# l'ouverture de l'arène (ennemis classiques uniquement — les duels PvP
-# gardent les vraies stats des joueurs) ; les dégâts suivent en plus
-# le niveau du joueur (attaque et défense croissent avec lui, les dégâts
-# des scènes restent fixes) ; les attaques par tour se règlent sur
-# chaque ennemi (attaques_par_tour, 2 par défaut)
+# Les valeurs de la scène définissent la difficulté d'une rencontre pour tout le groupe.
 const DIFFICULTE_PV := 1.5
 const DIFFICULTE_DEGATS := 1.25
-const DEGATS_PAR_NIVEAU := 0.15
-# renfort de la salle d'opération (Room du bistouri) : +25 % infligés,
-# -25 % encaissés, seulement pour ses occupants alliés
-const MODIFICATEUR_SALLE := 0.25
-
+const PRECISION_JOUEUR := 0.85
+const PRECISION_ENNEMI := 0.90
+const PRECISION_MIN := 0.10
+const PRECISION_MAX := 0.98
 var en_combat := false
 var en_placement := false
-# cases de la salle d'opération active (Room du bistouri) : ses
-# occupants alliés frappent plus fort et encaissent mieux, sans état
-var cases_salle: Array[Vector2i] = []
+var _salles_actives: Dictionary = {}
 var conclusion_en_cours := false
 var numero_combat := 0
 var _arene: ARENE_COMBAT
@@ -89,10 +83,12 @@ var _label_etats_ennemi: Label
 var _souris_sur_ennemi := false
 var _bouton_combattre: Button
 var _etats_actifs: Dictionary = {}
+var _dernieres_stats_defensives := {}
 # récompenses cumulées du combat en cours : une seule fenêtre de
 # récapitulatif à la fin, pas une par ennemi vaincu
 var _caps_victoire: Dictionary = {}
 var _recompenses := {"vaincus": 0, "xp": 0, "berry": 0, "objets": {}}
+var _pouvoirs_fruit_utiles: Dictionary = {}
 # roster des combattants : menu dépliant des stats + tour actif
 var _panneau_roster: PanelContainer
 var _liste_roster: VBoxContainer
@@ -103,6 +99,7 @@ var _marqueur_tour: Node2D
 var _hasard := RandomNumberGenerator.new()
 const SCENE_COMBAT_UI := preload("res://scenes/combat_ui.tscn")
 const SCRIPT_ADVERSAIRE_PVP := preload("res://scripts/combat/adversaire_pvp.gd")
+const DEGATS_FLOTTANTS := preload("res://scripts/combat/degats_flottants.gd")
 const THEME_COMBAT := preload("res://themes/theme_interface_pirate.tres")
 
 func _ready() -> void:
@@ -422,8 +419,19 @@ func _construire_interface() -> void:
 	Personnage.caracteristiques_modifiees.connect(_sur_stats_joueur)
 
 func _sur_stats_joueur() -> void:
-	if en_combat:
-		_rafraichir_roster()
+	if not en_combat:
+		return
+	_rafraichir_roster()
+	if not groupe_actif and not pvp_actif:
+		return
+	var evenement := {"t": "stats_defensives", "defense": Personnage.defense, "esquive": Personnage.bonus_esquive()}
+	if evenement == _dernieres_stats_defensives:
+		return
+	_dernieres_stats_defensives = evenement
+	if groupe_actif:
+		_emettre_groupe(evenement)
+	else:
+		Reseau.emettre_action_duel(evenement)
 
 # ============================================================
 #  ROSTER DES COMBATTANTS (menu dépliant) ET TOUR ACTIF
@@ -941,13 +949,9 @@ func lancer_combat(groupe = null) -> void:
 		afficher_message("Il n’y a pas assez de place dans l’arène pour cette rencontre.")
 		return
 	_ennemis = ennemis
-	# difficulté : les ennemis entrent dans l'arène durcis (les ennemis
-	# qui survivent à un combat perdu retrouvent leurs stats en_sortie) ;
-	# les dégâts montent avec le niveau du joueur pour suivre sa défense
-	var facteur_degats := DIFFICULTE_DEGATS * (1.0 + float(maxi(Personnage.niveau - 1, 0)) * DEGATS_PAR_NIVEAU)
 	for ennemi_durci in _ennemis:
 		if ennemi_durci.has_method("durcir"):
-			ennemi_durci.durcir(DIFFICULTE_PV, facteur_degats)
+			ennemi_durci.durcir(DIFFICULTE_PV, DIFFICULTE_DEGATS)
 	_etats_actifs.clear()
 	_raz_recompenses()
 	numero_combat += 1
@@ -1068,6 +1072,9 @@ func pvp_action_recue(evenement: Dictionary) -> void:
 		"profil":
 			if adversaire != null:
 				adversaire.appliquer_profil(evenement.get("profil", {}))
+		"stats_defensives":
+			if adversaire != null:
+				adversaire.appliquer_stats_defensives(evenement)
 		"placement":
 			# l'adversaire vient de valider sa place : le miroir la
 			# rejoint instantanément (la case est relayée, la grille est
@@ -1090,6 +1097,10 @@ func pvp_action_recue(evenement: Dictionary) -> void:
 				adversaire.rejouer_trajet(evenement.get("trajet", []), sol)
 		"manque", "sort":
 			_rejouer_sort_distant(evenement)
+		"sort_classe":
+			_rejouer_sort_classe(adversaire, evenement)
+		"room":
+			_rejouer_room(adversaire, evenement)
 		"etats_tour":
 			# régénération ou brûlure d'état du début de son tour :
 			# le miroir vit la même variation de pv, chiffre flottant
@@ -1152,26 +1163,26 @@ func _rejouer_sort_distant(evenement: Dictionary) -> void:
 	jouer_animation_sort(str(evenement.get("id", "")), _adversaire_valide(), cible as Node2D, touche)
 	if not touche:
 		return
+	_rejouer_suites_du_fruit(_adversaire_valide(), cible, evenement)
 	var soin := int(evenement.get("soin", 0))
 	if soin > 0:
-		if cible == _joueur:
-			Personnage.soigner(soin)
-			_joueur.call("_maj_affichage")
-		elif cible.has_method("soigner"):
-			cible.soigner(soin)
+		_soigner_cible(cible, soin)
 	var degats := int(evenement.get("degats", 0))
 	if degats > 0 and cible == _joueur:
-		_joueur.recevoir_degats(degats)   # gère aussi notre mort locale
+		# gère aussi notre mort locale ; le chiffre jaillit au-dessus
+		# du joueur (l'attaquant distant ne l'affiche pas pour nous)
+		_recevoir_degats(_joueur, degats)
 	var etats: Array = evenement.get("etats", [])
 	if not etats.is_empty():
-		pvp_appliquer_etats(cible, etats)
+		pvp_appliquer_etats(cible, etats, _adversaire_valide())
 	var nom_sort := str(evenement.get("nom", "un sort"))
 	afficher_message("%s lance %s." % [_nom_adversaire(), nom_sort])
 
 # un sort distant posé sur une case vide, rejoué : une ancre invisible
 # remplace la victime absente — l'animation part du miroir du lanceur
 # vers la case visée, comme dans l'arène de son propriétaire
-func _rejouer_sort_sur_case(id_sort: String, lanceur: Node2D, case_visee: Vector2i) -> void:
+func _rejouer_sort_sur_case(id_sort: String, lanceur: Node2D, case_visee: Vector2i,
+		touche := true, cible_impact: Node2D = null) -> void:
 	var sol := sol_combat()
 	if lanceur == null or not is_instance_valid(lanceur) or sol == null:
 		return
@@ -1180,7 +1191,10 @@ func _rejouer_sort_sur_case(id_sort: String, lanceur: Node2D, case_visee: Vector
 	var ancre := Node2D.new()
 	get_tree().current_scene.add_child(ancre)
 	ancre.global_position = sol.to_global(sol.map_to_local(case_visee))
-	jouer_animation_sort(id_sort, lanceur, ancre, true)
+	jouer_animation_sort(id_sort, lanceur, ancre, touche)
+	# La zone s'anime sur sa case centrale. Le dernier KO attend la fin de cet effet.
+	if touche and is_instance_valid(cible_impact) and is_instance_valid(_dernier_sort_anime):
+		_dernier_sort_anime.cible_id = cible_impact.get_instance_id()
 	get_tree().create_timer(3.0).timeout.connect(func():
 		if is_instance_valid(ancre):
 			ancre.queue_free())
@@ -1198,11 +1212,14 @@ func _rejouer_echange_distant(evenement: Dictionary) -> void:
 
 # états appliqués chez le lanceur, rejoués ici à l'identique (pas de
 # nouveaux jets de dés : les valeurs font foi)
-func pvp_appliquer_etats(cible: Node, etats: Array) -> void:
-	if cible == null or not is_instance_valid(cible) or etats.is_empty():
+func pvp_appliquer_etats(cible: Node, etats: Array, lanceur: Node2D, rejouer_deplacement := true) -> void:
+	if not combattant_vivant(cible) or etats.is_empty():
 		return
 	var par_cible: Dictionary = _etats_actifs.get(cible.get_instance_id(), {})
+	var frais := cible == lanceur
 	for etat in etats:
+		if not etat is Dictionary:
+			continue
 		var id_etat := int(etat.get("id", 0))
 		if id_etat <= 0:
 			continue
@@ -1210,13 +1227,11 @@ func pvp_appliquer_etats(cible: Node, etats: Array) -> void:
 			"duree": maxi(int(etat.get("duree", 1)), 1),
 			"valeur": float(etat.get("valeur", 0.0)),
 			"piles": maxi(int(etat.get("piles", 1)), 1),
-			# frais pour notre joueur (il vient d'être appliqué) et
-			# pour un miroir : décompte à la fin du tour de son
-			# propriétaire, pas à la nôtre
-			"frais": cible == _joueur or cible.get("distante") == true,
+			"frais": frais,
 		}
-		if id_etat == 8 or id_etat == 9:
-			_deplacer_par_etat(cible, int(float(etat.get("valeur", 1.0))), id_etat == 8)
+		# Un sort de classe transmet la destination calculée chez le lanceur.
+		if rejouer_deplacement and (id_etat == 8 or id_etat == 9):
+			_deplacer_par_etat(cible, int(float(etat.get("valeur", 1.0))), id_etat == 8, lanceur)
 	_etats_actifs[cible.get_instance_id()] = par_cible
 
 # ============================================================
@@ -1241,6 +1256,7 @@ func _profil_groupe() -> Dictionary:
 	return {"t": "profil_groupe", "visuel": visuel,
 		"pv": int(Personnage.vie), "pv_max": int(Personnage.vie_max),
 		"attaque": int(Personnage.attaque), "defense": int(Personnage.defense),
+		"esquive": Personnage.bonus_esquive(),
 		"pa_max": pa_max, "pm_max": pm_max,
 		"case": [case_mine.x, case_mine.y]}
 
@@ -1279,6 +1295,10 @@ func groupe_action_recue(peer_exp: int, pseudo_exp: String, evenement: Dictionar
 				if case_recue is Array and (case_recue as Array).size() == 2:
 					_placer_miroir_sur_case(miroir,
 						Vector2i(int(case_recue[0]), int(case_recue[1])))
+		"stats_defensives":
+			var miroir := _miroirs_groupe.get(peer_exp) as SCRIPT_ADVERSAIRE_PVP
+			if is_instance_valid(miroir):
+				miroir.appliquer_stats_defensives(evenement)
 		"deplacement":
 			var miroir_depl = _miroirs_groupe.get(peer_exp)
 			var sol := sol_combat()
@@ -1293,22 +1313,30 @@ func groupe_action_recue(peer_exp: int, pseudo_exp: String, evenement: Dictionar
 		"ennemi_manque":
 			_rejouer_attaque_ennemie(evenement, false)
 			afficher_message("L’ennemi rate son coup.")
+		"ennemi_etats":
+			var source := _ennemi_du_nom(str(evenement.get("nom", "")))
+			var cible := _cible_par_cle(str(evenement.get("cible", "")))
+			pvp_appliquer_etats(cible, evenement.get("etats", []), source)
 		"ennemi_fin":
-			_fins_ennemis_recues[str(evenement.get("nom", ""))] = true
+			_rejouer_fin_tour_ennemi(evenement)
 		"gura_allie":
 			# le Séisme frappe les alliés : la vraie victime encaisse
 			# chez elle (nous : notre joueur, sinon notre miroir du pair)
 			var victime_gura = _cible_par_cle(str(evenement.get("cible", "")))
 			if victime_gura != null and is_instance_valid(victime_gura):
-				victime_gura.recevoir_degats(int(evenement.get("degats", 0)))
+				_recevoir_degats(victime_gura, int(evenement.get("degats", 0)))
 		"gura_pousse":
 			# le Fracas Sismique repousse un ennemi : chaque copie
 			# locale recule du même pas (2 cases), loin du lanceur
 			var pousse = _ennemi_du_nom(str(evenement.get("nom", "")))
 			if pousse != null and is_instance_valid(pousse) and int(pousse.get("pv")) > 0:
-				_deplacer_par_etat(pousse, 2, true)
+				_deplacer_par_etat(pousse, 2, true, _miroirs_groupe.get(peer_exp) as Node2D)
 		"manque", "sort":
 			_rejouer_sort_groupe(peer_exp, pseudo_exp, evenement)
+		"sort_classe":
+			_rejouer_sort_classe(_miroirs_groupe.get(peer_exp) as Node2D, evenement)
+		"room":
+			_rejouer_room(_miroirs_groupe.get(peer_exp) as SCRIPT_ADVERSAIRE_PVP, evenement)
 		"echange":
 			_rejouer_echange_distant(evenement)
 			afficher_message("%s utilise Shambles !" % pseudo_exp)
@@ -1366,12 +1394,13 @@ func _rejouer_sort_groupe(peer_exp: int, pseudo_exp: String, evenement: Dictiona
 			jouer_animation_sort(id_sort, lanceur, lanceur, touche)
 			if not touche:
 				return
+			_rejouer_suites_du_fruit(lanceur, lanceur, evenement)
 			var soin := int(evenement.get("soin", 0))
 			if soin > 0:
 				lanceur.soigner(soin)
 			var etats_soi: Array = evenement.get("etats", [])
 			if not etats_soi.is_empty():
-				pvp_appliquer_etats(lanceur, etats_soi)
+				pvp_appliquer_etats(lanceur, etats_soi, lanceur)
 		if touche:
 			afficher_message("%s lance %s." % [pseudo_exp, str(evenement.get("nom", "un sort"))])
 		return
@@ -1387,7 +1416,7 @@ func _rejouer_sort_groupe(peer_exp: int, pseudo_exp: String, evenement: Dictiona
 			if str((ennemi as Node).name) == cible_nom:
 				cible = ennemi
 				break
-	if cible == null:
+	if cible == null and cible_nom.is_empty():
 		var index := int(evenement.get("index", -1))
 		if index >= 0 and index < ennemis.size():
 			cible = ennemis[index]
@@ -1396,13 +1425,31 @@ func _rejouer_sort_groupe(peer_exp: int, pseudo_exp: String, evenement: Dictiona
 	jouer_animation_sort(id_sort, lanceur, cible as Node2D, touche)
 	if not touche:
 		return
+	_rejouer_suites_du_fruit(lanceur, cible, evenement)
 	var degats := int(evenement.get("degats", 0))
 	if degats > 0 and cible.has_method("recevoir_degats"):
 		cible.recevoir_degats(degats)
 	var etats: Array = evenement.get("etats", [])
 	if not etats.is_empty():
-		pvp_appliquer_etats(cible, etats)
+		pvp_appliquer_etats(cible, etats, lanceur)
 	afficher_message("%s lance %s." % [pseudo_exp, str(evenement.get("nom", "un sort"))])
+
+func _rejouer_suites_du_fruit(lanceur: Node2D, cible: Node, evenement: Dictionary) -> void:
+	var purge: Variant = evenement.get("purge", [])
+	if purge is Array and not purge.is_empty():
+		dissiper_etats(cible, purge)
+	if not is_instance_valid(lanceur):
+		return
+	var soin := int(evenement.get("soin_lanceur", 0))
+	if soin > 0:
+		_soigner_cible(lanceur, soin)
+	var bond: Variant = evenement.get("bond", [])
+	var sol := sol_combat()
+	if bond is Array and bond.size() == 2 and sol != null:
+		var case := Vector2i(int(bond[0]), int(bond[1]))
+		if dans_zone_combat(case) and sol.get_cell_source_id(case) != -1:
+			lanceur.arreter_deplacement_combat()
+			lanceur.global_position = sol.to_global(sol.map_to_local(case))
 
 # un coequipier quitte le combat (victoire ou defaite chez lui)
 func groupe_membre_parti(peer_qui_part: int) -> void:
@@ -1486,6 +1533,8 @@ func _retirer_miroir_groupe(peer_id: int) -> void:
 	var miroir = _miroirs_groupe.get(peer_id)
 	_miroirs_groupe.erase(peer_id)
 	if is_instance_valid(miroir):
+		if _salles_actives.erase(miroir.get_instance_id()):
+			_maj_salles()
 		miroir.queue_free()
 
 func _retirer_tous_miroirs_groupe() -> void:
@@ -1699,7 +1748,8 @@ func _ennemi_du_nom(nom: String) -> Node2D:
 # Le tour d'un ennemi, résolu par l'arbitre : la cible la plus proche
 # parmi les combattants, chaque pas et chaque coup partent aux
 # coéquipiers qui les rejouent à l'identique
-func _resoudre_tour_ennemi_groupe(ennemi: Node2D, _numero: int) -> void:
+func _resoudre_tour_ennemi_groupe(ennemi: Node2D, numero: int) -> void:
+	var nom_ennemi := str(ennemi.name)
 	var sol := sol_combat()
 	var cible := _cible_proche_combattant(ennemi)
 	var cle_cible := ""
@@ -1713,12 +1763,29 @@ func _resoudre_tour_ennemi_groupe(ennemi: Node2D, _numero: int) -> void:
 	if cible != null and sol != null:
 		var emission := func(evenement: Dictionary):
 			var type := str(evenement.get("t", ""))
-			if type == "ennemi_attaque" or type == "ennemi_manque":
+			if type in ["ennemi_attaque", "ennemi_manque", "ennemi_etats"]:
 				evenement["cible"] = cle_cible
 			_emettre_groupe(evenement)
 		await ennemi.jouer_tour(cible, sol, emission)
-	_fins_ennemis_recues[str(ennemi.name)] = true
-	_emettre_groupe({"t": "ennemi_fin", "nom": str(ennemi.name)})
+	if en_combat and numero == numero_combat:
+		var vie := int(ennemi.get("pv")) if combattant_vivant(ennemi) else 0
+		_fins_ennemis_recues[nom_ennemi] = true
+		_emettre_groupe({"t": "ennemi_fin", "nom": nom_ennemi, "pv": vie})
+
+func _rejouer_fin_tour_ennemi(evenement: Dictionary) -> void:
+	var nom_ennemi := str(evenement.get("nom", ""))
+	var ennemi := _ennemi_du_nom(nom_ennemi)
+	if ennemi != null:
+		var vie := int(evenement.get("pv", -1))
+		# Le serveur annonce séparément la défaite et le partage des récompenses.
+		if vie > 0:
+			var variation := vie - int(ennemi.get("pv"))
+			if variation > 0:
+				_soigner_cible(ennemi, variation)
+			elif variation < 0:
+				_recevoir_degats(ennemi, -variation)
+		terminer_tour(ennemi)
+	_fins_ennemis_recues[nom_ennemi] = true
 
 func _cible_proche_combattant(ennemi: Node2D) -> Node2D:
 	var plus_proche: Node2D = null
@@ -1779,6 +1846,20 @@ func _raz_tours_groupe() -> void:
 	_fins_ennemis_recues = {}
 	_pilote_en_cours = false
 	groupe_placement_complet = false
+
+# un ennemi vaincu par un coéquipier du combat de groupe : chacun
+# des membres touche les mêmes récompenses que le tueur (XP, Berry,
+# drops tirés localement) et voit progresser ses quêtes de chasse
+func ennemi_vaincu_par_groupe(ennemi: Node) -> void:
+	if en_combat:
+		var quetes: Variant = ennemi.get("quetes_a_progresser")
+		if quetes is Array:
+			for quest_id in quetes:
+				if QuestManager.quetes_actives.has(quest_id):
+					QuestManager.progresser(quest_id)
+		if ennemi.has_method("recompenser_victoire"):
+			ennemi.recompenser_victoire()
+	ennemi_vaincu(ennemi)
 
 # un ennemi du groupe est vaincu : le combat continue tant qu'il en
 # reste un debout
@@ -1888,8 +1969,8 @@ func valider_placement() -> void:
 		# serveur lève la barrière (combat_groupe_pret) et l'arbitre
 		# seul construit alors l'ordre des tours — jusqu'à la barrière,
 		# personne ne joue, chacun attend les placements des autres
-		_ma_initiative = int(Personnage.caracteristiques.get("agilite", 0)) * 2 \
-			+ Personnage.niveau + _hasard.randi_range(1, 20)
+		var bonus_initiative := Personnage.chance_initiative() - Personnage.INITIATIVE_BASE
+		_ma_initiative = roundi(100.0 * bonus_initiative) + Personnage.niveau + _hasard.randi_range(1, 20)
 		if en_ligne:
 			_emettre_groupe({"t": "pret", "init": _ma_initiative})
 			# le combat démarre réellement : le serveur ne laisse plus
@@ -1906,12 +1987,15 @@ func valider_placement() -> void:
 func terminer_combat(victoire: bool, fuite := false) -> void:
 	if not en_combat:
 		return
+	var victoire_pve := victoire and not fuite and not pvp_actif and int(_recompenses["vaincus"]) > 0
 	conclusion_en_cours = false
 	_dernier_sort_anime = null
+	_dernieres_stats_defensives.clear()
 	en_combat = false
 	en_placement = false
 	# plus de combat : la salle d'opération, si elle restait dressée, ferme
-	effacer_salle()
+	_salles_actives.clear()
+	_maj_salles()
 	groupe_actif = false
 	_raz_tours_groupe()
 	# le combat est fini : plus personne ne joue, le roster et le
@@ -1953,6 +2037,11 @@ func terminer_combat(victoire: bool, fuite := false) -> void:
 		for boss: String in _caps_victoire:
 			Navires.etalonner_apres_victoire(boss)
 	_caps_victoire.clear()
+	if victoire_pve and not _pouvoirs_fruit_utiles.is_empty():
+		var xp_avant := Personnage.fruit_xp
+		_recompenses["sorts_fruit"] = Personnage.gagner_maitrise_fruit(_pouvoirs_fruit_utiles.size())
+		_recompenses["xp_fruit"] = Personnage.fruit_xp - xp_avant
+	_pouvoirs_fruit_utiles.clear()
 	# récapitulatif unique du combat gagné : XP, Berry et objets de
 	# tous les ennemis vaincus, une fenêtre pour tout le combat
 	if victoire and int(_recompenses["vaincus"]) > 0:
@@ -1963,6 +2052,15 @@ func terminer_combat(victoire: bool, fuite := false) -> void:
 # remet à zéro les récompenses cumulées (début de combat)
 func _raz_recompenses() -> void:
 	_recompenses = {"vaincus": 0, "xp": 0, "berry": 0, "objets": {}}
+	_pouvoirs_fruit_utiles.clear()
+
+func enregistrer_pouvoir_fruit(id_sort: String) -> void:
+	if en_combat and not en_placement and not pvp_actif and not _pouvoirs_fruit_utiles.has(id_sort) \
+			and Personnage.sorts_fruit().has(id_sort):
+		_pouvoirs_fruit_utiles[id_sort] = true
+
+func effet_sort_utile(etats: Array, cible_deplacee: bool) -> bool:
+	return cible_deplacee or etats.any(func(etat: Dictionary) -> bool: return int(etat["id"]) not in [8, 9])
 
 # un ennemi vient de tomber (côté vainqueur) : ses récompenses rejoignent
 # le récapitulatif de fin, présenté en une seule fenêtre
@@ -1986,6 +2084,11 @@ func _afficher_recompenses_combat() -> void:
 	if scene == null:
 		return
 	var lignes := ["+%d XP" % int(_recompenses["xp"]), "+%d Berry" % int(_recompenses["berry"])]
+	var xp_fruit := int(_recompenses.get("xp_fruit", 0))
+	if xp_fruit > 0:
+		lignes.append("+%d XP de maîtrise du fruit" % xp_fruit)
+		for id in _recompenses.get("sorts_fruit", []):
+			lignes.append("Débloqué · %s" % Personnage.sorts[id]["nom"])
 	var objets: Dictionary = _recompenses["objets"]
 	if objets.is_empty():
 		lignes.append("Aucun objet trouvé.")
@@ -2045,6 +2148,168 @@ func demander_fuite() -> void:
 func est_allie(sort: Dictionary) -> bool:
 	return str(sort.get("type", "")) in ["buff", "defense", "heal", "healing"]
 
+func allie_sur_case(case: Vector2i) -> Node2D:
+	var occupant := occupant_case(case)
+	return occupant if _combattants_groupe().has(occupant) else null
+
+func resoudre_sort_classe(sort: Dictionary, visee: Vector2i, cases: Array[Vector2i]) -> void:
+	var lanceur := _joueur as Node2D
+	var soutien := est_allie(sort)
+	var forme := str(sort["forme"])
+	var id_sort := str(sort["id"])
+	var portee := int(sort["portee"])
+	var type_sort := str(sort["type"])
+	var impacts: Array[Dictionary] = []
+	var a_vise := false
+	for case in cases:
+		var cible := allie_sur_case(case) if soutien else ennemi_sur_case(case) as Node2D
+		if cible == null:
+			continue
+		var principal := case == visee or forme == "voisins"
+		if forme == "ligne":
+			principal = not a_vise
+		a_vise = true
+		if not soutien and not precision_reussie(lanceur, cible):
+			if forme == "ricochet" and principal:
+				break
+			continue
+		var puissance := 1.0 if principal else SORTS_CLASSE.PUISSANCE_SECONDAIRE
+		var soin := 0
+		var degats := 0
+		if type_sort == "heal":
+			soin = roundi((absi(int(sort["degats"])) + Personnage.bonus_soin_sort()) * puissance)
+		elif not soutien:
+			degats = calculer_degats(lanceur, cible, int(sort["degats"]), type_sort, portee,
+				puissance, int(sort["cout_pa"]))
+		impacts.append({
+			"entite": cible,
+			"effets": sort["effets"] if principal else sort["effets_secondaires"],
+			"resultat": {
+				"cible": _cle_cible_sort_classe(cible), "degats": degats, "soin": soin,
+				"ko": not soutien and not pvp_actif and degats >= int(cible.get("pv")),
+			},
+		})
+
+	# La poutre dégage d'abord la case du fond pour que le premier ennemi puisse reculer.
+	var ordre_effets := impacts.duplicate()
+	if id_sort == "233":
+		ordre_effets.reverse()
+	var sol := sol_combat()
+	for impact in ordre_effets:
+		var cible: Node2D = impact["entite"]
+		var resultat: Dictionary = impact["resultat"]
+		if int(resultat["degats"]) > 0:
+			enregistrer_pouvoir_fruit(id_sort)
+		if int(resultat["soin"]) > 0 and _pv_cible(cible) < _pv_max_cible(cible):
+			enregistrer_pouvoir_fruit(id_sort)
+		if bool(resultat["ko"]):
+			continue
+		var avant := sol.local_to_map(sol.to_local(cible.global_position))
+		resultat["etats"] = appliquer_effets_sort(cible, impact, lanceur)
+		var apres := sol.local_to_map(sol.to_local(cible.global_position))
+		if effet_sort_utile(resultat["etats"], apres != avant):
+			enregistrer_pouvoir_fruit(id_sort)
+		if apres != avant:
+			resultat["arrivee"] = [apres.x, apres.y]
+	var touche := not a_vise or not impacts.is_empty()
+	var case_animation: Vector2i = cases.back() if forme == "ligne" and not cases.is_empty() else visee
+	var cible_impact: Node2D = impacts.back()["entite"] if not soutien and not impacts.is_empty() else null
+	_rejouer_sort_sur_case(id_sort, lanceur, case_animation, touche, cible_impact)
+
+	# Les coéquipiers voient le lancer avant le message de disparition des ennemis mis KO.
+	if groupe_actif or pvp_actif:
+		var resultats := impacts.map(func(impact: Dictionary) -> Dictionary: return impact["resultat"])
+		var evenement := {"t": "sort_classe", "id": id_sort, "touche": touche, "impacts": resultats,
+			"case": [case_animation.x, case_animation.y]}
+		if groupe_actif:
+			_emettre_groupe(evenement)
+		else:
+			Reseau.emettre_action_duel(evenement)
+	for impact in impacts:
+		_appliquer_pv_sort_classe(impact["entite"], impact["resultat"], soutien)
+	if en_combat:
+		var nom := str(sort["nom"])
+		if impacts.is_empty():
+			afficher_message("%s ne touche personne." % nom)
+		elif soutien:
+			afficher_message("%s affecte %d allié(s)." % [nom, impacts.size()])
+		else:
+			afficher_message("%s touche %d ennemi(s)." % [nom, impacts.size()])
+
+func _cle_cible_sort_classe(cible: Node2D) -> String:
+	if cible == _joueur:
+		return "lanceur"
+	if pvp_actif:
+		return "adversaire"
+	if _est_allie_local(cible):
+		return "p:%d" % peer_du_miroir(cible)
+	return "e:%s" % cible.name
+
+func _cible_sort_classe(lanceur: Node2D, cle: String, soutien: bool) -> Node2D:
+	if soutien:
+		if cle == "lanceur":
+			return lanceur
+		return _cible_par_cle(cle) if groupe_actif else null
+	if pvp_actif:
+		return _joueur as Node2D if cle == "adversaire" else null
+	return _ennemi_du_nom(cle.substr(2)) if cle.begins_with("e:") else null
+
+func _rejouer_sort_classe(lanceur: Node2D, evenement: Dictionary) -> void:
+	if not is_instance_valid(lanceur) or not en_combat:
+		return
+	var id_sort := str(evenement.get("id", ""))
+	var sort: Dictionary = Personnage.sorts.get(id_sort, {})
+	var position_visee: Variant = evenement.get("case", [])
+	var impacts: Variant = evenement.get("impacts", [])
+	var sol := sol_combat()
+	if not sort.has("forme") or sol == null or not position_visee is Array \
+			or position_visee.size() != 2 or not impacts is Array \
+			or impacts.size() > 13:
+		return
+	var visee := Vector2i(int(position_visee[0]), int(position_visee[1]))
+	if not dans_zone_combat(visee) or sol.get_cell_source_id(visee) == -1:
+		return
+	var soutien := est_allie(sort)
+	var cible_impact: Node2D
+	var cibles: Array[Node2D] = []
+	for impact in impacts:
+		if not impact is Dictionary:
+			return
+		var cible := _cible_sort_classe(lanceur, str(impact.get("cible", "")), soutien)
+		cibles.append(cible)
+		if is_instance_valid(cible) and not soutien:
+			cible_impact = cible
+	_rejouer_sort_sur_case(id_sort, lanceur, visee, bool(evenement.get("touche", true)), cible_impact)
+	for index in impacts.size():
+		var cible := cibles[index]
+		if not is_instance_valid(cible):
+			continue
+		var impact: Dictionary = impacts[index]
+		# La disparition et les récompenses d'un KO PvE sont relayées par le serveur.
+		if not soutien and groupe_actif and bool(impact.get("ko", false)):
+			continue
+		var etats: Variant = impact.get("etats", [])
+		if etats is Array:
+			pvp_appliquer_etats(cible, etats, lanceur, false)
+		var arrivee: Variant = impact.get("arrivee", [])
+		if not soutien and arrivee is Array and arrivee.size() == 2:
+			var case := Vector2i(int(arrivee[0]), int(arrivee[1]))
+			if dans_zone_combat(case) and sol.get_cell_source_id(case) != -1:
+				cible.arreter_deplacement_combat()
+				cible.global_position = sol.to_global(sol.map_to_local(case))
+		_appliquer_pv_sort_classe(cible, impact, soutien)
+	if en_combat:
+		afficher_message("%s lance %s." % [str(lanceur.get("nom")), str(sort["nom"])])
+
+func _appliquer_pv_sort_classe(cible: Node2D, resultat: Dictionary, soutien: bool) -> void:
+	var variation := int(resultat.get("soin" if soutien else "degats", 0))
+	if variation <= 0:
+		return
+	if soutien:
+		_soigner_cible(cible, variation)
+	else:
+		_recevoir_degats(cible, variation)
+
 # alliés engagés dans le combat : le joueur et les miroirs de son
 # groupe encore présents
 func allies_actifs() -> Array:
@@ -2054,18 +2319,57 @@ func allies_actifs() -> Array:
 			allies.append(miroir)
 	return allies
 
-# la salle d'opération se dresse pour plusieurs tours : son renfort
-# suit la position à chaque coup, aucun état n'est posé sur les alliés
-func definir_salle(cases: Array[Vector2i]) -> void:
-	cases_salle = cases.duplicate()
+func cases_room(centre: Vector2i) -> Array[Vector2i]:
+	var sol := sol_combat()
+	if sol == null:
+		return []
+	return POUVOIRS_FRUIT.cases_losange(centre, POUVOIRS_FRUIT.ROOM_RAYON).filter(func(case: Vector2i) -> bool:
+		return dans_zone_combat(case) and sol.get_cell_source_id(case) != -1)
 
-func effacer_salle() -> void:
-	cases_salle.clear()
+func definir_salle(lanceur: Node2D, centre: Vector2i) -> void:
+	_salles_actives[lanceur.get_instance_id()] = {
+		"lanceur": lanceur, "cases": cases_room(centre), "tours": POUVOIRS_FRUIT.ROOM_TOURS}
+	_maj_salles()
+
+func _rejouer_room(lanceur: SCRIPT_ADVERSAIRE_PVP, evenement: Dictionary) -> void:
+	var sol := sol_combat()
+	var position_visee: Variant = evenement.get("case", [])
+	if not en_combat or not is_instance_valid(lanceur) or sol == null or not position_visee is Array \
+			or position_visee.size() != 2:
+		return
+	var centre := Vector2i(int(position_visee[0]), int(position_visee[1]))
+	if not dans_zone_combat(centre) or sol.get_cell_source_id(centre) == -1:
+		return
+	lanceur.pv = clampi(int(evenement.get("pv", lanceur.pv)), 1, lanceur.pv_max)
+	lanceur.sante_modifiee.emit(lanceur.pv, lanceur.pv_max)
+	definir_salle(lanceur, centre)
+	_rejouer_sort_sur_case(POUVOIRS_FRUIT.ROOM, lanceur, centre)
+
+func _maj_salles() -> void:
+	var scene := get_tree().current_scene
+	var overlay := scene.get_node_or_null("Overlay") if scene != null else null
+	if overlay == null:
+		return
+	var couvertes := {}
+	for salle in _salles_actives.values():
+		for case in salle["cases"]:
+			couvertes[case] = true
+	var cases: Array[Vector2i] = []
+	cases.assign(couvertes.keys())
+	overlay.afficher_salle(cases)
 
 func _dans_salle(noeud: Node) -> bool:
-	if noeud == null or not is_instance_valid(noeud) or cases_salle.is_empty():
+	if noeud == null or not is_instance_valid(noeud) or _salles_actives.is_empty():
 		return false
-	return cases_salle.has(case_sous_point(noeud.global_position, false))
+	var allie := _est_allie_local(noeud)
+	if not allie and not (pvp_actif and noeud == _pvp_adversaire):
+		return false
+	var case := case_sous_point(noeud.global_position, false)
+	for salle in _salles_actives.values():
+		var lanceur: Node = salle["lanceur"]
+		if combattant_vivant(lanceur) and allie == _est_allie_local(lanceur) and salle["cases"].has(case):
+			return true
+	return false
 
 # le camp servi par la salle : le joueur et les miroirs de son groupe
 func _est_allie_local(noeud: Node) -> bool:
@@ -2078,13 +2382,27 @@ func _est_allie_local(noeud: Node) -> bool:
 			return true
 	return false
 
-func appliquer_effets_sort(cible: Node, sort: Dictionary) -> Array:
+func combattant_vivant(cible: Node) -> bool:
+	if not is_instance_valid(cible) or cible.is_queued_for_deletion():
+		return false
+	return _pv_cible(cible) > 0
+
+func _pv_cible(cible: Node) -> int:
+	return Personnage.vie if cible == _joueur else int(cible.get("pv"))
+
+func _pv_max_cible(cible: Node) -> int:
+	return Personnage.vie_max if cible == _joueur else int(cible.get("pv_max"))
+
+func appliquer_effets_sort(cible: Node, sort: Dictionary, lanceur: Node2D) -> Array:
 	var appliques: Array = []
-	if cible == null or not is_instance_valid(cible):
+	if not combattant_vivant(cible):
 		return appliques
 	var effets: Array = sort.get("effets", [])
+	# Sur soi, le tour de lancer ne consomme pas un tour d'effet.
+	var frais := cible == lanceur
 	for effet in effets:
-		if _hasard.randf() > float(effet.get("chance", 1.0)):
+		var chance := float(effet.get("chance", 1.0))
+		if chance <= 0.0 or (chance < 1.0 and _hasard.randf() >= chance):
 			continue
 		var id_etat := int(effet.get("id", 0))
 		if id_etat <= 0:
@@ -2098,17 +2416,14 @@ func appliquer_effets_sort(cible: Node, sort: Dictionary) -> Array:
 			piles = 1
 		elif bool(etat.get("empilable", false)):
 			piles = mini(piles + 1, int(etat.get("max_stacks", 1)))
-		# un état posé sur un combattant distant (miroir) est frais : il
-		# ne se décompte qu'à la prochaine fin de tour de son
-		# propriétaire, exactement comme dans le client où il vit
-		par_cible[cle] = {"duree": maxi(int(effet.get("duree", 1)), 1), "valeur": float(effet.get("valeur", 0.0)), "piles": piles, "frais": cible == _joueur or cible.get("distante") == true}
+		par_cible[cle] = {"duree": maxi(int(effet.get("duree", 1)), 1), "valeur": float(effet.get("valeur", 0.0)), "piles": piles, "frais": frais}
 		_etats_actifs[cible.get_instance_id()] = par_cible
 		appliques.append({"id": id_etat,
 			"duree": maxi(int(effet.get("duree", 1)), 1),
 			"valeur": float(effet.get("valeur", 0.0)),
 			"piles": piles})
 		if id_etat == 8 or id_etat == 9:
-			_deplacer_par_etat(cible, int(effet.get("valeur", 1.0)), id_etat == 8)
+			_deplacer_par_etat(cible, int(effet.get("valeur", 1.0)), id_etat == 8, lanceur)
 	_mettre_a_jour_etiquette_etats()
 	return appliques
 
@@ -2117,9 +2432,21 @@ func a_etat(cible: Node, id_etat: int) -> bool:
 		return false
 	return _etats_actifs.get(cible.get_instance_id(), {}).has(str(id_etat))
 
-func preparer_tour(cible: Node) -> bool:
-	if cible == null or not is_instance_valid(cible):
+func dissiper_etats(cible: Node, ids: Array) -> bool:
+	if not is_instance_valid(cible):
 		return false
+	var par_cible: Dictionary = _etats_actifs.get(cible.get_instance_id(), {})
+	var change := false
+	for id in ids:
+		if par_cible.erase(str(int(id))):
+			change = true
+	if change:
+		_mettre_a_jour_etiquette_etats()
+	return change
+
+func preparer_tour(cible: Node) -> bool:
+	if not combattant_vivant(cible):
+		return true
 	var par_cible: Dictionary = _etats_actifs.get(cible.get_instance_id(), {})
 	var bloque := par_cible.has("1") or par_cible.has("4")
 	for id_texte in par_cible:
@@ -2130,7 +2457,7 @@ func preparer_tour(cible: Node) -> bool:
 			_recevoir_degats(cible, maxi(montant, 1))
 		elif id_etat == 12:
 			_soigner_cible(cible, _soin_regeneration(cible, float(effet.get("valeur", 0.0))))
-		if not is_instance_valid(cible):
+		if not combattant_vivant(cible):
 			return true
 	return bloque
 
@@ -2138,6 +2465,12 @@ func terminer_tour(cible: Node) -> void:
 	if cible == null or not is_instance_valid(cible):
 		return
 	var id_cible := cible.get_instance_id()
+	if _salles_actives.has(id_cible):
+		var salle: Dictionary = _salles_actives[id_cible]
+		salle["tours"] = int(salle["tours"]) - 1
+		if int(salle["tours"]) <= 0:
+			_salles_actives.erase(id_cible)
+			_maj_salles()
 	var par_cible: Dictionary = _etats_actifs.get(id_cible, {})
 	for cle in par_cible.keys():
 		var effet: Dictionary = par_cible[cle]
@@ -2166,11 +2499,13 @@ func _mettre_a_jour_etiquette_etats() -> void:
 func etats_joueur_texte() -> String:
 	return _texte_etats_cible(_joueur)
 
-func calculer_degats(lanceur: Node, cible: Node, degats_base: int, type_sort: String = "", portee_sort: int = 1) -> int:
+func calculer_degats(lanceur: Node, cible: Node, degats_base: int, type_sort: String = "",
+		portee_sort: int = 1, puissance := 1.0, cout_pa := 2) -> int:
 	var degats := float(maxi(degats_base, 0))
 	if lanceur == _joueur:
-		degats += float(Personnage.attaque)
-		degats += Personnage.bonus_degats_sort(type_sort, portee_sort)
+		var bonus := float(Personnage.attaque) + Personnage.bonus_degats_sort(type_sort, portee_sort)
+		degats += bonus * Personnage.coefficient_degats_sort(cout_pa)
+	degats *= puissance
 	if a_etat(lanceur, 13):
 		degats *= 1.0 + float(_valeur_etat(lanceur, 13)) * _piles_etat(lanceur, 13)
 	if a_etat(lanceur, 16) and _hasard.randf() < float(_valeur_etat(lanceur, 16)):
@@ -2187,11 +2522,10 @@ func calculer_degats(lanceur: Node, cible: Node, degats_base: int, type_sort: St
 		degats *= 1.0 + float(_valeur_etat(cible, 17)) * _piles_etat(cible, 17)
 	# la salle d'opération de la Room : aucun état, seuls les alliés
 	# qui se tiennent dans la zone au moment du coup en profitent
-	if not cases_salle.is_empty():
-		if _est_allie_local(lanceur) and _dans_salle(lanceur):
-			degats *= 1.0 + MODIFICATEUR_SALLE
-		if _est_allie_local(cible) and _dans_salle(cible):
-			degats *= 1.0 - MODIFICATEUR_SALLE
+	if _dans_salle(lanceur):
+		degats *= 1.0 + POUVOIRS_FRUIT.ROOM_BONUS
+	if _dans_salle(cible):
+		degats *= 1.0 - POUVOIRS_FRUIT.ROOM_BONUS
 	# la défense réduit un pourcentage du coup reçu, comme l'armure de
 	# League of Legends : dégâts x 100 / (100 + défense). Chaque point
 	# de défense rapproche l'absorption de 100 % sans jamais
@@ -2199,24 +2533,31 @@ func calculer_degats(lanceur: Node, cible: Node, degats_base: int, type_sort: St
 	# point de défense vaut toujours quelque chose
 	if cible == _joueur:
 		degats *= 100.0 / (100.0 + maxf(float(Personnage.defense), 0.0))
-	elif _pvp_adversaire != null and is_instance_valid(_pvp_adversaire) and cible == _pvp_adversaire:
-		degats *= 100.0 / (100.0 + maxf(float(_pvp_adversaire.defense_pvp), 0.0))
+	elif cible is SCRIPT_ADVERSAIRE_PVP:
+		degats *= 100.0 / (100.0 + maxf(float(cible.defense_pvp), 0.0))
 	return maxi(int(round(degats)), 0)
 
 # réussite d'une attaque : précision de base, bonus du lanceur s'il est
 # le joueur (caractéristique « Précision »), esquive retranchée si le
 # joueur est la cible (caractéristique « Vitesse »)
 func precision_reussie(lanceur: Node, cible: Node = null) -> bool:
-	var precision := 0.9
+	return _hasard.randf() < chance_toucher(lanceur, cible)
+
+func chance_toucher(lanceur: Node, cible: Node = null) -> float:
+	if a_etat(cible, 10):
+		return 0.0
+	var precision := PRECISION_ENNEMI
 	if lanceur == _joueur:
-		precision += Personnage.bonus_precision()
-	elif cible == _joueur:
+		precision = PRECISION_JOUEUR + Personnage.bonus_precision()
+	if cible == _joueur and cible != null:
 		precision -= Personnage.bonus_esquive()
+	elif cible is SCRIPT_ADVERSAIRE_PVP:
+		precision -= cible.esquive_combat
 	if a_etat(lanceur, 6):
 		precision *= maxf(0.0, 1.0 - float(_valeur_etat(lanceur, 6)) * float(_piles_etat(lanceur, 6)))
 	if a_etat(lanceur, 15):
 		precision += float(_valeur_etat(lanceur, 15))
-	return _hasard.randf() <= clampf(precision, 0.1, 1.0)
+	return clampf(precision, PRECISION_MIN, PRECISION_MAX)
 
 func sort_autorise(cible: Node) -> bool:
 	return not a_etat(cible, 7)
@@ -2237,11 +2578,31 @@ func _piles_etat(cible: Node, id_etat: int) -> int:
 func _recevoir_degats(cible: Node, montant: int) -> void:
 	if cible.has_method("recevoir_degats"):
 		cible.recevoir_degats(montant)
+	# le joueur n'affiche pas lui-même ses dégâts (le miroir adverse,
+	# lui, le fait dans sa méthode) : l'attaquant étant distant en
+	# duel, c'est ici que son chiffre jaillit au-dessus de lui
+	if cible == _joueur:
+		_nombre_flottant(cible as Node2D, "-%d" % maxi(montant, 0), "degats")
+
+# affiche un texte flottant au-dessus d'une entité de l'arène puis se
+# libère (même comportement que celui de ennemy.gd et adversaire_pvp.gd)
+func _nombre_flottant(cible: Node2D, texte: String, type: String) -> void:
+	if cible == null or not is_instance_valid(cible) or not cible.is_inside_tree():
+		return
+	var nombre := DEGATS_FLOTTANTS.new()
+	nombre.texte = texte
+	nombre.type = type
+	nombre.position = cible.global_position + Vector2(0, -26)
+	get_tree().current_scene.add_child(nombre)
 
 func _soigner_cible(cible: Node, montant: int) -> void:
 	if cible == _joueur:
 		Personnage.soigner(montant)
 		_joueur.call("_maj_affichage")
+		# comme pour les dégâts : le soin du joueur fait jaillir son
+		# chiffre (le miroir adverse affiche déjà le sien)
+		if montant > 0:
+			_nombre_flottant(cible as Node2D, "+%d" % maxi(montant, 0), "soin")
 	elif cible.has_method("soigner"):
 		cible.soigner(montant)
 
@@ -2250,19 +2611,12 @@ func _soin_regeneration(cible: Node, proportion: float) -> int:
 		return maxi(int(round(float(Personnage.vie_max) * proportion)), 1)
 	return maxi(int(round(float(cible.get("pv_max")) * proportion)), 1)
 
-func _deplacer_par_etat(cible: Node, nombre: int, repousser: bool) -> void:
+func _deplacer_par_etat(cible: Node, nombre: int, repousser: bool, lanceur: Node2D) -> void:
 	var entite := cible as Node2D
-	if entite == null:
+	if entite == null or not is_instance_valid(lanceur) or entite == lanceur:
 		return
 	var sol := sol_combat()
 	if sol == null or nombre <= 0:
-		return
-	var lanceur: Node2D = null
-	if cible == _joueur:
-		lanceur = ennemi_proche() as Node2D
-	else:
-		lanceur = _joueur as Node2D
-	if lanceur == null or not is_instance_valid(lanceur):
 		return
 	var depart := sol.local_to_map(sol.to_local(entite.global_position))
 	var origine := sol.local_to_map(sol.to_local(lanceur.global_position))
@@ -2275,17 +2629,12 @@ func _deplacer_par_etat(cible: Node, nombre: int, repousser: bool) -> void:
 	var destination := depart
 	for _i in range(nombre):
 		var suivante := destination + axe
-		if sol.get_cell_source_id(suivante) == -1 or not dans_zone_combat(suivante):
-			break
-		var occupee_par_groupe := false
-		for ennemi in ennemis_actifs():
-			if suivante == sol.local_to_map(sol.to_local((ennemi as Node2D).global_position)):
-				occupee_par_groupe = true
-				break
-		if occupee_par_groupe or (cible != _joueur and suivante == sol.local_to_map(sol.to_local((_joueur as Node2D).global_position))):
+		if sol.get_cell_source_id(suivante) == -1 or not dans_zone_combat(suivante) or occupant_case(suivante) != null:
 			break
 		destination = suivante
-	entite.global_position = sol.to_global(sol.map_to_local(destination))
+	if destination != depart:
+		entite.arreter_deplacement_combat()
+		entite.global_position = sol.to_global(sol.map_to_local(destination))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:

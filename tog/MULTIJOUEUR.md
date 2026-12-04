@@ -34,7 +34,7 @@ Depuis le menu principal, ouvre **Multijoueur** pour te connecter ou créer un c
 - **Se connecter** reprend le personnage sauvegardé sur le serveur. Un compte
   sans personnage ouvre l’écran de création. La partie en ligne utilise la
   sauvegarde du serveur, actualisée à chaque changement important et toutes les
-  30 secondes.
+  10 minutes.
 
 **Jouer en solo** ou **Reprendre en solo** ouvre la partie locale et utilise
 `perso.cfg`. Le bouton **Accueil** du menu en jeu permet de changer de mode.
@@ -296,6 +296,28 @@ Hors ligne, la commande n'a pas d'effet (elle passe par le serveur).
   arènes, où les invitations ne le sollicitent pas) et réapparaît à la
   fin, à sa vraie position.
 
+## Administration (interface web, hors jeu)
+
+Le Pi sert une **interface web d'administration** (service
+`tog-admin.service`, port **8080**) : `http://<ip-tailscale-du-Pi>:8080`.
+Connexion par jeton, généré à l'installation dans
+`/opt/tog/deploy/admin_token` (lisible en root : `sudo cat`). Restreins
+l'accès au tailnet (ACL Tailscale : seul le Pi est exposé).
+
+Depuis cette page, on peut :
+
+- voir tous les comptes (état banni/admin, niveau, Berry, dernière sauvegarde) ;
+- **bannir / débannir** un compte (colonne `banni` de `mmo_comptes`, refusé à la connexion) ;
+- **expulser** un joueur en ligne (action `kick` déposée dans
+  `mmo_admin_actions`, exécutée par le serveur sous 2 s) ;
+- **voir et éditer le perso** d'un compte (JSON complet : sac, équipement,
+  Berry, XP...). Attention : la modification est appliquée à la prochaine
+  reconnexion du joueur — s'il est en ligne, expulsez-le d'abord, sinon sa
+  sauvegarde périodique (toutes les 10 min) écrasera vos changements.
+
+L'interface écrit directement dans `mmo.db` (mode WAL, sûr en parallèle du
+serveur). Ne l'expose jamais hors du tailnet.
+
 ## Déployer sur un VPS
 
 Pour héberger le serveur sur une machine allumée 24 h/24 :
@@ -346,7 +368,7 @@ Pour héberger le serveur sur une machine allumée 24 h/24 :
 - Les joueurs ne se voient que s'ils sont sur la même scène du monde.
 - Sauvegarde serveur : le perso part au serveur immédiatement à chaque
   changement important (création, sorts, équipement, XP...) puis
-  toutes les 30 secondes ; `perso.cfg` n'est plus touché en ligne.
+  toutes les 10 minutes ; `perso.cfg` n'est plus touché en ligne.
 - **Position mémorisée** : la position d'exploration (jamais pendant
   un combat) est mémorisée toutes les 10 s — en ligne, elle suit la
   sauvegarde du perso sur le serveur (connexion depuis une autre

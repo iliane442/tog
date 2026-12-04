@@ -18,6 +18,7 @@ const THEME := preload("res://themes/theme_pirate.tres")
 const GROUPE_UI := preload("res://scripts/ui/groupe_ui.gd")
 const SCRIPT_AVATAR := preload("res://scripts/serveur/joueur_distant.gd")
 const SCRIPT_ADVERSAIRE_PVP := preload("res://scripts/combat/adversaire_pvp.gd")
+const POUVOIRS_FRUIT := preload("res://scripts/combat/pouvoirs_fruit.gd")
 const CHEMIN_PREF := "user://serveur.cfg"
 const CHEMIN_ACCUEIL := "res://scenes/accueil.tscn"
 const DELAI_CONNEXION := 9.0
@@ -26,7 +27,7 @@ const DELAI_CONNEXION := 9.0
 # écraserait les comptes du serveur
 const CHEMIN_DB_MMO := "user://mmo.db"
 const FREQUENCE_POSITION := 0.1
-const INTERVALLE_SAUVEGARDE := 30.0
+const INTERVALLE_SAUVEGARDE := 600.0
 # mémorisation de la position d'exploration (jamais la position
 # d'arène) : le joueur reprend sa place au prochain lancement
 const INTERVALLE_MEMOIRE_POSITION := 10.0
@@ -169,6 +170,7 @@ func _process(delta: float) -> void:
 	elif mode == Mode.SERVEUR:
 		_serveur_diffuser_positions(delta)
 		_serveur_purger_rencontres(delta)
+		_serveur_poller_actions_admin(delta)
 	else:
 		# solo : la position suit le fichier de préférences de la machine
 		_memoriser_position_periodique(delta)
@@ -213,6 +215,19 @@ func demarrer_serveur(port := PORT_DEFAUT) -> bool:
 	Equipages.basculer_serveur(CHEMIN_DB_MMO)
 	creer_tables_mmo()
 	_migrer_equipages_noms_personnage()
+	# au premier démarrage de cette version, tous les équipages en
+	# place partent (le marqueur empêche d'y retoucher ensuite) ;
+	# à chaque démarrage, un équipage dont plus aucun personnage ne
+	# vit est réparé ou dissous — un équipage vide ne peut plus
+	# exister durablement
+	var purges := Equipages.effacer_tous_les_equipages()
+	if purges > 0:
+		print("Équipages : %d équipages existants supprimés." % purges)
+	elif purges < 0:
+		push_warning("Équipages : impossible de vider la base des équipages.")
+	var dissous := Equipages.purger_equipages_sans_joueurs()
+	if dissous > 0:
+		print("Équipages : %d équipages sans joueurs dissous." % dissous)
 	print("Serveur en écoute sur le port %d (%d joueurs max)." % [port, JOUEURS_MAX])
 	return true
 
@@ -223,6 +238,11 @@ func _ouvrir_base_mmo() -> void:
 	_db_mmo = SQLite.new()
 	_db_mmo.path = CHEMIN_DB_MMO
 	_db_mmo.open_db()
+	# WAL + synchronous=NORMAL : les commits deviennent des appends sans
+	# fsync à chaque écriture, indispensable sur carte SD. En cas de
+	# coupure de courant, seules les dernières secondes sont perdues.
+	_sql("PRAGMA journal_mode=WAL;")
+	_sql("PRAGMA synchronous=NORMAL;")
 
 # exécute une requête SQL sur la base MMO (INSERT/UPDATE/CREATE...)
 func _sql(requete: String) -> bool:
@@ -246,6 +266,25 @@ func creer_tables_mmo() -> void:
 		+ "sel TEXT NOT NULL,"
 		+ "hash TEXT NOT NULL,"
 		+ "iterations INTEGER NOT NULL,"
+		+ "admin INTEGER NOT NULL DEFAULT 0,"
+		+ "banni INTEGER NOT NULL DEFAULT 0,"
+		+ "cree_le TEXT DEFAULT (datetime('now')));")
+	# migration des bases existantes : ajoute admin/banni si absents
+	var colonnes := _lire("PRAGMA table_info(mmo_comptes);")
+	var noms_colonnes: Array = []
+	for ligne in colonnes:
+		noms_colonnes.append(str(ligne["name"]))
+	if not noms_colonnes.has("admin"):
+		_sql("ALTER TABLE mmo_comptes ADD COLUMN admin INTEGER NOT NULL DEFAULT 0;")
+	if not noms_colonnes.has("banni"):
+		_sql("ALTER TABLE mmo_comptes ADD COLUMN banni INTEGER NOT NULL DEFAULT 0;")
+	# actions déposées hors jeu par l'interface web d'administration
+	# (ex. kick) : le serveur les dépouille et les exécute
+	_sql(
+		"CREATE TABLE IF NOT EXISTS mmo_admin_actions ("
+		+ "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+		+ "action TEXT NOT NULL,"
+		+ "pseudo TEXT NOT NULL,"
 		+ "cree_le TEXT DEFAULT (datetime('now')));")
 	_sql(
 		"CREATE TABLE IF NOT EXISTS mmo_persos ("
@@ -268,6 +307,15 @@ func creer_tables_mmo() -> void:
 		+ "quantite INTEGER NOT NULL DEFAULT 1,"
 		+ "prix_unite INTEGER NOT NULL DEFAULT 1,"
 		+ "cree_le TEXT DEFAULT (datetime('now')));")
+	# objets uniques (fruits du démon, lames mythiques) sortis des coffres
+	# du monde : la prise est enregistrée dès sa confirmation serveur,
+	# sans attendre la sauvegarde du perso qui la détient — le tirage
+	# des coffres les exclut, il n'existe qu'un exemplaire par monde
+	_sql(
+		"CREATE TABLE IF NOT EXISTS mmo_uniques ("
+		+ "item_id INTEGER PRIMARY KEY,"
+		+ "compte_id INTEGER NOT NULL DEFAULT -1,"
+		+ "pris_le TEXT DEFAULT (datetime('now')));")
 
 func _hacher_mdp(mdp: String, sel: String) -> String:
 	# itérations de SHA-256 salé : petit mais dissuasif pour un jeu
@@ -292,7 +340,7 @@ func _echapper_texte(texte: String) -> String:
 
 func _compte(nom_pseudo: String) -> Dictionary:
 	var lignes := _lire(
-		"SELECT id, sel, hash, iterations FROM mmo_comptes WHERE pseudo = '%s';" % _echapper_texte(nom_pseudo))
+		"SELECT id, sel, hash, iterations, admin, banni FROM mmo_comptes WHERE pseudo = '%s';" % _echapper_texte(nom_pseudo))
 	if lignes.is_empty():
 		return {}
 	return {
@@ -300,6 +348,8 @@ func _compte(nom_pseudo: String) -> Dictionary:
 		"sel": str(lignes[0]["sel"]),
 		"hash": str(lignes[0]["hash"]),
 		"iterations": int(lignes[0]["iterations"]),
+		"admin": int(lignes[0]["admin"]) != 0,
+		"banni": int(lignes[0]["banni"]) != 0,
 	}
 
 func _perso_du_serveur(compte_id: int) -> String:
@@ -343,6 +393,7 @@ func _ouvrir_session(peer_id: int, nom_pseudo: String, perso_json := "") -> void
 		"combat_groupe": "",
 		"scene": "",
 		"visuel": _visuel_personnage(donnees) if donnees is Dictionary else VISUEL_DEFAUT,
+		"admin": false,
 	}
 	_limiteurs[peer_id] = {"position": 0, "chat": 0}
 	print("Connexion : %s (id %d, %d joueur(s) en ligne)" % [nom_pseudo, peer_id, _sessions.size()])
@@ -443,9 +494,13 @@ func demande_connexion(nom_pseudo: String, mdp: String) -> void:
 	if compte.is_empty() or _hacher_mdp(mdp, str(compte["sel"])) != str(compte["hash"]):
 		rpc_id(peer_id, "reponse_authentification", false, "Pseudo ou mot de passe incorrect.", "")
 		return
+	if bool(compte["banni"]):
+		rpc_id(peer_id, "reponse_authentification", false, "Ce compte a été banni.", "")
+		return
 	var pseudo_final := nom_pseudo.strip_edges()
 	var perso_json := _perso_du_serveur(int(compte["id"]))
 	_ouvrir_session(peer_id, pseudo_final, perso_json)
+	_sessions[peer_id]["admin"] = bool(compte["admin"])
 	rpc_id(peer_id, "reponse_authentification", true, "Connexion réussie.", perso_json)
 	rpc_id(peer_id, "maj_equipage", _snapshot_equipage(str(_sessions[peer_id].get("nom_personnage", ""))))
 	rpc_id(peer_id, "maj_hdventes", _snapshot_hdventes())
@@ -693,13 +748,45 @@ func envoie_rencontre_vaincue(cle: String) -> void:
 	var vaincues: Dictionary = _rencontres_vaincues.get(nom_scene, {})
 	vaincues[cle] = Time.get_ticks_msec() + int(RESPAWN_RENCONTRES_S * 1000.0)
 	_rencontres_vaincues[nom_scene] = vaincues
+	# les membres du combat de groupe du tueur partagent les
+	# récompenses : chacun reçoit le montant complet (le tueur les
+	# touche déjà localement, l'écho vers lui est sans effet)
+	var coequipiers := {}
+	var groupe_combat := str(_sessions[peer_id].get("combat_groupe", ""))
+	if groupe_combat != "":
+		var membres_combat: Dictionary = _membres_groupe.get(
+			_cle_combat_groupe(peer_id, nom_scene, groupe_combat), {})
+		for membre in membres_combat:
+			coequipiers[int(membre)] = true
 	# masquee pour tous les joueurs de la meme map (l'echo vers le
 	# tueur est sans effet : son ennemi est deja libere localement)
 	for autre in _pairs_sur_scene(nom_scene):
-		rpc_id(int(autre), "rencontre_vaincue", cle)
+		rpc_id(int(autre), "rencontre_vaincue", cle, coequipiers.has(int(autre)))
 
 # purge periodique : une rencontre vaincue depuis trop longtemps
 # reapparait pour les joueurs presents sur la map
+# dépouille les actions déposées hors jeu (interface web d'administration,
+# table mmo_admin_actions) : pour l'instant « kick <pseudo> »
+var _temps_actions_admin := 0.0
+func _serveur_poller_actions_admin(delta: float) -> void:
+	_temps_actions_admin += delta
+	if _temps_actions_admin < 2.0:
+		return
+	_temps_actions_admin = 0.0
+	var actions := _lire("SELECT id, action, pseudo FROM mmo_admin_actions ORDER BY id;")
+	for ligne in actions:
+		var id := int(ligne["id"])
+		var action := str(ligne["action"])
+		var pseudo := str(ligne["pseudo"])
+		if action == "kick":
+			var peer := _peer_du_pseudo(pseudo)
+			if peer != 0:
+				multiplayer.multiplayer_peer.disconnect_peer(peer)
+				print("Admin : %s expulsé." % pseudo)
+			else:
+				print("Admin : kick de %s ignoré (hors ligne)." % pseudo)
+		_sql("DELETE FROM mmo_admin_actions WHERE id = %d;" % id)
+
 func _serveur_purger_rencontres(delta: float) -> void:
 	_temps_nettoyage_rencontres += delta
 	if _temps_nettoyage_rencontres < 5.0:
@@ -750,8 +837,9 @@ func envoie_ouvrir_coffre(coffre_id: String, rarete: int) -> void:
 	var cle := _cle_coffre(nom_scene, coffre_id)
 	var contenu: Variant = _contenu_coffre_monde(cle)
 	if contenu == null or not contenu is Array:
-		# première ouverture : tirage serveur, une seule fois
-		contenu = Coffres.tirage_de_coffre(clampi(int(rarete), 1, 4))
+		# première ouverture : tirage serveur, une seule fois — les
+		# objets uniques déjà attribués dans le monde en ligne sont exclus
+		contenu = Coffres.tirage_de_coffre(clampi(int(rarete), 1, 4), _uniques_attribues())
 		_sql("INSERT OR REPLACE INTO mmo_coffres (cle, contenu) VALUES ('%s', '%s');" % [
 			_echapper_texte(cle), _echapper_texte(JSON.stringify(contenu))])
 	var contenu_json := JSON.stringify(contenu)
@@ -781,6 +869,8 @@ func envoie_prendre_objet_coffre(coffre_id: String, index: int) -> void:
 	(contenu as Array).remove_at(index)
 	_sql("UPDATE mmo_coffres SET contenu = '%s' WHERE cle = '%s';" % [
 		_echapper_texte(JSON.stringify(contenu)), _echapper_texte(cle)])
+	# un objet unique qui quitte un coffre du monde est attribué pour de bon
+	_marquer_uniques([prise], peer_id)
 	rpc_id(peer_id, "coffre_prise", JSON.stringify(prise))
 	var contenu_json := JSON.stringify(contenu)
 	for autre in _pairs_sur_scene(nom_scene):
@@ -801,10 +891,106 @@ func envoie_vider_coffre(coffre_id: String) -> void:
 	var contenu: Variant = _contenu_coffre_monde(cle)
 	if contenu == null or not contenu is Array:
 		return
+	# les objets uniques du coffre sont attribués pour de bon au vidant
+	_marquer_uniques(contenu as Array, peer_id)
 	_sql("UPDATE mmo_coffres SET contenu = '[]' WHERE cle = '%s';" % _echapper_texte(cle))
 	rpc_id(peer_id, "coffre_prise", JSON.stringify(contenu))
 	for autre in _pairs_sur_scene(nom_scene):
 		rpc_id(int(autre), "coffre_etat", coffre_id, "[]")
+
+# ids des objets uniques déjà attribués dans le monde en ligne :
+# enfermés dans un coffre du monde (toutes scènes), détenus par un
+# joueur (sac ou cale sauvegardés, fruit mangé) ou pris récemment
+# (mmo_uniques couvre l'attente de la première sauvegarde du perso).
+# Le tirage des coffres les exclut : un seul exemplaire par monde.
+func _uniques_attribues() -> Dictionary:
+	var attribues := {}
+	for ligne in _lire("SELECT contenu FROM mmo_coffres;"):
+		var contenu: Variant = JSON.parse_string(str(ligne["contenu"]))
+		if contenu is Array:
+			for prise in contenu:
+				if prise is Dictionary:
+					var id := str(prise.get("id", ""))
+					if id != "":
+						attribues[id] = true
+	for ligne in _lire("SELECT donnees FROM mmo_persos;"):
+		var donnees: Variant = JSON.parse_string(str(ligne["donnees"]))
+		if donnees is Dictionary:
+			for champ in ["sac", "cale_navire"]:
+				var sac: Variant = donnees.get(champ)
+				if sac is Dictionary:
+					for id in sac:
+						attribues[str(id)] = true
+			var fruit := str(donnees.get("fruit", ""))
+			if fruit != "":
+				attribues[fruit] = true
+	for ligne in _lire("SELECT item_id FROM mmo_uniques;"):
+		attribues[str(ligne["item_id"])] = true
+	return attribues
+
+# les objets uniques qui quittent un coffre du monde sont attribués pour
+# de bon : le registre serveur les exclut des tirages suivants sans
+# attendre la sauvegarde du perso qui les a pris
+func _marquer_uniques(prises: Array, peer_id: int) -> void:
+	if not BaseDonnees.disponible:
+		return
+	var compte := _compte(str(_sessions[peer_id].get("pseudo", "")))
+	var compte_id := int(compte["id"]) if not compte.is_empty() else -1
+	for prise in prises:
+		if not (prise is Dictionary):
+			continue
+		var id := str(prise.get("id", ""))
+		if not id.is_valid_int():
+			continue
+		if BaseDonnees.lire(
+			"SELECT item_id FROM unique_items WHERE item_id = %d;" % id.to_int()).is_empty():
+			continue
+		_sql("INSERT OR IGNORE INTO mmo_uniques (item_id, compte_id)"
+			+ " VALUES (%d, %d);" % [id.to_int(), compte_id])
+
+# RPC serveur : un joueur mange un fruit du démon — le registre du
+# serveur l'exclut définitivement des tirages du monde en ligne
+@rpc("any_peer", "call_remote", "reliable")
+func envoie_manger_fruit(id_fruit: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var peer_id := multiplayer.get_remote_sender_id()
+	if not _sessions.has(peer_id):
+		return
+	id_fruit = id_fruit.strip_edges().substr(0, 16)
+	if not BaseDonnees.disponible or not id_fruit.is_valid_int():
+		return
+	# seul un fruit du démon existant peut être retiré du monde
+	var lignes := BaseDonnees.lire(
+		"SELECT type FROM items WHERE id = %d;" % id_fruit.to_int())
+	if lignes.is_empty() or str(lignes[0]["type"]) != "fruit_demon":
+		return
+	BaseDonnees.lire(
+		"UPDATE unique_items SET is_consumed = 1 WHERE item_id = %d;" % id_fruit.to_int())
+
+# RPC serveur : un joueur fouille un trésor légendaire — le tirage de
+# l'objet unique fait foi ici : le serveur tire parmi les exemplaires
+# encore libres du monde en ligne, l'attribue pour de bon (mmo_uniques,
+# sans attendre la sauvegarde du perso) et répond
+@rpc("any_peer", "call_remote", "reliable")
+func envoie_unique_tresor() -> void:
+	if not multiplayer.is_server():
+		return
+	var peer_id := multiplayer.get_remote_sender_id()
+	if not _sessions.has(peer_id):
+		return
+	var prise: Dictionary = CartesTresor.tirage_unique_serveur(_uniques_attribues())
+	if not prise.is_empty():
+		_marquer_uniques([prise], peer_id)
+	rpc_id(peer_id, "reponse_unique_tresor", JSON.stringify(prise))
+
+# RPC client : réponse du serveur à la demande d'unique d'un trésor :
+# l'objet tiré (ou vide) est crédité et annoncé par CartesTresor
+@rpc("any_peer", "call_remote", "reliable")
+func reponse_unique_tresor(prise_json: String) -> void:
+	if multiplayer.is_server():
+		return
+	CartesTresor.recevoir_unique_tresor(prise_json)
 
 # état des coffres du monde d'une scène (nouvel arrivant sur la map) :
 # {coffre_id: contenu restant, ...} en JSON
@@ -2388,12 +2574,13 @@ func etat_rencontres(cles: Array, nom_scene: String = "") -> void:
 		cacher_rencontre(str(cle))
 
 # RPC client : une rencontre vient d'etre vaincue par un joueur de la
-# meme map
+# meme map ; recompense signale que ce joueur partage notre combat de
+# groupe : les membres touchent eux aussi les récompenses
 @rpc("any_peer", "call_remote", "reliable")
-func rencontre_vaincue(cle: String) -> void:
+func rencontre_vaincue(cle: String, recompense := false) -> void:
 	if multiplayer.is_server():
 		return
-	cacher_rencontre(cle)
+	cacher_rencontre(str(cle), bool(recompense))
 
 # RPC client : une rencontre vaincue reapparait
 @rpc("any_peer", "call_remote", "reliable")
@@ -2444,6 +2631,21 @@ func demander_vidage_coffre(coffre_id: String) -> void:
 	if mode != Mode.CLIENT or pseudo == "":
 		return
 	rpc_id(1, "envoie_vider_coffre", coffre_id)
+
+# API appelée par Personnage : un fruit du démon vient d'être mangé —
+# le registre du serveur l'exclut des tirages du monde en ligne
+func signaler_fruit_mange(id_fruit: String) -> void:
+	if mode != Mode.CLIENT or pseudo == "":
+		return
+	rpc_id(1, "envoie_manger_fruit", id_fruit)
+
+# API appelée par CartesTresor : un trésor légendaire fouillé en ligne
+# demande au serveur l'objet unique encore libre (la réponse créditera
+# l'objet, ou déclenchera le repli en légendaire classique)
+func demander_unique_tresor() -> void:
+	if mode != Mode.CLIENT or pseudo == "":
+		return
+	rpc_id(1, "envoie_unique_tresor")
 
 # l'identifiant reseau d'une rencontre : "Parent/Noeud" (stable entre
 # les clients : les scenes sont identiques)
@@ -2704,6 +2906,7 @@ func _demarrer_duel_local(pseudo_adv: String, _adversaire_id: int, premier: bool
 			"pv_max": int(Personnage.vie_max),
 			"attaque": int(Personnage.attaque),
 			"defense": int(Personnage.defense),
+			"esquive": Personnage.bonus_esquive(),
 			"pa_max": pa_max_joueur,
 			"pm_max": pm_max_joueur,
 			"sorts": noms_sorts,
@@ -3189,7 +3392,7 @@ func _construire_fenetre_echange() -> void:
 	droite.add_child(_etat_partenaire_echange)
 	_fenetre_echange.hide()
 
-func cacher_rencontre(cle: String) -> void:
+func cacher_rencontre(cle: String, recompense := false) -> void:
 	var scene := get_tree().current_scene
 	if scene == null:
 		return
@@ -3197,12 +3400,17 @@ func cacher_rencontre(cle: String) -> void:
 	if ennemi == null or not is_instance_valid(ennemi):
 		return
 	# l'ennemi est engage dans NOTRE combat : on le retire proprement
-	# (les recompenses restent au joueur qui l'a vaincu)
+	# (vaincu par un coéquipier du combat de groupe, les récompenses
+	# reviennent à chacun des membres ; vaincu par un autre joueur,
+	# elles restent au tueur)
 	var cm := scene.get_node_or_null("CombatManager")
 	if cm != null:
 		var engages = cm.get("_ennemis")
 		if engages is Array and (engages as Array).has(ennemi):
-			cm.call("ennemi_vaincu", ennemi)
+			if bool(recompense) and cm.has_method("ennemi_vaincu_par_groupe"):
+				cm.call("ennemi_vaincu_par_groupe", ennemi)
+			else:
+				cm.call("ennemi_vaincu", ennemi)
 			ennemi.queue_free()
 			return
 	ennemi.set("pv", 0)
@@ -3385,6 +3593,8 @@ func serialiser_perso() -> Dictionary:
 		"metiers": Personnage.metiers, "barre_sorts": Personnage.barre_sorts,
 		"barre_objets": Personnage.barre_objets,
 		"fruit": Personnage.fruit_id, "fruit_xp": Personnage.fruit_xp, "buffs": Personnage.buffs,
+		"version_maitrise_fruit": Personnage.VERSION_MAITRISE_FRUIT,
+		"recharges_pouvoirs_fruit": Personnage.recharges_pouvoirs_fruit.duplicate(),
 		# croix au trésor non fouillées : elles sont personnelles, elles
 		# suivent la sauvegarde du perso sur le serveur
 		"croix": CartesTresor.croix_serialisables(),
@@ -3448,7 +3658,9 @@ func _appliquer_perso(perso_json: String) -> void:
 			nouvelle_barre_objets.append(str(id_objet))
 		Personnage.barre_objets = nouvelle_barre_objets
 	Personnage.fruit_id = str(d.get("fruit", ""))
-	Personnage.fruit_xp = int(d.get("fruit_xp", 0))
+	Personnage.restaurer_maitrise_fruit(int(d.get("fruit_xp", 0)), int(d.get("version_maitrise_fruit", 0)),
+		d.get("recharges_pouvoirs_fruit", {}))
+	Personnage._filtrer_barre_sorts()
 	var buffs_lus = d.get("buffs", [])
 	if buffs_lus is Array:
 		Personnage.buffs = []
@@ -3786,10 +3998,10 @@ func maj_equipage(snapshot_json: String) -> void:
 
 # le chirurgien opère un compagnon de groupe/équipage : le serveur
 # vérifie qu'ils sont bien ensemble, puis coud la cible elle-même
-func envoie_soin_groupe(nom_cible: String, fraction: float) -> void:
+func envoie_soin_groupe(nom_cible: String) -> void:
 	if mode != Mode.CLIENT or pseudo == "":
 		return
-	rpc_id(1, "demande_soin_groupe", nom_cible, fraction)
+	rpc_id(1, "demande_soin_groupe", nom_cible)
 
 # compagnons de groupe ou d'équipage visibles à portée d'un point :
 # les cibles possibles de la Greffe de Vie hors combat
@@ -3799,7 +4011,7 @@ func compagnons_proches(reference: Vector2, rayon: float) -> Array:
 		return proches
 	for peer_id in _avatars.keys():
 		var avatar = _avatars[peer_id]
-		if avatar == null or not is_instance_valid(avatar):
+		if avatar == null or not is_instance_valid(avatar) or avatar.en_combat:
 			continue
 		if not est_dans_groupe(int(peer_id)) and not _est_de_mon_equipage(str(avatar.pseudo)):
 			continue
@@ -3817,7 +4029,7 @@ func _est_de_mon_equipage(nom: String) -> bool:
 
 # RPC serveur : le chirurgien demande la greffe pour un compagnon
 @rpc("any_peer", "call_remote", "reliable")
-func demande_soin_groupe(nom_cible: String, fraction: float) -> void:
+func demande_soin_groupe(nom_cible: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var session := _pair_authentifie()
@@ -3832,9 +4044,15 @@ func demande_soin_groupe(nom_cible: String, fraction: float) -> void:
 	if not _compagnon_du_pair(demandeur, pair_cible):
 		rpc_id(demandeur, "message_soin", "La Greffe de Vie ne recoud que ton groupe ou ton équipage.")
 		return
-	rpc_id(pair_cible, "soin_groupe_recu", clampf(fraction, 0.0, 1.0),
-		str(_sessions[demandeur].get("nom_personnage", "")))
-	rpc_id(demandeur, "message_soin", "Tu opères %s : la Greffe de Vie lui rend la moitié de ses PV." % cible)
+	var operateur: Dictionary = _sessions[demandeur]
+	var patient: Dictionary = _sessions[pair_cible]
+	var origine: Vector2 = operateur["position"]
+	if operateur["scene"] != patient["scene"] or origine.distance_to(patient["position"]) > POUVOIRS_FRUIT.GREFFE_RAYON \
+			or bool(operateur.get("en_combat", false)) or bool(patient.get("en_combat", false)):
+		rpc_id(demandeur, "message_soin", "La Greffe de Vie exige un compagnon à proximité, hors combat.")
+		return
+	rpc_id(pair_cible, "soin_groupe_recu", str(operateur.get("nom_personnage", "")))
+	rpc_id(demandeur, "message_soin", "Tu opères %s avec la Greffe de Vie." % cible)
 
 # vrais compagnons du demandeur : même groupe de chasse ou même équipage
 func _compagnon_du_pair(demandeur: int, cible: int) -> bool:
@@ -3854,10 +4072,12 @@ func _compagnon_du_pair(demandeur: int, cible: int) -> bool:
 
 # RPC client : la Greffe de Vie d'un compagnon te recoud
 @rpc("any_peer", "call_remote", "reliable")
-func soin_groupe_recu(fraction: float, nom_operateur: String) -> void:
-	if multiplayer.is_server():
+func soin_groupe_recu(nom_operateur: String) -> void:
+	if multiplayer.is_server() or Personnage._est_en_combat():
 		return
-	var soin := maxi(roundi(float(Personnage.vie_max) * fraction), 1)
+	var soin := mini(maxi(roundi(float(Personnage.vie_max) * POUVOIRS_FRUIT.GREFFE_FRACTION), 1), Personnage.vie_max - Personnage.vie)
+	if soin <= 0:
+		return
 	Personnage.soigner(soin)
 	var interface_hud := get_tree().current_scene.find_child("HUD", true, false) if get_tree().current_scene != null else null
 	if interface_hud != null:

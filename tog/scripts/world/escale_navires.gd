@@ -1,5 +1,7 @@
 extends Node2D
 
+const CLIC_EXPLORATION := preload("res://scripts/world/clic_exploration.gd")
+
 const CATALOGUE := preload("res://scripts/world/catalogue_navires.gd")
 const CHALOUPE := preload("res://assets/world/kit_cartes/bourg_port/barque_de_peche.png")
 const NAVIRE_DU_ROUX := "res://scenes/navire_du_roux.tscn"
@@ -7,7 +9,6 @@ const NAVIRE_DU_ROUX := "res://scenes/navire_du_roux.tscn"
 var _scene: Node
 var _quai: Vector2
 var _sprite: Sprite2D
-var _etiquette_chaloupe: Label
 var _dialogue: AcceptDialog
 
 func installer(carte: Node, quai: Vector2, mouillage: Vector2, texture_chaloupe: Texture2D = null) -> void:
@@ -23,22 +24,9 @@ func installer(carte: Node, quai: Vector2, mouillage: Vector2, texture_chaloupe:
 	_sprite.scale = Vector2.ONE * 0.86
 	add_child(_sprite)
 
-	_etiquette_chaloupe = Label.new()
-	_etiquette_chaloupe.text = "Chaloupe"
-	_etiquette_chaloupe.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_etiquette_chaloupe.add_theme_font_size_override("font_size", 19)
-	_etiquette_chaloupe.add_theme_color_override("font_color", Color("#ffedbd"))
-	var fond := StyleBoxFlat.new()
-	fond.bg_color = Color("#183240e8")
-	fond.set_corner_radius_all(4)
-	fond.content_margin_left = 8
-	fond.content_margin_right = 8
-	fond.content_margin_top = 2
-	fond.content_margin_bottom = 2
-	_etiquette_chaloupe.add_theme_stylebox_override("normal", fond)
-	add_child(_etiquette_chaloupe)
-	_etiquette_chaloupe.size = _etiquette_chaloupe.get_combined_minimum_size()
-	_etiquette_chaloupe.position = Vector2(-_etiquette_chaloupe.size.x * 0.5, -65)
+func installer_repere_voyage(carte: Node) -> void:
+	var point := Vector2(0, _sprite.get_rect().position.y * _sprite.scale.y)
+	carte.ajouter_repere_voyage(self, point, "Chaloupe", approcher)
 
 func repere_minicarte() -> Dictionary:
 	return {"categorie": "voyages", "nom": "Chaloupe", "role": "Embarquement"}
@@ -46,8 +34,7 @@ func repere_minicarte() -> Dictionary:
 func _unhandled_input(evenement: InputEvent) -> void:
 	if not (evenement is InputEventMouseButton and evenement.pressed and evenement.button_index == MOUSE_BUTTON_LEFT):
 		return
-	var survol := _sprite.get_rect().grow(8).has_point(_sprite.get_local_mouse_position()) \
-		or Rect2(Vector2.ZERO, _etiquette_chaloupe.size).grow(6).has_point(_etiquette_chaloupe.get_local_mouse_position())
+	var survol := _sprite.get_rect().grow(8).has_point(CLIC_EXPLORATION.souris_locale(_sprite, self))
 	if survol and approcher():
 		get_viewport().set_input_as_handled()
 

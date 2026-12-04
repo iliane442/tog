@@ -28,6 +28,7 @@ var portee_attaque := 4
 var pm_max := 4
 var pa_max := 6
 var defense_pvp := 0
+var esquive_combat := 0.0
 var sorts_noms: Array = []
 var distante := true          # marqueur PvP : jamais pilotée par l'IA locale
 var allie := false
@@ -84,12 +85,16 @@ func appliquer_profil(profil: Dictionary) -> void:
 	pv_max = maxi(int(profil.get("pv_max", pv_max)), 1)
 	pv = clampi(int(profil.get("pv", pv)), 0, pv_max)
 	degats_attaque = int(profil.get("attaque", degats_attaque))
-	defense_pvp = int(profil.get("defense", defense_pvp))
+	appliquer_stats_defensives(profil)
 	pa_max = int(profil.get("pa_max", pa_max))
 	pm_max = int(profil.get("pm_max", pm_max))
 	sorts_noms = profil.get("sorts", [])
 	_actualiser_nom()
 	sante_modifiee.emit(pv, pv_max)
+
+func appliquer_stats_defensives(profil: Dictionary) -> void:
+	defense_pvp = int(profil.get("defense", defense_pvp))
+	esquive_combat = clampf(float(profil.get("esquive", esquive_combat)), 0.0, Personnage.BONUS_ESQUIVE_MAX)
 
 func _actualiser_nom() -> void:
 	if _etiquette == null:

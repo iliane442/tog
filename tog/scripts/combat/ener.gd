@@ -15,7 +15,11 @@ func jouer_tour(joueur: Node2D, sol: TileMapLayer, emetteur := Callable()) -> vo
 		_tours_avant_foudre -= 1
 		await super.jouer_tour(joueur, sol, emetteur)
 		return
-	if _combat_manager.preparer_tour(self) or not _combat_manager.sort_autorise(self):
+	var tour_bloque: bool = _combat_manager.preparer_tour(self)
+	if pv <= 0 or not _combat_manager.en_combat or _combat_manager.conclusion_en_cours:
+		_effacer_foudre()
+		return
+	if tour_bloque or not _combat_manager.sort_autorise(self):
 		_effacer_foudre()
 		_tours_avant_foudre = 1
 		_combat_manager.afficher_message("La charge électrique d’Ener est interrompue.")
@@ -26,7 +30,7 @@ func jouer_tour(joueur: Node2D, sol: TileMapLayer, emetteur := Callable()) -> vo
 	if _combat_manager.en_combat:
 		_combat_manager.terminer_tour(self)
 
-func _charger_foudre(joueur: CharacterBody2D, sol: TileMapLayer) -> void:
+func _charger_foudre(joueur: Node2D, sol: TileMapLayer) -> void:
 	var centre := _case_de(sol, joueur.global_position)
 	_cases_foudre = [centre]
 	var mamaragan := pv * 2 <= pv_max
@@ -42,7 +46,7 @@ func _charger_foudre(joueur: CharacterBody2D, sol: TileMapLayer) -> void:
 		"Ener prépare %s. Quitte les cases marquées avant son prochain tour."
 		% ("Mamaragan" if mamaragan else "El Thor"))
 
-func _declencher_foudre(joueur: CharacterBody2D, sol: TileMapLayer) -> void:
+func _declencher_foudre(joueur: Node2D, sol: TileMapLayer) -> void:
 	var cases := _cases_foudre.duplicate()
 	var sort := _sort_charge
 	var mamaragan := sort == "137"

@@ -972,6 +972,83 @@ func effacer_personnage(nom: String, compte := 0) -> bool:
 		requetes.append("DELETE FROM comptes.mmo_persos WHERE compte_id = %d;" % compte)
 	return requetes.is_empty() or _transaction(requetes)
 
+# --- Maintenance du serveur ---
+
+# efface TOUS les équipages du serveur, membres, journal, diplomatie
+# et galions compris. Ne s'exécute qu'une seule fois : le marqueur
+# posé dans _meta_equipages l'empêche de rejouer l'effacement aux
+# redémarrages suivants. Renvoie le nombre d'équipages supprimés,
+# 0 si le passage a déjà eu lieu, -1 en cas d'échec.
+func effacer_tous_les_equipages() -> int:
+	if not _base_serveur or not disponible:
+		return -1
+	_ecrire("CREATE TABLE IF NOT EXISTS _meta_equipages (cle TEXT PRIMARY KEY, valeur TEXT);")
+	if not _lire("SELECT valeur FROM _meta_equipages WHERE cle = 'purge_equipages';").is_empty():
+		return 0
+	var lignes := _lire("SELECT COUNT(*) AS total FROM equipages;")
+	var total := int(lignes[0]["total"]) if not lignes.is_empty() else 0
+	var requetes: Array[String] = [
+		"DELETE FROM equipages_membres;",
+		"DELETE FROM equipages_journal;",
+		"DELETE FROM equipages_diplomatie;",
+		"DELETE FROM galions_equipage;",
+		"DELETE FROM equipage_flotte;",
+		"DELETE FROM equipages;",
+	]
+	if not _transaction(requetes):
+		return -1
+	_ecrire("INSERT OR REPLACE INTO _meta_equipages (cle, valeur) VALUES ('purge_equipages', 'faite');")
+	return total
+
+# réparation au démarrage du serveur : un équipage dont plus aucun
+# personnage ne vit ne doit pas exister. Les lignes de membres
+# fantômes (personnage supprimé) partent, un équipage au capitaine
+# disparu passe au premier membre vivant (le vice-capitaine en
+# priorité), et un équipage sans aucun survivant est dissous.
+# Renvoie le nombre d'équipages dissous.
+func purger_equipages_sans_joueurs() -> int:
+	if not _base_serveur or not disponible:
+		return 0
+	# personnages vivants : leur nom vit dans le JSON de chaque compte
+	var vivants := {}
+	for ligne in _lire("SELECT donnees FROM comptes.mmo_persos;"):
+		var donnees: Variant = JSON.parse_string(str(ligne.get("donnees", "")))
+		if donnees is Dictionary and str(donnees.get("nom", "")).length() > 0:
+			vivants[str(donnees["nom"]).to_lower()] = true
+	var requetes: Array[String] = []
+	var dissous := 0
+	for equipage in _lire("SELECT id, capitaine FROM equipages;"):
+		var id := int(equipage["id"])
+		if vivants.has(str(equipage["capitaine"]).to_lower()):
+			# le capitaine vit : seules les lignes de membres morts partent
+			for membre in _lire(
+				"SELECT id, nom_joueur FROM equipages_membres WHERE equipage_id = %d;" % id):
+				if not vivants.has(str(membre["nom_joueur"]).to_lower()):
+					requetes.append("DELETE FROM equipages_membres WHERE id = %d;" % int(membre["id"]))
+			continue
+		# capitaine disparu : le premier membre vivant prend sa place
+		var survivants: Array = []
+		for membre in _lire((
+			"SELECT id, nom_joueur FROM equipages_membres WHERE equipage_id = %d"
+			+ " ORDER BY (rang = '%s') DESC, id;") % [id, RANG_VICE]):
+			if vivants.has(str(membre["nom_joueur"]).to_lower()):
+				survivants.append(membre)
+			else:
+				requetes.append("DELETE FROM equipages_membres WHERE id = %d;" % int(membre["id"]))
+		if not survivants.is_empty():
+			var successeur: Dictionary = survivants[0]
+			requetes.append("UPDATE equipages SET capitaine = '%s' WHERE id = %d;" % [
+				_echapper(str(successeur["nom_joueur"])), id])
+			requetes.append("DELETE FROM equipages_membres WHERE id = %d;" % int(successeur["id"]))
+			requetes.append(_requete_journal(id,
+				"%s prend la tête de l’équipage." % str(successeur["nom_joueur"])))
+		else:
+			requetes.append_array(_requetes_dissolution(id))
+			dissous += 1
+	if requetes.is_empty() or _transaction(requetes):
+		return dissous
+	return 0
+
 # --- Accès à la base ---
 
 func _creer_schema() -> void:

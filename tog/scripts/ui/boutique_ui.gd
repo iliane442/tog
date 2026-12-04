@@ -75,7 +75,7 @@ func _creer_ligne(id: String, prix: int) -> HBoxContainer:
 	# quantité achetable d'un coup, plafonnée à ce que la bourse suit
 	var quantite := SpinBox.new()
 	quantite.min_value = 1
-	quantite.max_value = maxi(1, mini(99, floori(float(Personnage.berry) / float(prix))))
+	quantite.max_value = maxi(1, floori(float(Personnage.berry) / float(prix)))
 	quantite.value = 1
 	quantite.custom_minimum_size = Vector2(84, 0)
 	quantite.tooltip_text = "Quantité à acheter"

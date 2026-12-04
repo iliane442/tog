@@ -25,7 +25,7 @@ ICI="$(cd "$(dirname "$0")" && pwd)"
 
 echo "== 1/6 Dépendances"
 apt-get update -qq
-apt-get install -y -qq git curl unzip ca-certificates
+apt-get install -y -qq git curl unzip ca-certificates openssl sqlite3
 
 echo "== 2/6 Utilisateur dédié '$SERVEUR_USER'"
 id "$SERVEUR_USER" &>/dev/null || useradd --system --create-home --shell /usr/sbin/nologin "$SERVEUR_USER"
@@ -54,12 +54,21 @@ else
 fi
 chown -R "$SERVEUR_USER:" "$INSTALL_DIR"
 
-echo "== 5/6 Systemd : service serveur + timer de mise à jour"
+echo "== 5/6 Systemd : service serveur + interface admin web + timer de mise à jour"
 install -m 644 "$ICI/tog-serveur.service" /etc/systemd/system/tog-serveur.service
+install -m 644 "$ICI/tog-admin.service" /etc/systemd/system/tog-admin.service
 install -m 644 "$ICI/tog-maj.service" /etc/systemd/system/tog-maj.service
 install -m 644 "$ICI/tog-maj.timer" /etc/systemd/system/tog-maj.timer
 install -m 755 "$ICI/maj-tog.sh" "$INSTALL_DIR/deploy/maj-tog.sh"
-chown "$SERVEUR_USER:" "$INSTALL_DIR/deploy/maj-tog.sh"
+install -m 755 "$ICI/admin_web.py" "$INSTALL_DIR/deploy/admin_web.py"
+chown "$SERVEUR_USER:" "$INSTALL_DIR/deploy/maj-tog.sh" "$INSTALL_DIR/deploy/admin_web.py"
+
+# jeton d'accès à l'interface admin web (regénéré à chaque install)
+if [ ! -s "$INSTALL_DIR/deploy/admin_token" ] || [ "$1" = "--reset-token" ]; then
+    openssl rand -hex 32 > "$INSTALL_DIR/deploy/admin_token"
+fi
+chmod 600 "$INSTALL_DIR/deploy/admin_token"
+chown "$SERVEUR_USER:" "$INSTALL_DIR/deploy/admin_token"
 
 # L'utilisateur 'tog' a le droit de relancer uniquement le service serveur.
 echo "$SERVEUR_USER ALL=(root) NOPASSWD: /usr/bin/systemctl restart tog-serveur.service" > /etc/sudoers.d/tog-serveur-maj
@@ -68,10 +77,12 @@ visudo -cf /etc/sudoers.d/tog-serveur-maj
 
 systemctl daemon-reload
 systemctl enable --now tog-serveur.service
+systemctl enable --now tog-admin.service
 systemctl enable --now tog-maj.timer
 
 echo "== 6/6 Terminé"
 echo "Serveur   : systemctl status tog-serveur   (port 7777/UDP)"
+echo "Admin web : http://<ip-tailscale-du-Pi>:8080  jeton : $INSTALL_DIR/deploy/admin_token"
 echo "MàJ auto  : systemctl list-timers tog-maj.timer"
 echo "Logs      : journalctl -u tog-serveur -f"
 echo "Les joueurs se connectent avec l'adresse Tailscale du Pi :"

@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
+[ext_resource type="Script" path="res://scripts/world/zone_isometrique.gd" id="Projection"]
+[ext_resource type="Script" path="res://scripts/world/terrain_manoir_kaya.gd" id="Terrain"]
+[ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
+[ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/iles/kuro.png" id="Kuro"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/tuiles/bois.png" id="Bois"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/tuiles/calcaire.png" id="Calcaire"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/manoir/bibliotheque.png" id="Bibliotheque"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/manoir/bureau.png" id="Bureau"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/manoir/canape.png" id="Canape"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/manoir/porte.png" id="Porte"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/lanterne.png" id="Lanterne"]
+
+[sub_resource type="Gradient" id="GradientManoir"]
+offsets = PackedFloat32Array(0, 0.63, 1)
+colors = PackedColorArray(0.27, 0.21, 0.20, 1, 0.15, 0.13, 0.15, 1, 0.075, 0.07, 0.11, 1)
+
+[sub_resource type="GradientTexture2D" id="FondManoir"]
+gradient = SubResource("GradientManoir")
+fill = 1
+fill_from = Vector2(0.48, 0.45)
+fill_to = Vector2(1, 0.84)
+
+[node name="DonjonManoirKaya" instance=ExtResource("Zone")]
+script = ExtResource("Projection")
+renouveler_rencontres = false
+
+[node name="TerrainZone" parent="." index="0"]
+script = ExtResource("Terrain")
+souterrain = true
+dallage = ExtResource("Bois")
+maconnerie = ExtResource("Calcaire")
+fond_arene = SubResource("FondManoir")
+emprises_decors = Array[Rect2i]([Rect2i(6, 4, 2, 1), Rect2i(16, 5, 2, 2), Rect2i(7, 14, 2, 1), Rect2i(15, 14, 2, 1), Rect2i(8, 21, 2, 1), Rect2i(14, 21, 1, 1)])
+plan = PackedStringArray(
+	"########################",
+	"########################",
+	"########################",
+	"#####==============#####",
+	"#####==============#####",
+	"#####==============#####",
+	"#####==============#####",
+	"#####==============#####",
+	"#####==============#####",
+	"#####==============#####",
+	"#####==============#####",
+	"##########====##########",
+	"##########====##########",
+	"######============######",
+	"######============######",
+	"######============######",
+	"######============######",
+	"######============######",
+	"##########====##########",
+	"##########====##########",
+	"########========########",
+	"########========########",
+	"########========########",
+	"########========########",
+	"##########====##########",
+	"########################"
+)
+
+[node name="player" parent="." index="5"]
+position = Vector2(800, 1440)
+
+[node name="Titre" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="0"]
+text = "Manoir de Kaya"
+
+[node name="Carte" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="1"]
+stretch_mode = 5
+reperes = Dictionary[Vector2, String]({
+Vector2(800, 1568): "Sortie vers Syrup Village",
+Vector2(768, 1410): "Vestibule",
+Vector2(768, 984): "Galerie du manoir",
+Vector2(768, 490): "Grand salon"
+})
+
+[node name="DepuisSyrupVillage" type="Marker2D" parent="Arrivees"]
+position = Vector2(800, 1440)
+
+[node name="RetourVersSyrupVillage" type="Area2D" parent="."]
+position = Vector2(800, 1568)
+collision_layer = 0
+monitoring = false
+monitorable = false
+script = ExtResource("Passage")
+destination = "res://scenes/syrup_village.tscn"
+arrivee = &"DepuisManoirKaya"
+zone_clic = Rect2(-72, -172, 144, 218)
+
+[node name="Etiquette" type="Label" parent="RetourVersSyrupVillage"]
+z_index = 24
+offset_left = -118.0
+offset_top = 15.0
+offset_right = 118.0
+offset_bottom = 47.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.67, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.08, 0.07, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 19
+text = "Sortir du manoir"
+horizontal_alignment = 1
+
+[node name="PorteDuVestibule" type="Sprite2D" parent="Paysage"]
+position = Vector2(800, 1568)
+texture = ExtResource("Porte")
+offset = Vector2(0, -82)
+metadata/toit = true
+
+[node name="CanapeDuVestibule" type="Sprite2D" parent="Paysage"]
+position = Vector2(588, 1392)
+texture = ExtResource("Canape")
+offset = Vector2(0, -66)
+scale = Vector2(0.82, 0.82)
+
+[node name="LanterneDuVestibule" type="Sprite2D" parent="Paysage"]
+position = Vector2(928, 1382)
+texture = ExtResource("Lanterne")
+offset = Vector2(0, -44.5)
+scale = Vector2(0.85, 0.85)
+
+[node name="BibliothequeDeLaGalerie" type="Sprite2D" parent="Paysage"]
+position = Vector2(512, 944)
+texture = ExtResource("Bibliotheque")
+offset = Vector2(0, -74)
+scale = Vector2(0.88, 0.88)
+
+[node name="CanapeDeLaGalerie" type="Sprite2D" parent="Paysage"]
+position = Vector2(1032, 936)
+texture = ExtResource("Canape")
+offset = Vector2(0, -66)
+scale = Vector2(0.82, 0.82)
+
+[node name="BibliothequeDuSalon" type="Sprite2D" parent="Paysage"]
+position = Vector2(458, 305)
+texture = ExtResource("Bibliotheque")
+offset = Vector2(0, -74)
+scale = Vector2(0.88, 0.88)
+
+[node name="BureauDeKuro" type="Sprite2D" parent="Paysage"]
+position = Vector2(1072, 419)
+texture = ExtResource("Bureau")
+offset = Vector2(0, -80)
+scale = Vector2(0.82, 0.82)
+
+[node name="KuroLeTailleur" parent="Rencontres" instance=ExtResource("Ennemi")]
+position = Vector2(800, 480)
+nom = "Kuro aux Cent Plans"
+pv_max = 400
+degats_attaque = 26
+portee_attaque = 2
+pm_max = 3
+mob_id = 10
+quetes_a_progresser = Array[String](["trm_c3_kuro"])
+niveau_personnalise = 20
+groupe = ""
+rayon_patrouille = 0.0
+texture_personnalisee = ExtResource("Kuro")
+attaques_par_tour = 3
