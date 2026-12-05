@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
+[ext_resource type="Script" path="res://scripts/world/cocoyashi.gd" id="Cocoyashi"]
+[ext_resource type="Script" path="res://scripts/world/terrain_cocoyashi.gd" id="TerrainCocoyashi"]
+[ext_resource type="PackedScene" path="res://assets/world/cocoyashi/tuiles/sol_lagune.tscn" id="SolLagune"]
+[ext_resource type="PackedScene" path="res://assets/world/cocoyashi/decors_cocoyashi.tscn" id="DecorsLagune"]
+
+[node name="LaguneCocoyashi" instance=ExtResource("Zone")]
+script = ExtResource("Cocoyashi")
+
+[node name="TerrainZone" parent="." index="0"]
+position = Vector2(4096, 0)
+script = ExtResource("TerrainCocoyashi")
+emprises_decors = Array[Rect2i]([
+Rect2i(56, 0, 8, 1),
+Rect2i(65, 0, 24, 1),
+Rect2i(55, 1, 3, 1),
+Rect2i(68, 1, 8, 1),
+Rect2i(95, 1, 1, 1),
+Rect2i(55, 2, 1, 1),
+Rect2i(67, 2, 9, 1),
+Rect2i(95, 2, 1, 1),
+Rect2i(55, 3, 1, 1),
+Rect2i(67, 3, 9, 1),
+Rect2i(96, 3, 1, 1),
+Rect2i(55, 4, 1, 1),
+Rect2i(67, 4, 9, 1),
+Rect2i(96, 4, 1, 1),
+Rect2i(55, 5, 1, 1),
+Rect2i(67, 5, 9, 1),
+Rect2i(96, 5, 1, 1),
+Rect2i(55, 6, 1, 1),
+Rect2i(67, 6, 8, 1),
+Rect2i(54, 7, 3, 1),
+Rect2i(67, 7, 7, 1),
+Rect2i(97, 7, 1, 1),
+Rect2i(53, 8, 3, 1),
+Rect2i(68, 8, 4, 1),
+Rect2i(97, 8, 1, 1),
+Rect2i(52, 9, 3, 1),
+Rect2i(97, 9, 1, 1),
+Rect2i(51, 10, 3, 1),
+Rect2i(97, 10, 1, 1),
+Rect2i(51, 11, 2, 1),
+Rect2i(97, 11, 1, 1),
+Rect2i(49, 12, 2, 1),
+Rect2i(97, 12, 1, 1),
+Rect2i(48, 13, 3, 1),
+Rect2i(97, 13, 1, 1),
+Rect2i(47, 14, 3, 1),
+Rect2i(97, 14, 1, 1),
+Rect2i(46, 15, 3, 1),
+Rect2i(97, 15, 1, 1),
+Rect2i(45, 16, 3, 1),
+Rect2i(97, 16, 1, 1),
+Rect2i(46, 17, 2, 1),
+Rect2i(82, 17, 3, 1),
+Rect2i(96, 17, 1, 1),
+Rect2i(47, 18, 1, 1),
+Rect2i(82, 18, 1, 1),
+Rect2i(86, 18, 4, 1),
+Rect2i(94, 18, 2, 1),
+Rect2i(48, 19, 2, 1),
+Rect2i(82, 19, 1, 1),
+Rect2i(91, 19, 3, 1),
+Rect2i(50, 20, 3, 1),
+Rect2i(53, 21, 4, 1),
+Rect2i(83, 21, 1, 1),
+Rect2i(56, 22, 6, 1),
+Rect2i(82, 22, 1, 1),
+Rect2i(61, 23, 6, 1),
+Rect2i(67, 24, 5, 1),
+Rect2i(72, 25, 5, 1),
+Rect2i(79, 25, 1, 1),
+Rect2i(76, 26, 1, 1),
+Rect2i(78, 26, 1, 1)
+])
+
+[node name="PlanDeSol" parent="TerrainZone" index="0" instance=ExtResource("SolLagune")]
+transform = Transform2D(0.5, -0.5, 1, 1, -32, 32)
+
+[node name="DecorsCocoyashi" parent="Paysage" index="0" instance=ExtResource("DecorsLagune")]

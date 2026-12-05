@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/lagune_cocoyashi.tscn" id="Lagune"]
+[ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
+
+[node name="ArlongPark" instance=ExtResource("Lagune")]
+
+[node name="TerrainZone" parent="." index="0"]
+dans_le_parc = true
+
+[node name="player" parent="." index="5"]
+position = Vector2(7553.600, 945.600)
+
+[node name="Titre" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="0"]
+text = "Arlong Park"
+
+[node name="Carte" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="1"]
+reperes = Dictionary[Vector2, String]({
+Vector2(7444.800, 836.800): "Sortie vers Cocoyashi",
+Vector2(7884.800, 992.000): "Passerelle des marées",
+Vector2(8352.000, 1392.000): "Promenade basse",
+Vector2(8448.000, 512.000): "Cour des marées",
+Vector2(8800, 544): "Pagode d’Arlong",
+Vector2(8208, 1113.6): "Bassin des hommes-poissons",
+Vector2(9300.800, 1521.600): "Écluse du bassin",
+Vector2(9824, 672): "Cour d’entraînement",
+Vector2(9888, 544): "Donjon du pavillon des officiers",
+Vector2(10272, 870.4): "Belvédère du récif"
+})
+
+[node name="DepuisCocoyashi" type="Marker2D" parent="Arrivees"]
+position = Vector2(7553.600, 945.600)
+
+[node name="DepuisTourDesMarees" type="Marker2D" parent="Arrivees"]
+position = Vector2(8736, 608)
+
+[node name="DepuisPavillonOfficiers" type="Marker2D" parent="Arrivees"]
+position = Vector2(9888, 608)
+
+[node name="RetourCocoyashi" type="Area2D" parent="."]
+position = Vector2(7444.800, 836.800)
+collision_layer = 0
+monitoring = false
+monitorable = false
+script = ExtResource("Passage")
+destination = "res://scenes/coco_village.tscn"
+arrivee = &"DepuisArlongPark"
+zone_clic = Rect2(-94, -214, 188, 252)
+
+[node name="Etiquette" type="Label" parent="RetourCocoyashi"]
+mouse_filter = 2
+text = "Revenir à Cocoyashi"
+
+[node name="EntreeTourDesMarees" type="Area2D" parent="."]
+position = Vector2(8800, 544)
+collision_layer = 0
+monitoring = false
+monitorable = false
+script = ExtResource("Passage")
+destination = "res://scenes/donjon_tour_des_marees.tscn"
+arrivee = &"DepuisArlongPark"
+zone_clic = Rect2(-60, -181, 220, 207)
+
+[node name="Etiquette" type="Label" parent="EntreeTourDesMarees"]
+mouse_filter = 2
+text = "Entrer dans la pagode d’Arlong"
+
+[node name="EntreePavillonOfficiers" type="Area2D" parent="."]
+position = Vector2(9888, 544)
+collision_layer = 0
+monitoring = false
+monitorable = false
+script = ExtResource("Passage")
+destination = "res://scenes/donjon_pavillon_officiers.tscn"
+arrivee = &"DepuisArlongPark"
+zone_clic = Rect2(-43, -157, 171, 190)
+
+[node name="Etiquette" type="Label" parent="EntreePavillonOfficiers"]
+mouse_filter = 2
+text = "Entrer dans le pavillon des officiers"

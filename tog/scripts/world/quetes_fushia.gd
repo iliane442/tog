@@ -171,7 +171,7 @@ const DEFINITIONS := {
 	},
 	"trm_c4_arlong": {
 		"titre": "Le prix du sel",
-		"description": "Arlong revend à une acheteuse en gris les cartes qu'il confisque au village Coco. Il tient le cœur d'Arlong Park, derrière la grille, au nord-est. Vaincs Arlong.",
+		"description": "Arlong revend à une acheteuse en gris les cartes qu'il confisque au village Coco. Traverse Arlong Park jusqu'à sa pagode, puis affronte-le dans la salle des cartes de Nami au dernier étage.",
 		"objectif": 1, "recompense_xp": 950, "recompense_berry": 1600,
 		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
 	},

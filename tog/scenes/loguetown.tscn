@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_coco.tscn" id="FerryCoco"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_reverse.tscn" id="FerryReverse"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="PNJ"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="Recolte"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-medium-house-v0.png" id="MaisonMoyenne"]
@@ -107,13 +106,6 @@ paroles = "Redescendre sur le village Coco ? Je connais la passe des mandarines 
 destination = "res://scenes/coco_village.tscn"
 arrivee = &"DepuisLoguetown"
 libelle_traversee = "Embarquer pour le village Coco"
-
-[node name="CapitaineHalcion" parent="." instance=ExtResource("FerryReverse")]
-position = Vector2(1753.6, 2080.0)
-paroles = "Le courant qui remonte n'attend personne : il se prend à la marée ou on le rate. Reverse Mountain, moussaillon. Prends tes repères avant d'y aller."
-destination = "res://scenes/reverse_mountain.tscn"
-arrivee = &"DepuisLoguetown"
-libelle_traversee = "Remonter vers Reverse Mountain"
 
 [node name="BorneDuQuai" type="Sprite2D" parent="Paysage"]
 position = Vector2(1305.6, 2201.6)

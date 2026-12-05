@@ -86,11 +86,23 @@ func quest_suivante() -> String:
 		return id_quete
 	return ""
 
+# Première quête de la chaîne actuellement en cours chez ce PNJ :
+# c'est à lui que le joueur devra valider la quête. Renvoie "" sinon.
+func quete_en_cours() -> String:
+	for id_quete in chain_quetes:
+		if QuestManager.quetes_actives.has(id_quete):
+			return id_quete
+	return ""
+
 func repere_minicarte() -> Dictionary:
 	var nom := nom_affiche if not nom_affiche.is_empty() else str(name)
 	var quete := quest_suivante()
 	if not quete.is_empty():
 		return {"categorie": "quetes", "nom": nom, "role": str(QuestManager.quetes[quete]["titre"])}
+	var en_cours := quete_en_cours()
+	if not en_cours.is_empty():
+		return {"categorie": "validation", "nom": nom,
+			"role": "À valider · " + str(QuestManager.quetes[en_cours]["titre"])}
 	return {"categorie": "pnj", "nom": nom, "role": "Dialogue"}
 
 func ouvrir_dialogue() -> void:

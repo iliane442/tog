@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_whisky.tscn" id="FerryWhisky"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_drum.tscn" id="FerryDrum"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="PNJ"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="Recolte"]
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/nature/chene_ancien.png" id="Chene"]
@@ -102,13 +101,6 @@ paroles = "Retour à la ville des fêtes ? Prends un bout de rhum pour la traver
 destination = "res://scenes/whisky_peak.tscn"
 arrivee = &"DepuisLittleGarden"
 libelle_traversee = "Embarquer pour Whisky Peak"
-
-[node name="CapitaineAlize" parent="." instance=ExtResource("FerryDrum")]
-position = Vector2(1620.0, 2020.0)
-paroles = "Le royaume de Drum est plus au nord : des cimes, des cèdres, un château vissé sur un rocher. Salue Dalton si tu le croises, c'est le seul roi que le peuple ait vraiment eu."
-destination = "res://scenes/drum.tscn"
-arrivee = &"DepuisLittleGarden"
-libelle_traversee = "Embarquer pour le royaume de Drum"
 
 [node name="BorneDuQuai" type="Sprite2D" parent="Paysage"]
 position = Vector2(1400.0, 2120.0)

@@ -1,0 +1,2033 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/decors/maison_balcon.png" id="Texture01"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/decors/maison_basse.png" id="Texture02"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/decors/maison_arcade.png" id="Texture03"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/decors/maison_cuivre.png" id="Texture04"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/decors/maison_ardoise.png" id="Texture05"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/decors/maison_nojiko.png" id="Texture06"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/decors/puits.png" id="Texture07"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/decors/etal.png" id="Texture08"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/decors/ferry.png" id="Texture09"]
+[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/barque_de_peche.png" id="Texture10"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/pagode_arlong.png" id="Texture11"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/portail_east_blue.png" id="Texture12"]
+[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/nature/palmier.png" id="Texture13"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/rempart_east_blue.png" id="Texture14"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/decors/oranger.png" id="Texture17"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/decors/grand_oranger.png" id="Texture18"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/buisson.png" id="Texture19"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/decors/rambarde_4.png" id="Texture20"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/decors/rambarde_2.png" id="Texture21"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/decors/rambarde_1.png" id="Texture22"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/decors/rambarde_3.png" id="Texture23"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/decors/rambarde_5.png" id="Texture24"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/lanterne.png" id="Texture25"]
+[ext_resource type="PackedScene" path="res://assets/world/cocoyashi/decors/rocher_littoral.tscn" id="RocherLittoral"]
+[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/borne_amarrage.png" id="Amarrage"]
+[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/lanterne_de_quai.png" id="Fanal"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/caisses.png" id="CaissesPort"]
+[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-tonneaux.png" id="TonneauxPort"]
+[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/cabane_de_peche.png" id="Filets"]
+[ext_resource type="Texture2D" path="res://assets/world/fushia_village/terminal_ferry.png" id="HalleFerry"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/arche_east_blue.png" id="ArcheMaree"]
+[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/lanterne_de_quai.png" id="LanterneBastion"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/lanterne.png" id="LanterneBasse"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/decors/rambarde_5.png" id="RambardeBastion"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/pavillon_east_blue.png" id="PavillonOfficiers"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/ratelier_entrainement.png" id="RatelierEntrainement"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/etendard_recif.png" id="EtendardRecif"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/brasero_vigie.png" id="BraseroVigie"]
+
+[node name="DecorsCocoyashi" type="Node2D"]
+
+[node name="HalleDuVillage" type="Sprite2D" parent="."]
+position = Vector2(4691.200, 2963.200)
+scale = Vector2(1.44565, 1.44565)
+texture = ExtResource("Texture01")
+offset = Vector2(0, -123.50)
+metadata/toit = true
+metadata/emprise = Rect2(-110.400, -99.200, 176.000, 153.600)
+
+[node name="MaisonDesFilets" type="Sprite2D" parent="."]
+position = Vector2(4697.600, 3430.400)
+scale = Vector2(1.16834, 1.16834)
+texture = ExtResource("Texture02")
+offset = Vector2(0, -88.00)
+metadata/toit = true
+metadata/emprise = Rect2(-83.200, -80.000, 121.600, 115.200)
+
+[node name="MaisonDuPuits" type="Sprite2D" parent="."]
+position = Vector2(4979.200, 3443.200)
+scale = Vector2(1.13026, 1.13026)
+texture = ExtResource("Texture03")
+offset = Vector2(0, -100.00)
+metadata/toit = true
+metadata/emprise = Rect2(-86.400, -81.600, 128.000, 118.400)
+
+[node name="MaisonDesPecheurs" type="Sprite2D" parent="."]
+position = Vector2(4924.800, 3728.000)
+scale = Vector2(1.03406, 1.03406)
+texture = ExtResource("Texture04")
+offset = Vector2(0, -124.00)
+metadata/toit = true
+metadata/emprise = Rect2(-80.000, -80.000, 115.200, 115.200)
+
+[node name="MaisonDeLEsplanade" type="Sprite2D" parent="."]
+position = Vector2(5545.600, 3696.000)
+scale = Vector2(1.09349, 1.09349)
+texture = ExtResource("Texture05")
+offset = Vector2(0, -114.50)
+metadata/toit = true
+metadata/emprise = Rect2(-81.600, -80.000, 118.400, 115.200)
+
+[node name="AubergeDuCap" type="Sprite2D" parent="."]
+position = Vector2(4979.200, 2624.000)
+scale = Vector2(1.23611, 1.23611)
+texture = ExtResource("Texture04")
+offset = Vector2(0, -124.00)
+metadata/toit = true
+metadata/emprise = Rect2(-99.200, -91.200, 153.600, 137.600)
+
+[node name="MaisonDesTerrasses" type="Sprite2D" parent="."]
+position = Vector2(5337.600, 2572.800)
+scale = Vector2(1.16834, 1.16834)
+texture = ExtResource("Texture02")
+offset = Vector2(0, -88.00)
+metadata/toit = true
+metadata/emprise = Rect2(-83.200, -80.000, 121.600, 115.200)
+
+[node name="MaisonDuQuai" type="Sprite2D" parent="."]
+position = Vector2(5622.400, 3401.600)
+scale = Vector2(0.71, 0.71)
+texture = ExtResource("HalleFerry")
+offset = Vector2(0, -177)
+metadata/toit = true
+metadata/emprise = Rect2(-91.200, -81.600, 137.600, 118.400)
+
+[node name="MaisonDuNord" type="Sprite2D" parent="."]
+position = Vector2(4771.200, 2281.600)
+scale = Vector2(1.07540, 1.07540)
+texture = ExtResource("Texture02")
+offset = Vector2(0, -88.00)
+metadata/toit = true
+metadata/emprise = Rect2(-75.200, -73.600, 105.600, 102.400)
+
+[node name="MaisonDeLaRive" type="Sprite2D" parent="."]
+position = Vector2(5705.600, 2832.000)
+scale = Vector2(1.06971, 1.06971)
+texture = ExtResource("Texture04")
+offset = Vector2(0, -124.00)
+metadata/toit = true
+metadata/emprise = Rect2(-83.200, -76.800, 121.600, 108.800)
+
+[node name="MaisonDeNojiko" type="Sprite2D" parent="."]
+position = Vector2(4950.400, 835.200)
+scale = Vector2(1.38450, 1.38450)
+texture = ExtResource("Texture06")
+offset = Vector2(0, -99.50)
+metadata/toit = true
+metadata/emprise = Rect2(-119.680, -106.880, 185.600, 160.000)
+
+[node name="PuitsDeLaPlace" type="Sprite2D" parent="."]
+position = Vector2(5161.600, 3171.200)
+scale = Vector2(1.09200, 1.09200)
+texture = ExtResource("Texture07")
+offset = Vector2(0, -60.00)
+metadata/emprise = Rect2(-33.600, -32.000, 67.200, 64.000)
+
+[node name="EtalAuxMandarines" type="Sprite2D" parent="."]
+position = Vector2(5321.600, 3049.600)
+scale = Vector2(1.12108, 1.12108)
+texture = ExtResource("Texture08")
+offset = Vector2(0, -65.00)
+metadata/emprise = Rect2(-40.000, -40.000, 80.000, 80.000)
+
+[node name="EtalDuPoissonnier" type="Sprite2D" parent="."]
+position = Vector2(4857.600, 3219.200)
+scale = Vector2(1.03647, 1.03647)
+texture = ExtResource("Texture08")
+offset = Vector2(0, -65.00)
+flip_h = true
+modulate = Color(0.88, 0.97, 1, 1)
+metadata/emprise = Rect2(-36.480, -36.800, 72.960, 73.600)
+
+[node name="Ferry" type="Sprite2D" parent="."]
+position = Vector2(7017.600, 3523.200)
+scale = Vector2(1.47590, 1.47590)
+texture = ExtResource("Texture09")
+offset = Vector2(0, -97.00)
+
+[node name="BarqueDeLaVigie" type="Sprite2D" parent="."]
+position = Vector2(10350.4, 1560)
+scale = Vector2(1.17646, 1.17646)
+texture = ExtResource("Texture10")
+offset = Vector2(0, -44.00)
+
+[node name="TourDuParc" type="Sprite2D" parent="."]
+position = Vector2(8790.4, 396.8)
+scale = Vector2(1.097, 1.097)
+texture = ExtResource("Texture11")
+offset = Vector2(0, -323.5)
+metadata/toit = true
+
+[node name="GrilleDuParc" type="Sprite2D" parent="."]
+position = Vector2(7369.6, 758.4)
+scale = Vector2(1.573, 1.573)
+texture = ExtResource("Texture12")
+offset = Vector2(0, -110)
+metadata/toit = true
+
+[node name="PalmierDuParc2" type="Sprite2D" parent="."]
+position = Vector2(7670.400, 304.000)
+scale = Vector2(0.67826, 0.67826)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="PalmierDuParc3" type="Sprite2D" parent="."]
+position = Vector2(7939.200, 169.600)
+scale = Vector2(0.66470, 0.66470)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="PalmierDuParc4" type="Sprite2D" parent="."]
+position = Vector2(9036.800, 1129.600)
+scale = Vector2(0.61043, 0.61043)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="PalmierDuParc5" type="Sprite2D" parent="."]
+position = Vector2(8288.000, 1395.200)
+scale = Vector2(0.50191, 0.50191)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="PalmierDuParc6" type="Sprite2D" parent="."]
+position = Vector2(8913.600, 430.400)
+scale = Vector2(0.66470, 0.66470)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Rempart01" type="Sprite2D" parent="."]
+transform = Transform2D(0.777, 0.716, 0, 0.777, 7380.8, 1310.4)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="Rempart02" type="Sprite2D" parent="."]
+transform = Transform2D(0.967, 0.568, 0, 0.967, 7827.2, 1433.6)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="Rempart03" type="Sprite2D" parent="."]
+transform = Transform2D(1.01, 0.579, 0, 1.01, 8276, 1516)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="Rempart04" type="Sprite2D" parent="."]
+transform = Transform2D(0.993, 0.642, 0, 0.993, 8741.6, 1610.4)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="Rempart09" type="Sprite2D" parent="."]
+transform = Transform2D(0.846, -0.352, 0, 0.846, 7635.2, 323.2)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+metadata/toit = true
+
+[node name="Rempart10" type="Sprite2D" parent="."]
+transform = Transform2D(0.95, -0.098, 0, 0.95, 7720.96, 76.16)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="Rempart11" type="Sprite2D" parent="."]
+transform = Transform2D(1.054, 0.36, 0, 1.054, 8008.96, -7.04)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="Rempart12" type="Sprite2D" parent="."]
+transform = Transform2D(1.002, 0.477, 0, 1.002, 8409.6, 12.8)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="Mandarinier01_01" type="Sprite2D" parent="."]
+position = Vector2(5088.000, 1824.000)
+scale = Vector2(0.74109, 0.74109)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier01_02" type="Sprite2D" parent="."]
+position = Vector2(5119.829, 1969.402)
+scale = Vector2(0.95711, 0.95711)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier01_03" type="Sprite2D" parent="."]
+position = Vector2(5088.000, 1760.000)
+scale = Vector2(0.91971, 0.91971)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier01_04" type="Sprite2D" parent="."]
+position = Vector2(5206.839, 1894.372)
+scale = Vector2(0.79415, 0.79415)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier01_05" type="Sprite2D" parent="."]
+position = Vector2(5038.906, 1547.169)
+scale = Vector2(0.83534, 0.83534)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier01_06" type="Sprite2D" parent="."]
+position = Vector2(5206.647, 1631.865)
+scale = Vector2(0.78586, 0.78586)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier01_07" type="Sprite2D" parent="."]
+position = Vector2(5113.387, 1470.375)
+scale = Vector2(1.03762, 1.03762)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_01" type="Sprite2D" parent="."]
+position = Vector2(5179.252, 2001.801)
+scale = Vector2(1.02306, 1.02306)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_02" type="Sprite2D" parent="."]
+position = Vector2(5342.226, 2087.491)
+scale = Vector2(0.74676, 0.74676)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_03" type="Sprite2D" parent="."]
+position = Vector2(5179.500, 1768.637)
+scale = Vector2(0.91782, 0.91782)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_04" type="Sprite2D" parent="."]
+position = Vector2(5253.510, 1928.823)
+scale = Vector2(0.96201, 0.96201)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_05" type="Sprite2D" parent="."]
+position = Vector2(5423.515, 1999.936)
+scale = Vector2(0.77871, 0.77871)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_06" type="Sprite2D" parent="."]
+position = Vector2(5280.000, 1632.000)
+scale = Vector2(0.98812, 0.98812)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_07" type="Sprite2D" parent="."]
+position = Vector2(5345.021, 1843.568)
+scale = Vector2(0.80759, 0.80759)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_08" type="Sprite2D" parent="."]
+position = Vector2(5510.385, 1940.410)
+scale = Vector2(0.87321, 0.87321)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_09" type="Sprite2D" parent="."]
+position = Vector2(5594.864, 2089.710)
+scale = Vector2(0.74203, 0.74203)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_10" type="Sprite2D" parent="."]
+position = Vector2(5344.204, 1599.330)
+scale = Vector2(1.02263, 1.02263)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_11" type="Sprite2D" parent="."]
+position = Vector2(5416.255, 1766.237)
+scale = Vector2(0.94846, 0.94846)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_12" type="Sprite2D" parent="."]
+position = Vector2(5585.189, 1839.172)
+scale = Vector2(0.94247, 0.94247)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_13" type="Sprite2D" parent="."]
+position = Vector2(5676.456, 2019.748)
+scale = Vector2(1.05447, 1.05447)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_14" type="Sprite2D" parent="."]
+position = Vector2(5839.111, 2107.172)
+scale = Vector2(1.03253, 1.03253)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_15" type="Sprite2D" parent="."]
+position = Vector2(5536.000, 1632.000)
+scale = Vector2(0.91624, 0.91624)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_16" type="Sprite2D" parent="."]
+position = Vector2(5675.495, 1772.311)
+scale = Vector2(1.05383, 1.05383)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_17" type="Sprite2D" parent="."]
+position = Vector2(5728.000, 1952.000)
+scale = Vector2(0.98942, 0.98942)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_18" type="Sprite2D" parent="."]
+position = Vector2(5928.530, 2027.476)
+scale = Vector2(1.04557, 1.04557)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_19" type="Sprite2D" parent="."]
+position = Vector2(6005.368, 2184.363)
+scale = Vector2(0.80847, 0.80847)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_20" type="Sprite2D" parent="."]
+position = Vector2(5591.321, 1610.178)
+scale = Vector2(0.79175, 0.79175)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_21" type="Sprite2D" parent="."]
+position = Vector2(5728.000, 1760.000)
+scale = Vector2(1.03529, 1.03529)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_22" type="Sprite2D" parent="."]
+position = Vector2(5920.000, 1824.000)
+scale = Vector2(1.02149, 1.02149)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_23" type="Sprite2D" parent="."]
+position = Vector2(6014.646, 1936.794)
+scale = Vector2(0.77115, 0.77115)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_24" type="Sprite2D" parent="."]
+position = Vector2(5833.829, 1597.210)
+scale = Vector2(1.02604, 1.02604)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier02_25" type="Sprite2D" parent="."]
+position = Vector2(5927.732, 1773.354)
+scale = Vector2(0.90049, 0.90049)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_01" type="Sprite2D" parent="."]
+position = Vector2(5856.000, 1696.000)
+scale = Vector2(0.76847, 0.76847)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_02" type="Sprite2D" parent="."]
+position = Vector2(5978.508, 1830.941)
+scale = Vector2(0.78519, 0.78519)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_03" type="Sprite2D" parent="."]
+position = Vector2(5797.074, 1497.275)
+scale = Vector2(0.83588, 0.83588)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_04" type="Sprite2D" parent="."]
+position = Vector2(5891.540, 1659.286)
+scale = Vector2(0.89406, 0.89406)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_05" type="Sprite2D" parent="."]
+position = Vector2(6112.000, 1760.000)
+scale = Vector2(0.80492, 0.80492)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_06" type="Sprite2D" parent="."]
+position = Vector2(6140.438, 1900.799)
+scale = Vector2(0.89570, 0.89570)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_07" type="Sprite2D" parent="."]
+position = Vector2(5886.051, 1415.048)
+scale = Vector2(0.75030, 0.75030)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_08" type="Sprite2D" parent="."]
+position = Vector2(5961.277, 1572.290)
+scale = Vector2(0.92054, 0.92054)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_09" type="Sprite2D" parent="."]
+position = Vector2(6133.913, 1650.948)
+scale = Vector2(0.84670, 0.84670)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_10" type="Sprite2D" parent="."]
+position = Vector2(6220.815, 1816.395)
+scale = Vector2(1.05676, 1.05676)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_11" type="Sprite2D" parent="."]
+position = Vector2(6381.362, 1906.534)
+scale = Vector2(0.95870, 0.95870)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_12" type="Sprite2D" parent="."]
+position = Vector2(5976.009, 1328.608)
+scale = Vector2(1.02726, 1.02726)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_13" type="Sprite2D" parent="."]
+position = Vector2(6048.000, 1440.000)
+scale = Vector2(0.94361, 0.94361)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_14" type="Sprite2D" parent="."]
+position = Vector2(6295.789, 1747.468)
+scale = Vector2(1.04381, 1.04381)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_15" type="Sprite2D" parent="."]
+position = Vector2(6471.662, 1829.594)
+scale = Vector2(0.95716, 0.95716)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_16" type="Sprite2D" parent="."]
+position = Vector2(6560.000, 1952.000)
+scale = Vector2(0.97261, 0.97261)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_17" type="Sprite2D" parent="."]
+position = Vector2(6134.699, 1416.707)
+scale = Vector2(0.94996, 0.94996)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_18" type="Sprite2D" parent="."]
+position = Vector2(6380.977, 1652.376)
+scale = Vector2(0.74846, 0.74846)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_19" type="Sprite2D" parent="."]
+position = Vector2(6563.313, 1753.873)
+scale = Vector2(0.91726, 0.91726)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_20" type="Sprite2D" parent="."]
+position = Vector2(6637.313, 1920.214)
+scale = Vector2(0.97595, 0.97595)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_21" type="Sprite2D" parent="."]
+position = Vector2(6217.842, 1330.623)
+scale = Vector2(0.86275, 0.86275)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_22" type="Sprite2D" parent="."]
+position = Vector2(6383.436, 1427.655)
+scale = Vector2(1.01396, 1.01396)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_23" type="Sprite2D" parent="."]
+position = Vector2(6623.432, 1661.175)
+scale = Vector2(0.99640, 0.99640)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier03_24" type="Sprite2D" parent="."]
+position = Vector2(6463.627, 1330.853)
+scale = Vector2(0.95495, 0.95495)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier04_01" type="Sprite2D" parent="."]
+position = Vector2(5399.447, 602.780)
+scale = Vector2(1.02815, 1.02815)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier04_02" type="Sprite2D" parent="."]
+position = Vector2(5645.899, 604.855)
+scale = Vector2(0.75077, 0.75077)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier04_03" type="Sprite2D" parent="."]
+position = Vector2(5832.958, 690.966)
+scale = Vector2(1.00363, 1.00363)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier04_04" type="Sprite2D" parent="."]
+position = Vector2(5856.000, 608.000)
+scale = Vector2(1.04542, 1.04542)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier05_01" type="Sprite2D" parent="."]
+position = Vector2(5969.238, 646.460)
+scale = Vector2(0.96626, 0.96626)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier05_02" type="Sprite2D" parent="."]
+position = Vector2(6048.000, 608.000)
+scale = Vector2(0.81366, 0.81366)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier05_03" type="Sprite2D" parent="."]
+position = Vector2(6230.224, 647.739)
+scale = Vector2(0.83147, 0.83147)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier05_04" type="Sprite2D" parent="."]
+position = Vector2(6311.995, 577.410)
+scale = Vector2(1.01997, 1.01997)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="Mandarinier05_05" type="Sprite2D" parent="."]
+position = Vector2(6488.873, 657.704)
+scale = Vector2(1.02671, 1.02671)
+texture = ExtResource("Texture17")
+offset = Vector2(0, -57.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-29.120, -29.120, 58.240, 58.240)
+
+[node name="MandarinierDeBellemere" type="Sprite2D" parent="."]
+position = Vector2(4774.400, 953.600)
+scale = Vector2(1.01473, 1.01473)
+texture = ExtResource("Texture18")
+offset = Vector2(0, -91.00)
+metadata/toit = true
+metadata/emprise = Rect2(-48.000, -48.000, 96.000, 96.000)
+
+[node name="MandarinierDesCalanques" type="Sprite2D" parent="."]
+position = Vector2(6620.800, 1846.400)
+scale = Vector2(0.82811, 0.82811)
+texture = ExtResource("Texture18")
+offset = Vector2(0, -91.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-40.000, -40.000, 80.000, 80.000)
+
+[node name="PotagerDeNojiko" type="Sprite2D" parent="."]
+position = Vector2(5155.200, 784.000)
+scale = Vector2(1.31657, 1.31657)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Rambarde01_1" type="Sprite2D" parent="."]
+position = Vector2(6153.760, 3289.760)
+scale = Vector2(1.50150, 1.50150)
+texture = ExtResource("Texture20")
+offset = Vector2(0, -33.00)
+
+[node name="Rambarde01_2" type="Sprite2D" parent="."]
+position = Vector2(6300.960, 3212.960)
+scale = Vector2(1.50150, 1.50150)
+texture = ExtResource("Texture20")
+offset = Vector2(0, -33.00)
+
+[node name="Rambarde02_1" type="Sprite2D" parent="."]
+position = Vector2(6403.360, 3091.360)
+scale = Vector2(1.50150, 1.50150)
+texture = ExtResource("Texture21")
+offset = Vector2(0, -33.00)
+
+[node name="Rambarde02_2" type="Sprite2D" parent="."]
+position = Vector2(6460.960, 2924.960)
+scale = Vector2(1.50150, 1.50150)
+texture = ExtResource("Texture21")
+offset = Vector2(0, -33.00)
+
+[node name="Rambarde03_1" type="Sprite2D" parent="."]
+position = Vector2(6521.600, 2777.600)
+scale = Vector2(1.28700, 1.28700)
+texture = ExtResource("Texture22")
+offset = Vector2(0, -45.50)
+
+[node name="Rambarde03_2" type="Sprite2D" parent="."]
+position = Vector2(6550.400, 2614.400)
+scale = Vector2(1.28700, 1.28700)
+texture = ExtResource("Texture22")
+offset = Vector2(0, -45.50)
+
+[node name="Rambarde04_1" type="Sprite2D" parent="."]
+position = Vector2(6577.600, 2433.600)
+scale = Vector2(1.50150, 1.50150)
+texture = ExtResource("Texture23")
+offset = Vector2(0, -19.50)
+
+[node name="Rambarde04_2" type="Sprite2D" parent="."]
+position = Vector2(6689.600, 2321.600)
+scale = Vector2(1.50150, 1.50150)
+texture = ExtResource("Texture23")
+offset = Vector2(0, -19.50)
+
+[node name="Rambarde05_1" type="Sprite2D" parent="."]
+position = Vector2(6831.680, 2255.680)
+scale = Vector2(1.28700, 1.28700)
+texture = ExtResource("Texture20")
+offset = Vector2(0, -33.00)
+
+[node name="Rambarde05_2" type="Sprite2D" parent="."]
+position = Vector2(6959.680, 2191.680)
+scale = Vector2(1.28700, 1.28700)
+texture = ExtResource("Texture20")
+offset = Vector2(0, -33.00)
+
+[node name="Rambarde06_1" type="Sprite2D" parent="."]
+position = Vector2(7103.680, 2143.680)
+scale = Vector2(1.28700, 1.28700)
+texture = ExtResource("Texture20")
+offset = Vector2(0, -33.00)
+
+[node name="Rambarde06_2" type="Sprite2D" parent="."]
+position = Vector2(7263.680, 2111.680)
+scale = Vector2(1.28700, 1.28700)
+texture = ExtResource("Texture20")
+offset = Vector2(0, -33.00)
+
+[node name="Rambarde07_1" type="Sprite2D" parent="."]
+position = Vector2(7456.800, 2112.800)
+scale = Vector2(1.28700, 1.28700)
+texture = ExtResource("Texture24")
+offset = Vector2(0, -45.50)
+
+[node name="Rambarde07_2" type="Sprite2D" parent="."]
+position = Vector2(7640.800, 2104.800)
+scale = Vector2(1.28700, 1.28700)
+texture = ExtResource("Texture24")
+offset = Vector2(0, -45.50)
+
+[node name="Rambarde08_1" type="Sprite2D" parent="."]
+position = Vector2(7759.568, 2045.968)
+scale = Vector2(1.09395, 1.09395)
+texture = ExtResource("Texture20")
+offset = Vector2(0, -33.00)
+
+[node name="Rambarde08_2" type="Sprite2D" parent="."]
+position = Vector2(7861.968, 1985.168)
+scale = Vector2(1.09395, 1.09395)
+texture = ExtResource("Texture20")
+offset = Vector2(0, -33.00)
+
+[node name="LanterneDePasserelle01" type="Sprite2D" parent="."]
+position = Vector2(5939.200, 3200.000)
+scale = Vector2(0.69680, 0.69680)
+texture = ExtResource("Texture25")
+offset = Vector2(0, -43.50)
+
+[node name="LanterneDePasserelle02" type="Sprite2D" parent="."]
+position = Vector2(6240.000, 2912.000)
+scale = Vector2(0.69680, 0.69680)
+texture = ExtResource("Texture25")
+offset = Vector2(0, -43.50)
+
+[node name="LanterneDePasserelle03" type="Sprite2D" parent="."]
+position = Vector2(6396.800, 2512.000)
+scale = Vector2(0.69680, 0.69680)
+texture = ExtResource("Texture25")
+offset = Vector2(0, -43.50)
+
+[node name="LanterneDePasserelle04" type="Sprite2D" parent="."]
+position = Vector2(6588.800, 2115.200)
+scale = Vector2(0.69680, 0.69680)
+texture = ExtResource("Texture25")
+offset = Vector2(0, -43.50)
+
+[node name="LanterneDePasserelle05" type="Sprite2D" parent="."]
+position = Vector2(6960.000, 1948.800)
+scale = Vector2(0.69680, 0.69680)
+texture = ExtResource("Texture25")
+offset = Vector2(0, -43.50)
+
+[node name="LanterneDePasserelle06" type="Sprite2D" parent="."]
+position = Vector2(7452.800, 1929.600)
+scale = Vector2(0.69680, 0.69680)
+texture = ExtResource("Texture25")
+offset = Vector2(0, -43.50)
+
+[node name="LanterneDePasserelle07" type="Sprite2D" parent="."]
+position = Vector2(7753.600, 1884.800)
+scale = Vector2(0.69680, 0.69680)
+texture = ExtResource("Texture25")
+offset = Vector2(0, -43.50)
+
+[node name="Palmier01" type="Sprite2D" parent="."]
+position = Vector2(5232.000, 707.200)
+scale = Vector2(0.55207, 0.55207)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier02" type="Sprite2D" parent="."]
+position = Vector2(5523.200, 518.400)
+scale = Vector2(0.53002, 0.53002)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier03" type="Sprite2D" parent="."]
+position = Vector2(6208.000, 384.000)
+scale = Vector2(0.68362, 0.68362)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier04" type="Sprite2D" parent="."]
+position = Vector2(6496.000, 416.000)
+scale = Vector2(0.62937, 0.62937)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier05" type="Sprite2D" parent="."]
+position = Vector2(6784.000, 448.000)
+scale = Vector2(0.52181, 0.52181)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier06" type="Sprite2D" parent="."]
+position = Vector2(4492.800, 3596.800)
+scale = Vector2(0.60415, 0.60415)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier08" type="Sprite2D" parent="."]
+position = Vector2(5152.000, 3795.200)
+scale = Vector2(0.69857, 0.69857)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier11" type="Sprite2D" parent="."]
+position = Vector2(5939.200, 3660.800)
+scale = Vector2(0.62059, 0.62059)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier12" type="Sprite2D" parent="."]
+position = Vector2(5894.400, 2835.200)
+scale = Vector2(0.61861, 0.61861)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier13" type="Sprite2D" parent="."]
+position = Vector2(6131.200, 2854.400)
+scale = Vector2(0.57341, 0.57341)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier14" type="Sprite2D" parent="."]
+position = Vector2(6169.600, 2585.600)
+scale = Vector2(0.71717, 0.71717)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier17" type="Sprite2D" parent="."]
+position = Vector2(4947.200, 364.800)
+scale = Vector2(0.65643, 0.65643)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier18" type="Sprite2D" parent="."]
+position = Vector2(5616.000, 528.000)
+scale = Vector2(0.62765, 0.62765)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier19" type="Sprite2D" parent="."]
+position = Vector2(7158.400, 1814.400)
+scale = Vector2(0.67349, 0.67349)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier20" type="Sprite2D" parent="."]
+position = Vector2(7385.600, 1446.400)
+scale = Vector2(0.60755, 0.60755)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier21" type="Sprite2D" parent="."]
+position = Vector2(7968.000, 1888.000)
+scale = Vector2(0.58193, 0.58193)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier22" type="Sprite2D" parent="."]
+position = Vector2(8352.000, 1888.000)
+scale = Vector2(0.56696, 0.56696)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier23" type="Sprite2D" parent="."]
+position = Vector2(8870.400, 1958.400)
+scale = Vector2(0.49011, 0.49011)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier24" type="Sprite2D" parent="."]
+position = Vector2(7273.600, 252.800)
+scale = Vector2(0.60457, 0.60457)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier26" type="Sprite2D" parent="."]
+position = Vector2(9812.8, -136)
+scale = Vector2(0.68090, 0.68090)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier27" type="Sprite2D" parent="."]
+position = Vector2(10315.2, 379.2)
+scale = Vector2(0.59692, 0.59692)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+flip_h = true
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="Palmier28" type="Sprite2D" parent="."]
+position = Vector2(9526.400, 1481.600)
+scale = Vector2(0.59696, 0.59696)
+texture = ExtResource("Texture13")
+offset = Vector2(0, -97.00)
+metadata/toit = true
+metadata/emprise = Rect2(-26.560, -26.560, 53.120, 53.120)
+
+[node name="RochersDeRive00_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4300.317, 3465.134)
+scale = Vector2(0.76281, 0.76281)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive00_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4360.071, 3358.585)
+scale = Vector2(0.84552, 0.84552)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive00_03" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4369.340, 3195.647)
+scale = Vector2(1.27853, 1.27853)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive01_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4367.944, 3037.896)
+scale = Vector2(1.07822, 1.07822)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive02_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4501.359, 2941.156)
+scale = Vector2(1.08048, 1.08048)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive02_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4553.448, 2876.108)
+scale = Vector2(0.77719, 0.77719)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive03_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4622.796, 2692.583)
+scale = Vector2(1.19399, 1.19399)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive04_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4597.001, 2452.368)
+scale = Vector2(0.59746, 0.59746)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive04_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4674.566, 2319.224)
+scale = Vector2(0.95820, 0.95820)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive05_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4688.943, 2178.618)
+scale = Vector2(1.26479, 1.26479)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive05_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4560.911, 1957.530)
+scale = Vector2(1.20244, 1.20244)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive06_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4568.200, 1673.308)
+scale = Vector2(1.14199, 1.14199)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive07_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4672.397, 1332.755)
+scale = Vector2(0.70601, 0.70601)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive08_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4617.148, 1081.289)
+scale = Vector2(1.10557, 1.10557)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive08_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4625.658, 880.071)
+scale = Vector2(1.13781, 1.13781)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive08_03" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4607.817, 680.121)
+scale = Vector2(0.74935, 0.74935)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive09_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4628.714, 494.542)
+scale = Vector2(0.58884, 0.58884)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive09_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4680.559, 390.644)
+scale = Vector2(1.04430, 1.04430)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive10_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4734.854, 244.218)
+scale = Vector2(1.06808, 1.06808)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive10_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4862.990, 204.641)
+scale = Vector2(0.82610, 0.82610)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive11_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(5079.953, 246.476)
+scale = Vector2(0.55590, 0.55590)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive11_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(5303.028, 294.543)
+scale = Vector2(0.86532, 0.86532)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive12_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(5699.518, 263.515)
+scale = Vector2(1.16922, 1.16922)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive13_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(5830.232, 201.946)
+scale = Vector2(1.10181, 1.10181)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive13_03" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(6133.609, 165.198)
+scale = Vector2(0.76462, 0.76462)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive14_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(6591.813, 249.055)
+scale = Vector2(0.57602, 0.57602)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive16_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(7043.944, 156.394)
+scale = Vector2(0.99610, 0.99610)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive17_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(7481.290, 171.786)
+scale = Vector2(0.63178, 0.63178)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive17_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(7630.295, 120.145)
+scale = Vector2(0.56125, 0.56125)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive18_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(8054.741, 206.308)
+scale = Vector2(1.08116, 1.08116)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive19_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(8328.919, 262.951)
+scale = Vector2(1.04435, 1.04435)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive19_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(8518.799, 253.180)
+scale = Vector2(0.80477, 0.80477)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive19_03" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(8770.655, 282.010)
+scale = Vector2(1.25964, 1.25964)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive20_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(10484.8, 1028.8)
+scale = Vector2(1.14738, 1.14738)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive20_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(9635.2, -163.2)
+scale = Vector2(0.96178, 0.96178)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive21_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(9817.6, -172.8)
+scale = Vector2(0.83047, 0.83047)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive22_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(10073.6, -25.6)
+scale = Vector2(0.88845, 0.88845)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive23_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(10288, 278.4)
+scale = Vector2(0.63298, 0.63298)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive24_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(10326.4, 713.6)
+scale = Vector2(0.59747, 0.59747)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive25_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(9594.207, 1248.860)
+scale = Vector2(1.04648, 1.04648)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive25_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(9538.483, 1422.017)
+scale = Vector2(0.61542, 0.61542)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive26_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(9487.608, 1513.155)
+scale = Vector2(0.79385, 0.79385)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive26_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(9525.289, 1801.151)
+scale = Vector2(0.93028, 0.93028)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive26_03" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(9516.148, 1874.551)
+scale = Vector2(0.80147, 0.80147)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive27_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(9468.247, 2030.455)
+scale = Vector2(0.94002, 0.94002)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive28_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(9304.873, 2141.370)
+scale = Vector2(1.22401, 1.22401)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive29_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(9136.810, 2166.598)
+scale = Vector2(0.87797, 0.87797)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive29_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(8971.714, 2148.245)
+scale = Vector2(1.18767, 1.18767)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive30_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(8727.023, 2110.091)
+scale = Vector2(1.14070, 1.14070)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive31_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(8410.087, 2081.887)
+scale = Vector2(1.12428, 1.12428)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive31_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(8248.344, 2104.814)
+scale = Vector2(0.95561, 0.95561)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive32_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(8080.949, 2096.088)
+scale = Vector2(0.76448, 0.76448)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive32_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(7912.970, 2115.811)
+scale = Vector2(0.91403, 0.91403)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive33_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(7771.987, 2111.027)
+scale = Vector2(1.10973, 1.10973)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive34_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(7165.672, 2172.235)
+scale = Vector2(0.97079, 0.97079)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive35_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(6829.508, 2316.341)
+scale = Vector2(1.01927, 1.01927)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive36_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(6634.614, 2516.412)
+scale = Vector2(0.64823, 0.64823)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive37_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(6589.170, 2677.326)
+scale = Vector2(0.94928, 0.94928)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive37_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(6524.117, 2855.687)
+scale = Vector2(1.10499, 1.10499)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive38_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(6534.901, 3037.889)
+scale = Vector2(0.73296, 0.73296)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive39_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(6509.761, 3260.609)
+scale = Vector2(0.55804, 0.55804)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive42_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(6044.343, 3640.263)
+scale = Vector2(1.29704, 1.29704)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive44_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(5626.781, 3775.784)
+scale = Vector2(0.86377, 0.86377)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive45_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(5315.901, 3854.809)
+scale = Vector2(0.61145, 0.61145)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive45_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(5124.320, 3839.421)
+scale = Vector2(0.93040, 0.93040)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive46_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4932.894, 3837.100)
+scale = Vector2(1.06282, 1.06282)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive46_02" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4763.382, 3806.679)
+scale = Vector2(1.01286, 1.01286)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive47_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4581.819, 3767.394)
+scale = Vector2(1.30574, 1.30574)
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="RochersDeRive48_01" parent="." instance=ExtResource("RocherLittoral")]
+position = Vector2(4442.859, 3644.290)
+scale = Vector2(1.21948, 1.21948)
+flip_h = true
+modulate = Color(0.93, 0.98, 1.03, 1)
+
+[node name="Fleurs005" type="Sprite2D" parent="."]
+position = Vector2(5384.057, 1428.033)
+scale = Vector2(0.63201, 0.63201)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs031" type="Sprite2D" parent="."]
+position = Vector2(7543.942, 1193.867)
+scale = Vector2(0.82614, 0.82614)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+flip_h = true
+
+[node name="Fleurs043" type="Sprite2D" parent="."]
+position = Vector2(6952.288, 1403.994)
+scale = Vector2(0.64522, 0.64522)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+flip_h = true
+
+[node name="Fleurs058" type="Sprite2D" parent="."]
+position = Vector2(5252.909, 1490.915)
+scale = Vector2(0.87806, 0.87806)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+flip_h = true
+
+[node name="Fleurs072" type="Sprite2D" parent="."]
+position = Vector2(5402.454, 1277.619)
+scale = Vector2(0.60521, 0.60521)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+flip_h = true
+
+[node name="Fleurs087" type="Sprite2D" parent="."]
+position = Vector2(7704.883, 207.294)
+scale = Vector2(0.44987, 0.44987)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs101" type="Sprite2D" parent="."]
+position = Vector2(5687.827, 1583.799)
+scale = Vector2(0.81147, 0.81147)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+flip_h = true
+
+[node name="Fleurs107" type="Sprite2D" parent="."]
+position = Vector2(5186.094, 1292.967)
+scale = Vector2(0.70413, 0.70413)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs111" type="Sprite2D" parent="."]
+position = Vector2(4870.546, 692.844)
+scale = Vector2(0.48334, 0.48334)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+flip_h = true
+
+[node name="Fleurs123" type="Sprite2D" parent="."]
+position = Vector2(5605.816, 2495.926)
+scale = Vector2(0.73921, 0.73921)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs144" type="Sprite2D" parent="."]
+position = Vector2(5822.186, 2660.187)
+scale = Vector2(0.75346, 0.75346)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs147" type="Sprite2D" parent="."]
+position = Vector2(8808.654, 1685.634)
+scale = Vector2(0.74730, 0.74730)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+flip_h = true
+
+[node name="Fleurs152" type="Sprite2D" parent="."]
+position = Vector2(5443.480, 1566.418)
+scale = Vector2(0.67924, 0.67924)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+flip_h = true
+
+[node name="Fleurs165" type="Sprite2D" parent="."]
+position = Vector2(5774.323, 2389.337)
+scale = Vector2(0.84198, 0.84198)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs177" type="Sprite2D" parent="."]
+position = Vector2(7478.079, 932.264)
+scale = Vector2(0.47562, 0.47562)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+flip_h = true
+
+[node name="Fleurs179" type="Sprite2D" parent="."]
+position = Vector2(8099.070, 1581.602)
+scale = Vector2(0.46797, 0.46797)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs194" type="Sprite2D" parent="."]
+position = Vector2(8740.333, 1725.572)
+scale = Vector2(0.72347, 0.72347)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+flip_h = true
+
+[node name="Fleurs214" type="Sprite2D" parent="."]
+position = Vector2(7026.141, 1744.267)
+scale = Vector2(0.44331, 0.44331)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs222" type="Sprite2D" parent="."]
+position = Vector2(5889.991, 2432.679)
+scale = Vector2(0.56722, 0.56722)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs225" type="Sprite2D" parent="."]
+position = Vector2(8206.431, 1434.278)
+scale = Vector2(0.75630, 0.75630)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs252" type="Sprite2D" parent="."]
+position = Vector2(7656.413, 1569.573)
+scale = Vector2(0.69388, 0.69388)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs261" type="Sprite2D" parent="."]
+position = Vector2(5408.000, 1632.000)
+scale = Vector2(0.60907, 0.60907)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+flip_h = true
+
+[node name="Fleurs302" type="Sprite2D" parent="."]
+position = Vector2(7073.425, 455.634)
+scale = Vector2(0.72543, 0.72543)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+flip_h = true
+
+[node name="Fleurs311" type="Sprite2D" parent="."]
+position = Vector2(5551.162, 1384.538)
+scale = Vector2(0.58701, 0.58701)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs318" type="Sprite2D" parent="."]
+position = Vector2(5995.733, 2673.854)
+scale = Vector2(0.53852, 0.53852)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs335" type="Sprite2D" parent="."]
+position = Vector2(7903.054, 1595.589)
+scale = Vector2(0.52065, 0.52065)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs341" type="Sprite2D" parent="."]
+position = Vector2(5088.000, 2080.000)
+scale = Vector2(0.55150, 0.55150)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="Fleurs355" type="Sprite2D" parent="."]
+position = Vector2(4513.698, 3419.796)
+scale = Vector2(0.83273, 0.83273)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+flip_h = true
+
+[node name="Fleurs385" type="Sprite2D" parent="."]
+position = Vector2(6025.889, 2929.797)
+scale = Vector2(0.76587, 0.76587)
+texture = ExtResource("Texture19")
+offset = Vector2(0, -21.00)
+
+[node name="BorneDAccostageNord" type="Sprite2D" parent="."]
+position = Vector2(6830.080, 3280.000)
+scale = Vector2(0.72611, 0.72611)
+texture = ExtResource("Amarrage")
+offset = Vector2(0, -30.50)
+
+[node name="BorneDAccostageSud" type="Sprite2D" parent="."]
+position = Vector2(6830.080, 3673.600)
+scale = Vector2(0.76241, 0.76241)
+texture = ExtResource("Amarrage")
+offset = Vector2(0, -30.50)
+
+[node name="BorneDuPontonDePeche" type="Sprite2D" parent="."]
+position = Vector2(6400.000, 3809.280)
+scale = Vector2(0.70796, 0.70796)
+texture = ExtResource("Amarrage")
+offset = Vector2(0, -30.50)
+
+[node name="BorneDeLEsplanade" type="Sprite2D" parent="."]
+position = Vector2(6092.800, 3555.200)
+scale = Vector2(0.61719, 0.61719)
+texture = ExtResource("Amarrage")
+offset = Vector2(0, -30.50)
+
+[node name="FanalDuQuai" type="Sprite2D" parent="."]
+position = Vector2(6105.600, 3343.360)
+scale = Vector2(0.78541, 0.78541)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -66.00)
+
+[node name="FanalDeLaJetee" type="Sprite2D" parent="."]
+position = Vector2(6684.160, 3641.600)
+scale = Vector2(0.66560, 0.66560)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -66.00)
+
+[node name="CaissesDuFerry" type="Sprite2D" parent="."]
+position = Vector2(6771.200, 3200.000)
+scale = Vector2(1.12139, 1.12139)
+texture = ExtResource("CaissesPort")
+offset = Vector2(0, -29.50)
+
+[node name="TonneauxDuPonton" type="Sprite2D" parent="."]
+position = Vector2(6326.400, 3606.400)
+scale = Vector2(1.04520, 1.04520)
+texture = ExtResource("TonneauxPort")
+offset = Vector2(0, -31.00)
+
+[node name="CabaneDesFilets" type="Sprite2D" parent="."]
+position = Vector2(5857.600, 3556.800)
+scale = Vector2(0.99840, 0.99840)
+texture = ExtResource("Filets")
+offset = Vector2(0, -82.00)
+metadata/emprise = Rect2(-65, -64, 108, 105)
+metadata/toit = true
+
+[node name="ArcheDeLaMaree" type="Sprite2D" parent="."]
+position = Vector2(9300.8, 1521.6)
+scale = Vector2(1.23, 1.23)
+texture = ExtResource("ArcheMaree")
+offset = Vector2(0, -52)
+
+[node name="LanterneDuPontOuest" type="Sprite2D" parent="."]
+position = Vector2(7630.720, 1059.840)
+scale = Vector2(0.499, 0.499)
+texture = ExtResource("LanterneBastion")
+offset = Vector2(0, -66.000)
+
+[node name="LanterneDuPontEst" type="Sprite2D" parent="."]
+position = Vector2(8427.520, 1054.720)
+scale = Vector2(0.499, 0.499)
+texture = ExtResource("LanterneBastion")
+offset = Vector2(0, -66.000)
+
+[node name="FanalDuCheminBas" type="Sprite2D" parent="."]
+position = Vector2(8352.000, 1424.640)
+scale = Vector2(0.676, 0.676)
+texture = ExtResource("LanterneBasse")
+offset = Vector2(0, -43.500)
+
+[node name="FanalDuChenal" type="Sprite2D" parent="."]
+position = Vector2(8847.360, 1392.000)
+scale = Vector2(0.676, 0.676)
+texture = ExtResource("LanterneBasse")
+offset = Vector2(0, -43.500)
+
+[node name="FanalDeLaCour" type="Sprite2D" parent="."]
+position = Vector2(8457.600, 784.000)
+scale = Vector2(0.707, 0.707)
+texture = ExtResource("LanterneBasse")
+offset = Vector2(0, -43.500)
+
+[node name="RambardeDuBassin01" type="Sprite2D" parent="."]
+position = Vector2(7748.480, 1093.760)
+scale = Vector2(1.381, 1.381)
+texture = ExtResource("RambardeBastion")
+offset = Vector2(0, -45.500)
+
+[node name="RambardeDuBassin02" type="Sprite2D" parent="."]
+position = Vector2(7967.360, 1093.760)
+scale = Vector2(1.381, 1.381)
+texture = ExtResource("RambardeBastion")
+offset = Vector2(0, -45.500)
+
+[node name="RambardeDuBassin03" type="Sprite2D" parent="."]
+position = Vector2(8186.880, 1093.760)
+scale = Vector2(1.388, 1.388)
+texture = ExtResource("RambardeBastion")
+offset = Vector2(0, -45.500)
+
+[node name="RambardeDuBassin04" type="Sprite2D" parent="."]
+position = Vector2(8373.120, 1093.760)
+scale = Vector2(1.034, 1.034)
+texture = ExtResource("RambardeBastion")
+offset = Vector2(0, -45.500)
+
+[node name="RempartDeLExutoire" type="Sprite2D" parent="."]
+transform = Transform2D(0.415, 0.156, 0, 0.415, 9057.6, 1665.6)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="RempartDuRecif01" type="Sprite2D" parent="."]
+transform = Transform2D(1.167, 0.432, 0, 1.167, 8817.28, 32)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="RempartDuRecif02" type="Sprite2D" parent="."]
+transform = Transform2D(1.123, 0.421, 0, 1.123, 9242.56, 39.36)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="RempartDuRecif03" type="Sprite2D" parent="."]
+transform = Transform2D(1.071, 0.436, 0, 1.071, 9656.96, 53.76)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="RempartDuRecif04" type="Sprite2D" parent="."]
+transform = Transform2D(0.907, 0.326, 0, 0.907, 10028, 64.8)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="RempartDuRecif05" type="Sprite2D" parent="."]
+transform = Transform2D(0.501, -0.451, 0, 0.501, 10242.56, 204.16)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+metadata/toit = true
+
+[node name="RempartDuRecif06" type="Sprite2D" parent="."]
+transform = Transform2D(1.036, -0.566, 0, 1.036, 10327.68, 567.68)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+metadata/toit = true
+
+[node name="RempartDuRecif07" type="Sprite2D" parent="."]
+transform = Transform2D(1.1, -0.216, 0, 1.1, 10332, 961.44)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+metadata/toit = true
+
+[node name="RempartDuRecif08" type="Sprite2D" parent="."]
+transform = Transform2D(1.033, 0.061, 0, 1.033, 10167.68, 1185.92)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="RempartDuRecif09" type="Sprite2D" parent="."]
+transform = Transform2D(0.872, 0.508, 0, 0.872, 9840.8, 1205.6)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="RempartDuRecif10" type="Sprite2D" parent="."]
+transform = Transform2D(0.596, 0.376, 0, 0.596, 9509.6, 1140)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+flip_h = true
+metadata/toit = true
+
+[node name="RempartDuRecif11" type="Sprite2D" parent="."]
+transform = Transform2D(0.639, -0.145, 0, 0.639, 9358.08, 1210.88)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+metadata/toit = true
+
+[node name="PavillonDesOfficiers" type="Sprite2D" parent="."]
+position = Vector2(9856, 457.6)
+scale = Vector2(0.981, 0.981)
+texture = ExtResource("PavillonOfficiers")
+offset = Vector2(0, -76.5)
+metadata/emprise = Rect2(-192, -73.6, 320, 128)
+metadata/toit = true
+
+[node name="RatelierDeLaCour01" type="Sprite2D" parent="."]
+position = Vector2(9609.6, 534.4)
+scale = Vector2(0.684, 0.684)
+texture = ExtResource("RatelierEntrainement")
+offset = Vector2(0, -46)
+metadata/emprise = Rect2(-9.6, -22.4, 64, 64)
+
+[node name="RatelierDeLaCour02" type="Sprite2D" parent="."]
+position = Vector2(10038.4, 668.8)
+scale = Vector2(0.624, 0.624)
+texture = ExtResource("RatelierEntrainement")
+offset = Vector2(0, -46)
+flip_h = true
+metadata/emprise = Rect2(-54.4, -28.8, 64, 64)
+
+[node name="EtendardDuRecif01" type="Sprite2D" parent="."]
+position = Vector2(9555.2, 457.6)
+scale = Vector2(0.505, 0.505)
+texture = ExtResource("EtendardRecif")
+offset = Vector2(0, -63.5)
+metadata/emprise = Rect2(-19.2, -9.6, 64, 64)
+metadata/toit = true
+
+[node name="EtendardDuRecif02" type="Sprite2D" parent="."]
+position = Vector2(10086.4, 476.8)
+scale = Vector2(0.483, 0.483)
+texture = ExtResource("EtendardRecif")
+offset = Vector2(0, -63.5)
+metadata/emprise = Rect2(-38.4, -28.8, 64, 64)
+metadata/toit = true
+
+[node name="EtendardDuRecif03" type="Sprite2D" parent="."]
+position = Vector2(10188.8, 390.4)
+scale = Vector2(0.565, 0.565)
+texture = ExtResource("EtendardRecif")
+offset = Vector2(0, -63.5)
+metadata/emprise = Rect2(-12.8, -6.4, 64, 64)
+metadata/toit = true
+
+[node name="EtendardDuRecif04" type="Sprite2D" parent="."]
+position = Vector2(9155.2, 572.8)
+scale = Vector2(0.472, 0.472)
+texture = ExtResource("EtendardRecif")
+offset = Vector2(0, -63.5)
+metadata/emprise = Rect2(-3.2, -60.8, 64, 64)
+metadata/toit = true
+
+[node name="BraseroDeVigie01" type="Sprite2D" parent="."]
+position = Vector2(9580.8, 784)
+scale = Vector2(0.493, 0.493)
+texture = ExtResource("BraseroVigie")
+offset = Vector2(0, -53.5)
+metadata/emprise = Rect2(-44.8, -16, 64, 64)
+
+[node name="BraseroDeVigie02" type="Sprite2D" parent="."]
+position = Vector2(10032, 793.6)
+scale = Vector2(0.493, 0.493)
+texture = ExtResource("BraseroVigie")
+offset = Vector2(0, -53.5)
+flip_h = true
+metadata/emprise = Rect2(-48, -25.6, 64, 64)
+
+[node name="BraseroDeVigie03" type="Sprite2D" parent="."]
+position = Vector2(10231.04, 919.04)
+scale = Vector2(0.599, 0.599)
+texture = ExtResource("BraseroVigie")
+offset = Vector2(0, -53.5)
+metadata/emprise = Rect2(-55.04, -23.04, 64, 64)
+
+[node name="BraseroDeVigie04" type="Sprite2D" parent="."]
+position = Vector2(10280, 638.4)
+scale = Vector2(0.599, 0.599)
+texture = ExtResource("BraseroVigie")
+offset = Vector2(0, -53.5)
+flip_h = true
+metadata/emprise = Rect2(-40, -62.4, 64, 64)
+
+[node name="RempartDuPortail" type="Sprite2D" parent="."]
+transform = Transform2D(0.601, -0.269, 0, 0.601, 7147.2, 1111.36)
+texture = ExtResource("Texture14")
+offset = Vector2(0, -34)
+metadata/toit = true

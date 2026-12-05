@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_reverse.tscn" id="FerryReverse"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_garden.tscn" id="FerryGarden"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="PNJ"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="Recolte"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-tavern-v0.png" id="Taverne"]
@@ -103,13 +102,6 @@ paroles = "Redescendre au col de Reverse Mountain ? Le courant rend mieux qu'il 
 destination = "res://scenes/reverse_mountain.tscn"
 arrivee = &"DepuisWhiskyPeak"
 libelle_traversee = "Remonter vers Reverse Mountain"
-
-[node name="CapitaineOrme" parent="." instance=ExtResource("FerryGarden")]
-position = Vector2(1590.0, 2010.0)
-paroles = "Little Garden, plus à l'est : la jungle y a cent ans de retard sur le monde, et deux géants y fêtent leur duel depuis toujours. Évite de te mettre entre eux."
-destination = "res://scenes/little_garden.tscn"
-arrivee = &"DepuisWhiskyPeak"
-libelle_traversee = "Embarquer pour Little Garden"
 
 [node name="BorneDuQuai" type="Sprite2D" parent="Paysage"]
 position = Vector2(1360.0, 2060.0)

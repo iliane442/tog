@@ -245,9 +245,18 @@ func _creer_ligne_vente(id: String, qte: int, prix_unite: int) -> HBoxContainer:
 	prix_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	ligne.add_child(prix_label)
 
+	# quantité vendable d'un coup, bornée par ce que tu possèdes
+	var quantite := SpinBox.new()
+	quantite.min_value = 1
+	quantite.max_value = maxi(1, qte)
+	quantite.value = maxi(1, qte)
+	quantite.custom_minimum_size = Vector2(84, 0)
+	quantite.tooltip_text = "Quantité à vendre"
+	ligne.add_child(quantite)
+
 	var bouton := Button.new()
 	bouton.text = "Vendre"
-	bouton.pressed.connect(_vendre.bind(id, qte, prix_unite))
+	bouton.pressed.connect(_vendre.bind(id, prix_unite, quantite))
 	ligne.add_child(bouton)
 	return ligne
 
@@ -264,12 +273,15 @@ func _acheter(id: String, prix: int, quantite: SpinBox) -> void:
 		_annonce("Acheté : %s" % Inventaire.nom_objet(id))
 	_rafraichir()
 
-func _vendre(id: String, qte: int, prix_unite: int) -> void:
-	if qte <= 0:
+func _vendre(id: String, prix_unite: int, quantite: SpinBox) -> void:
+	var nombre := maxi(1, int(quantite.value))
+	var possedes := int(Inventaire.objets.get(id, 0))
+	nombre = mini(nombre, possedes)
+	if nombre <= 0:
 		return
-	Inventaire.retirer_objet(id, qte)
-	Personnage.ajouter_berry(prix_unite * qte)
-	_annonce("Vendu : %s ×%d (+%d Berry)" % [Inventaire.nom_objet(id), qte, prix_unite * qte])
+	Inventaire.retirer_objet(id, nombre)
+	Personnage.ajouter_berry(prix_unite * nombre)
+	_annonce("Vendu : %s ×%d (+%d Berry)" % [Inventaire.nom_objet(id), nombre, prix_unite * nombre])
 	_rafraichir_vente()
 
 func _tout_vendre() -> void:

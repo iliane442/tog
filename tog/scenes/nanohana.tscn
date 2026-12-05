@@ -3,8 +3,6 @@
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_reverse.tscn" id="FerryReverse"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_zou.tscn" id="FerryZou"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_celeste.tscn" id="FerryCeleste"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="PNJ"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="Recolte"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-panneau-bois.png" id="Panneau"]
@@ -90,20 +88,6 @@ paroles = "Remonter à Reverse Mountain ? On ne remonte pas la route des caravan
 destination = "res://scenes/reverse_mountain.tscn"
 arrivee = &"DepuisAlabasta"
 libelle_traversee = "Remonter vers Reverse Mountain"
-
-[node name="CapitaineAndage" parent="." instance=ExtResource("FerryCeleste")]
-position = Vector2(2633.6, 1320.8)
-paroles = "Pour Skypiea, il faut mettre le cap sur le courant ascendant. Il porte les navires jusqu’à la mer Blanche. Depuis le quai de la plage des Anges, monte jusqu’au marché. Conis t’indiquera le chemin vers Shandora."
-destination = "res://scenes/ile_celeste.tscn"
-arrivee = &"DepuisAlabasta"
-libelle_traversee = "Embarquer pour Skypiea"
-
-[node name="CapitaineMistral" parent="." instance=ExtResource("FerryZou")]
-position = Vector2(2057.6, 1608.8)
-paroles = "Une île qui bouge, des cloches dans les arbres et des gardiens à fourrure : Zou se gagne en tenant parole, pas en marchant vite. Embarque, le vent y est plus honnête qu'ici."
-destination = "res://scenes/zou.tscn"
-arrivee = &"DepuisAlabasta"
-libelle_traversee = "Embarquer pour Zou"
 
 [node name="Pompeo" type="Node2D" parent="." groups=["pnj_fushia"]]
 position = Vector2(1036.8, 625.6)

@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_orange.tscn" id="Ferry"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_syrup.tscn" id="FerrySyrup"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="PNJ"]
@@ -93,13 +92,6 @@ position = Vector2(5792, 8160)
 
 [node name="MarchandAmbulant" parent="." instance=ExtResource("MarchandPnj")]
 position = Vector2(5792, 7008)
-
-[node name="CapitaineBrise" parent="." instance=ExtResource("Ferry")]
-position = Vector2(5856, 7712)
-paroles = "Je repars pour Shells Town. La marée remonte et le chenal est libre."
-destination = "res://scenes/shells_town.tscn"
-arrivee = &"DepuisOrangeTown"
-libelle_traversee = "Embarquer pour Shells Town"
 
 [node name="DecorsOrangeTown" parent="Paysage" instance=ExtResource("Decors")]
 

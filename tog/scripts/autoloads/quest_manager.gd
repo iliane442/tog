@@ -3,6 +3,7 @@ extends Node
 
 const CHEMIN_QUETES := "user://quetes.cfg"
 const QUETES_FUSHIA := preload("res://scripts/world/quetes_fushia.gd")
+const QUETES_REVOLUTION := preload("res://scripts/world/quetes_revolution.gd")
 
 var quetes: Dictionary = {
 	"chasse_loups": {
@@ -27,6 +28,9 @@ func _ready() -> void:
 	if BaseDonnees.disponible:
 		charger_depuis_base()
 	quetes.merge(QUETES_FUSHIA.DEFINITIONS)
+	# La trame révolutionnaire écrase les définitions de l'ancienne trame
+	# pour les identifiants communs (fushia_guet, shells_morgan, etc.)
+	quetes.merge(QUETES_REVOLUTION.DEFINITIONS)
 	charger_quetes()
 
 func charger_depuis_base() -> void:

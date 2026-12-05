@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_orange.tscn" id="FerryOrange"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_baratie.tscn" id="FerryBaratie"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="PNJ"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="Recolte"]
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/nature/fleurs_medicinales.png" id="Fleurs"]
@@ -104,13 +103,6 @@ paroles = "Je redescends sur Orange Town quand tu veux. Baggy raffermi ou repart
 destination = "res://scenes/orange_town.tscn"
 arrivee = &"DepuisSyrupVillage"
 libelle_traversee = "Embarquer pour Orange Town"
-
-[node name="CapitaineBarrique" parent="." instance=ExtResource("FerryBaratie")]
-position = Vector2(5060.929, 6572.788)
-paroles = "Un café et un pont vers la suite du monde : le Baratie m'attend au large, et son patron juré ne parle qu'à table."
-destination = "res://scenes/baratie.tscn"
-arrivee = &"DepuisSyrupVillage"
-libelle_traversee = "Embarquer pour le Baratie"
 
 [node name="Kaya" type="Node2D" parent="." groups=["pnj_fushia"]]
 position = Vector2(5271.571, 3827.660)

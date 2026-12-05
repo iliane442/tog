@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_syrup.tscn" id="FerrySyrup"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_coco.tscn" id="FerryCoco"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="PNJ"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="Recolte"]
 [ext_resource type="Script" path="res://scripts/world/baratie.gd" id="Baratie"]
@@ -96,13 +95,6 @@ paroles = "Remonter sur Syrup Village ? La colline se voit d'ici quand la brume 
 destination = "res://scenes/syrup_village.tscn"
 arrivee = &"DepuisBaratie"
 libelle_traversee = "Embarquer pour Syrup Village"
-
-[node name="CapitaineFilet" parent="." instance=ExtResource("FerryCoco")]
-position = Vector2(1184, 1632)
-paroles = "Le village Coco t'attend là où l'eau devient plus dure. Je te préviens : le fanal de la côte est s'éteint tout seul, ces temps-ci."
-destination = "res://scenes/coco_village.tscn"
-arrivee = &"DepuisBaratie"
-libelle_traversee = "Embarquer pour le village Coco"
 
 [node name="Zeff" type="Node2D" parent="." groups=["pnj_fushia"]]
 position = Vector2(1696, 736)

@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_fushia.tscn" id="Capitaine"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_orange.tscn" id="FerryOrange"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://assets/world/shells_town/decor_shells_town.tscn" id="Decor"]
@@ -81,9 +80,6 @@ position = Vector2(2592, 2464)
 
 [node name="CapitaineBrise" parent="." instance=ExtResource("FerryOrange")]
 position = Vector2(3360, 2720)
-
-[node name="capitaine_ferry" parent="." instance=ExtResource("Capitaine")]
-position = Vector2(2912, 2656)
 
 [node name="DecorShellsTown" parent="Paysage" instance=ExtResource("Decor")]
 

@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_garden.tscn" id="FerryGarden"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_alabasta.tscn" id="FerryAlabasta"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="PNJ"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="Recolte"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-large-house-v0.png" id="GrandeMaison"]
@@ -105,13 +104,6 @@ paroles = "Redescendre à Little Garden ? La jungle aux géants garde le meilleu
 destination = "res://scenes/little_garden.tscn"
 arrivee = &"DepuisDrum"
 libelle_traversee = "Embarquer pour Little Garden"
-
-[node name="CapitaineSimoun" parent="." instance=ExtResource("FerryAlabasta")]
-position = Vector2(1530.0, 2160.0)
-paroles = "Descendre plein sud jusqu'à Alabasta : on troque la neige contre le sable, et le médecin du royaume contre... aucun, en fait : le docteur Kureha n'a pas d'équivalent. Bon vent, moussaillon."
-destination = "res://scenes/nanohana.tscn"
-arrivee = &"DepuisDrum"
-libelle_traversee = "Embarquer pour Alabasta"
 
 [node name="BorneDuQuai" type="Sprite2D" parent="Paysage"]
 position = Vector2(1320.0, 2260.0)
