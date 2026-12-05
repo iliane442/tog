@@ -4,6 +4,7 @@ extends Node
 const CHEMIN_QUETES := "user://quetes.cfg"
 const QUETES_FUSHIA := preload("res://scripts/world/quetes_fushia.gd")
 const QUETES_REVOLUTION := preload("res://scripts/world/quetes_revolution.gd")
+const ILES_QUETES := preload("res://scripts/world/iles_quetes.gd")
 
 var quetes: Dictionary = {
 	"chasse_loups": {
@@ -57,6 +58,10 @@ func charger_depuis_base() -> void:
 			"recompense_berry": int(ligne["berry_reward"]),
 			"recompenses_objets": recompenses,
 		}
+
+# île où se déroule la quête ("" si inconnue) — affichée dans le menu
+func ile_de(id: String) -> String:
+	return str(ILES_QUETES.ILE_PAR_QUETE.get(id, ""))
 
 func get_quest(id: String) -> Dictionary:
 	# une quête terminée reste lisible (pour un futur historique)

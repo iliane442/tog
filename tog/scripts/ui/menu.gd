@@ -1157,6 +1157,14 @@ func maj_quetes(_quest_id: String = "") -> void:
 		var titre_quete := Label.new()
 		titre_quete.text = quest.titre
 		titre_quete.add_theme_font_size_override("font_size", 24)
+		boite.add_child(titre_quete)
+		var ile := QuestManager.ile_de(id)
+		if ile != "":
+			var label_ile := Label.new()
+			label_ile.text = "Île : %s" % ile
+			label_ile.add_theme_font_size_override("font_size", 20)
+			label_ile.add_theme_color_override("font_color", Color("#8ddce3"))
+			boite.add_child(label_ile)
 		var description := Label.new()
 		description.text = quest.description
 		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1169,7 +1177,6 @@ func maj_quetes(_quest_id: String = "") -> void:
 		var btn_abandonner := Button.new()
 		btn_abandonner.text = "Abandonner"
 		btn_abandonner.pressed.connect(_on_abandonner_quete.bind(id))
-		boite.add_child(titre_quete)
 		boite.add_child(description)
 		boite.add_child(progression)
 		var actions := HBoxContainer.new()
