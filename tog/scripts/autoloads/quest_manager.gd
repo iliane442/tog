@@ -2,62 +2,38 @@
 extends Node
 
 const CHEMIN_QUETES := "user://quetes.cfg"
-const QUETES_FUSHIA := preload("res://scripts/world/quetes_fushia.gd")
 const QUETES_REVOLUTION := preload("res://scripts/world/quetes_revolution.gd")
 const ILES_QUETES := preload("res://scripts/world/iles_quetes.gd")
 
-var quetes: Dictionary = {
-	"chasse_loups": {
-		"titre": "Chasse aux loups",
-		"description": "Tuez 3 loups dans la forêt.",
-		"objectif": 3,
-	},
-}
+# seules les quêtes de la trame révolutionnaire sont en jeu
+var quetes: Dictionary = {}
 
-var quetes_actives: Dictionary = {}    # id -> progression (persisté)
+# quetes_actives: id -> {"etape": int, "progression": int, "sources": Array}
+#   etape       : index de l'étape courante (0-based)
+#   progression : progression dans l'étape courante
+#   sources     : objectifs uniques déjà visités pour l'étape courante
+var quetes_actives: Dictionary = {}
 var quetes_terminees: Dictionary = {}  # id -> true (persisté, impossible de refaire)
-var _sources_actives: Dictionary = {}  # id de quête -> objectifs uniques déjà visités
 
 signal quete_acceptee(quest_id: String)
 signal quete_progressee(quest_id: String)
+signal quete_etape_changee(quest_id: String, nouvelle_etape: int)
 signal quete_abandonnee(quest_id: String)
 signal quete_terminee(quest_id: String)
 
 func _ready() -> void:
-	# les quêtes viennent de la base SQLite ; le dictionnaire au-dessus sert
-	# de repli si la base est indisponible
-	if BaseDonnees.disponible:
-		charger_depuis_base()
-	quetes.merge(QUETES_FUSHIA.DEFINITIONS)
-	# La trame révolutionnaire écrase les définitions de l'ancienne trame
-	# pour les identifiants communs (fushia_guet, shells_morgan, etc.)
-	quetes.merge(QUETES_REVOLUTION.DEFINITIONS)
+	# seule la trame révolutionnaire définit les quêtes du jeu : ni la
+	# base SQLite ni l'ancienne trame ne sont chargées
+	quetes = QUETES_REVOLUTION.DEFINITIONS.duplicate(true)
 	charger_quetes()
+	_nettoyer_actives_orphelines()
 
-func charger_depuis_base() -> void:
-	quetes.clear()
-	var lignes := BaseDonnees.lire(
-		"SELECT id, name, description, required_level, objectives_json, xp_reward, berry_reward, items_reward_json " +
-		"FROM quests WHERE is_active = 1;"
-	)
-	for ligne in lignes:
-		# certaines lignes contiennent des JSON corrompus ("[object Object]") :
-		# json_tableau() retombe sur [] plutôt que de planter
-		var objectifs: Array = BaseDonnees.json_tableau(ligne["objectives_json"])
-		var objectif := 1
-		if not objectifs.is_empty():
-			objectif = int(objectifs[0].get("amount", 1))
-		var recompenses: Array = BaseDonnees.json_tableau(ligne["items_reward_json"])
-		quetes[str(ligne["id"])] = {
-			"titre": ligne["name"],
-			"description": ligne["description"],
-			"niveau_requis": int(ligne["required_level"]),
-			"objectif": objectif,
-			"objectifs": objectifs,
-			"recompense_xp": int(ligne["xp_reward"]),
-			"recompense_berry": int(ligne["berry_reward"]),
-			"recompenses_objets": recompenses,
-		}
+# une quête en cours dans une ancienne sauvegarde mais absente de la
+# trame révolutionnaire est abandonnée (ex. quêtes génériques de la base)
+func _nettoyer_actives_orphelines() -> void:
+	for id in quetes_actives.keys():
+		if not quetes.has(id):
+			quetes_actives.erase(id)
 
 # île où se déroule la quête ("" si inconnue) — affichée dans le menu
 func ile_de(id: String) -> String:
@@ -69,33 +45,120 @@ func get_quest(id: String) -> Dictionary:
 		return quetes.get(id, {})
 	return quetes[id]
 
+# --- structure multi-étapes -------------------------------------------------
+
+# nombre total d'étapes d'une quête (1 si pas de champ "etapes")
+func nombre_etapes(id: String) -> int:
+	if not quetes.has(id):
+		return 0
+	var etapes: Array = quetes[id].get("etapes", [])
+	return etapes.size() if etapes.size() > 0 else 1
+
+# objectif à atteindre pour valider l'étape courante (défaut: 1 action par étape)
+func objectif_etape(id: String, etape: int = -1) -> int:
+	if not quetes.has(id):
+		return 0
+	if etape < 0:
+		etape = etape_actuelle(id)
+	var objectifs: Array = quetes[id].get("objectifs_etapes", [])
+	if etape < objectifs.size():
+		return int(objectifs[etape])
+	# quête sans "etapes" (zone) : l'objectif global est celui de l'unique étape
+	if nombre_etapes(id) == 1:
+		return int(quetes[id].get("objectif", 1))
+	return 1
+
+# index de l'étape en cours (0-based) ; -1 si quête non active
+func etape_actuelle(id: String) -> int:
+	if not quetes_actives.has(id):
+		return -1
+	var entry = quetes_actives[id]
+	if entry is int:  # ancien format (avant multi-étapes)
+		return 0
+	return int(entry.get("etape", 0))
+
+# progression dans l'étape courante
+func progression_etape(id: String) -> int:
+	if not quetes_actives.has(id):
+		return 0
+	var entry = quetes_actives[id]
+	if entry is int:
+		return int(entry)
+	return int(entry.get("progression", 0))
+
+# texte de l'étape courante (description lisible)
+func texte_etape(id: String) -> String:
+	if not quetes.has(id):
+		return ""
+	var etape := etape_actuelle(id)
+	var etapes: Array = quetes[id].get("etapes", [])
+	if etape >= 0 and etape < etapes.size():
+		return str(etapes[etape])
+	return ""
+
+# toutes les étapes sont validées → la quête est prête à être rendue
+func est_terminee(id: String) -> bool:
+	return etape_actuelle(id) >= nombre_etapes(id)
+
+# objectif atteint mais quête pas encore rendue au PNJ
+func est_prete(id: String) -> bool:
+	return est_terminee(id)
+
+# --- gestion des quêtes -----------------------------------------------------
+
 func accepter_quete(id: String) -> void:
 	# une quête déjà terminée ne peut pas être refaite
 	if quetes_terminees.has(id) or quetes_actives.has(id):
 		return
-	quetes_actives[id] = 0
+	quetes_actives[id] = {"etape": 0, "progression": 0, "sources": []}
 	quete_acceptee.emit(id)
 	sauvegarder_quetes()
 
+# fait progresser l'étape courante ; source évite le double comptage
 func progresser(id: String, source: String = "") -> void:
-	if quetes_actives.has(id) and quetes_actives[id] < quetes[id].objectif:
-		if source != "":
-			var sources: Array = _sources_actives.get(id, [])
-			if source in sources:
-				return
-			sources.append(source)
-			_sources_actives[id] = sources
-		quetes_actives[id] += 1
+	if not quetes_actives.has(id):
+		return
+	var entry: Variant = quetes_actives[id]
+	if entry.is_empty() and quetes_actives[id] is int:
+		# migration à la volée depuis l'ancien format
+		entry = {"etape": 0, "progression": int(quetes_actives[id]), "sources": []}
+		quetes_actives[id] = entry
+
+	var etape: int = int(entry.get("etape", 0))
+	var obj := objectif_etape(id, etape)
+	var prog: int = int(entry.get("progression", 0))
+	if prog >= obj:
+		return  # étape déjà validée
+
+	if source != "":
+		var sources: Array = entry.get("sources", [])
+		if source in sources:
+			return
+		sources.append(source)
+		entry["sources"] = sources
+
+	prog += 1
+	entry["progression"] = prog
+
+	if prog >= obj:
+		# étape validée → passer à la suivante
+		entry["progression"] = 0
+		entry["sources"] = []
+		entry["etape"] = etape + 1
+		quete_etape_changee.emit(id, etape + 1)
+	else:
 		quete_progressee.emit(id)
-		if est_terminee(id):
-			_terminer(id)
-		else:
-			sauvegarder_quetes()
+
+	sauvegarder_quetes()
 
 # termine instantanément une quête (pour le debug)
 func terminer_quete(id: String) -> void:
 	if quetes_actives.has(id):
-		quetes_actives[id] = quetes[id].objectif
+		var entry: Variant = quetes_actives[id]
+		if entry is int:
+			entry = {"etape": 0, "progression": int(quetes_actives[id]), "sources": []}
+			quetes_actives[id] = entry
+		entry["etape"] = nombre_etapes(id)
 		quete_progressee.emit(id)
 		_terminer(id)
 
@@ -103,7 +166,6 @@ func terminer_quete(id: String) -> void:
 func _terminer(id: String) -> void:
 	_distribuer_recompenses(id)
 	quetes_actives.erase(id)
-	_sources_actives.erase(id)
 	quetes_terminees[id] = true
 	quete_terminee.emit(id)
 	sauvegarder_quetes()
@@ -124,7 +186,6 @@ func _distribuer_recompenses(id: String) -> void:
 func abandonner_quete(id: String) -> void:
 	if quetes_actives.has(id):
 		quetes_actives.erase(id)
-		_sources_actives.erase(id)
 		quete_abandonnee.emit(id)
 		sauvegarder_quetes()
 
@@ -132,11 +193,12 @@ func abandonner_quete(id: String) -> void:
 func reinitialiser() -> void:
 	quetes_actives.clear()
 	quetes_terminees.clear()
-	_sources_actives.clear()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CHEMIN_QUETES))
 
-func est_terminee(id: String) -> bool:
-	return quetes_actives.has(id) and quetes_actives[id] >= quetes[id].objectif
+# rend la quête au PNJ : ne fonctionne que si toutes les étapes sont faites
+func valider_quete(id: String) -> void:
+	if est_prete(id):
+		_terminer(id)
 
 # terminée lors d'une session précédente
 func est_deja_terminee(id: String) -> bool:
@@ -146,18 +208,21 @@ func sauvegarder_quetes() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("quetes", "actives", quetes_actives)
 	cfg.set_value("quetes", "terminees", quetes_terminees.keys())
-	cfg.set_value("quetes", "sources", _sources_actives)
 	cfg.save(CHEMIN_QUETES)
 
 func charger_quetes() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(CHEMIN_QUETES) != OK:
 		return
-	_sources_actives = cfg.get_value("quetes", "sources", {})
 	var actives = cfg.get_value("quetes", "actives", {})
 	if actives is Dictionary:
 		for id in actives:
-			quetes_actives[str(id)] = int(actives[id])
+			var val = actives[id]
+			if val is int:
+				# migration ancien format : int -> structure multi-étapes
+				quetes_actives[str(id)] = {"etape": 0, "progression": int(val), "sources": []}
+			else:
+				quetes_actives[str(id)] = val
 	var terminees = cfg.get_value("quetes", "terminees", [])
 	if terminees is Array:
 		for id in terminees:

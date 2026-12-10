@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
+[ext_resource type="Script" path="res://scripts/world/atelier_loguetown.gd" id="Atelier"]
+[ext_resource type="PackedScene" path="res://scenes/pnj_marchand.tscn" id="Marchand"]
+[ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/manoir/bureau.png" id="Comptoir"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/port/caisses.png" id="Caisses"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/manoir/bibliotheque.png" id="Etagere"]
+
+[node name="AtelierLoguetown" instance=ExtResource("Zone")]
+script = ExtResource("Atelier")
+
+[node name="TerrainZone" parent="." index="0"]
+visible = false
+souterrain = true
+plan = PackedStringArray(
+	"###########",
+	"#::::#::::#",
+	"#:::::::::#",
+	"#::##::#::#",
+	"#:::::::::#",
+	"#:::::::::#",
+	"#:::::::::#",
+	"#:::::::::#",
+	"#:::::::::#",
+	"######:####",
+	"###########"
+)
+emprises_decors = Array[Rect2i]([Rect2i(1, 5, 1, 1)])
+
+[node name="Salle" type="Node2D" parent="."]
+z_index = -12
+texture_filter = 1
+texture_repeat = 2
+
+[node name="Etabli" type="Sprite2D" parent="Paysage"]
+position = Vector2(316, 244)
+
+[node name="Comptoir" type="Sprite2D" parent="Paysage"]
+position = Vector2(511, 240)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("Comptoir")
+offset = Vector2(0, -71)
+
+[node name="Etagere" type="Sprite2D" parent="Paysage"]
+position = Vector2(364, 119)
+scale = Vector2(0.76, 0.76)
+texture = ExtResource("Etagere")
+offset = Vector2(0, -68)
+
+[node name="Reserve" type="Sprite2D" parent="Paysage"]
+position = Vector2(111, 378)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("Caisses")
+offset = Vector2(0, -47)
+
+[node name="DepuisLaRue" type="Marker2D" parent="Arrivees"]
+position = Vector2(416, 525)
+
+[node name="player" parent="." index="5"]
+position = Vector2(416, 525)
+
+[node name="Poste" type="Marker2D" parent="."]
+position = Vector2(288, 288)
+
+[node name="Marchand" parent="." instance=ExtResource("Marchand")]
+position = Vector2(480, 160)
+largeur_zone_clic = 90.0
+hauteur_zone_clic = 112.0
+
+[node name="Sortie" type="Area2D" parent="."]
+position = Vector2(416, 592)
+script = ExtResource("Passage")
+destination = "res://scenes/loguetown.tscn"
+zone_clic = Rect2(-57, -22, 114, 55)
+
+[node name="Etiquette" type="Label" parent="Sortie"]
+text = "Retour à Loguetown"

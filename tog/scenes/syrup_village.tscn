@@ -109,9 +109,9 @@ position = Vector2(5271.571, 3827.660)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 84.0
-chain_quetes = Array[String](["trm_c3_kaya", "trm_c3_atelier", "trm_c3_kuro", "trm_c3_argent"])
+chain_quetes = Array[String](["trm_c3_kuro", "c3_ecoles"])
 nom_affiche = "Kaya"
-paroles = "Chaque carte que l'on dessine est une promesse. La vôtre, on l'a faite avant vous : mon grand-père gardait déjà la montre d'un cartographe. Montez voir mes longues-vues — elles ne mentent pas, elles. Si le manoir vous fait peur après ça, c'est qu'il faut."
+paroles = "Mon grand-père était cartographe... Il a laissé des livres interdits dans la bibliothèque du manoir. Kuro veut ma fortune, mais elle sert à financer les écoles du village. Ne le laisse pas partir avec."
 
 [node name="Sprite2D" type="Sprite2D" parent="Kaya"]
 position = Vector2(0, -48)
@@ -171,9 +171,9 @@ position = Vector2(4909.744, 6092.051)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 111.0
-chain_quetes = Array[String](["syrup_herbes"])
+chain_quetes = Array[String](["c3_caches"])
 nom_affiche = "Merry"
-paroles = "Mademoiselle Kaya se fatigue vite. Je lui prépare une tisane, mais il me manque trois touffes de fleurs médicinales. Tu en trouveras dans le verger, près de la lisière et à la source."
+paroles = "Mademoiselle Kaya a besoin de trois touffes d'herbes médicinales pour sa tisane. Tu en trouveras dans le verger et près de la source."
 
 [node name="Sprite2D" type="Sprite2D" parent="Mira"]
 position = Vector2(0, -48)

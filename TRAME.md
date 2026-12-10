@@ -56,7 +56,7 @@ Corbin laisse les clés de sa goélette au quai des Voiles. Le capitaine du port
 
 | Pièce | Prix | Usage à bord |
 |---|---:|---|
-| **Atelier de bord** | 150 Berry | L’établi s’adapte au métier choisi. C’est le seul endroit où fabriquer et améliorer ses objets de métier, ainsi qu’installer ou retirer les pièces du navire. |
+| **Atelier de bord** | 150 Berry | L’établi s’adapte au métier choisi pour fabriquer et améliorer ses objets de métier. On y installe et retire les pièces du navire. |
 | **Cale de stockage** | 500 Berry | Un coffre où déposer ses matériaux et son butin entre deux expéditions. |
 | **Cabine du capitaine** | 900 Berry | Le journal de bord et un emplacement où exposer un trophée. |
 | **Salle des cartes** | 1 500 Berry | La carte de l’escale, les indices au trésor découverts sur cette île et un repère à poser pour la prochaine sortie. |
@@ -140,6 +140,8 @@ Nami n’a jamais trahi pour l’or. Huit ans plus tôt, l’homme-poisson **Arl
 *Loguetown · zone jouable*
 
 Tout équipage qui monte vers Grand Line s’arrête à Loguetown : la ville où Roger est né, où il a été exécuté, et d’où sa dernière phrase a déclenché l’ère de la piraterie. Le capitaine **Smoker** y tient garnison avec Tashigi : aucun pirate n’est reparti par le port depuis qu’il y est affecté. Et dans les ruelles, un homme en gris lit les registres des vendeurs de souvenirs : il cherche, lui aussi, une trace de l’équipage de Roger.
+
+Les dix ateliers de métier sont répartis dans les quartiers. Chacun abrite un marchand spécialisé et un établi où le joueur peut fabriquer et améliorer les objets de son métier.
 
 | Quête | Action et conséquence |
 |---|---|

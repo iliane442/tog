@@ -2,6 +2,7 @@ extends RefCounted
 
 enum Profil { BIPEDE = 1, QUADRUPEDE, CRABE, VOL, BOND, ONDULATION }
 
+const VISUEL_JOUEUR := preload("res://scripts/visuel_joueur.gd")
 const COLONNES := 9
 const RANGS := 4
 const POSES_PROCEDURALES := 8
@@ -32,6 +33,7 @@ const PROFILS := {
 var _sprite: Sprite2D
 var _materiau: ShaderMaterial
 var _planche: Texture2D
+var _animation_directionnelle: VISUEL_JOUEUR
 var _position_precedente: Vector2
 var _direction := Vector2.DOWN
 var _progression := 0.0
@@ -45,6 +47,11 @@ func _init(sprite: Sprite2D, position_initiale: Vector2, silhouette: Rect2i) -> 
 	if sprite.texture == null:
 		return
 	var chemin := sprite.texture.resource_path
+	var base := chemin.get_basename()
+	if ResourceLoader.exists(base + "_idle.png") and ResourceLoader.exists(base + "_walk.png"):
+		_animation_directionnelle = VISUEL_JOUEUR.new(sprite)
+		_animation_directionnelle.charger_planches(base)
+		return
 	_planche = _charger_planche(chemin, sprite.texture.get_size())
 	if _planche == null and silhouette.has_area():
 		_materiau.set_shader_parameter("profil_marche", PROFILS.get(chemin.get_file().get_basename(), Profil.BIPEDE))
@@ -54,10 +61,15 @@ func _init(sprite: Sprite2D, position_initiale: Vector2, silhouette: Rect2i) -> 
 func actualiser(position_actuelle: Vector2, delta: float, avance: bool, en_combat: bool) -> void:
 	var pas := position_actuelle - _position_precedente
 	_position_precedente = position_actuelle
+	if _animation_directionnelle != null:
+		if avance and pas.length_squared() > 0.01:
+			_animation_directionnelle.orienter(pas)
+		_animation_directionnelle.animer(avance, delta * (1.5 if avance and en_combat else 1.0))
+		return
 	if not avance and not _avance:
 		return
 	if avance and pas.length_squared() > 0.01:
-		_direction = pas.normalized()
+		_direction = _sprite.get_canvas_transform().basis_xform(pas).normalized()
 	if avance != _avance:
 		_avance = avance
 		if _planche == null:

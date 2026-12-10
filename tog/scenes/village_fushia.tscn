@@ -165,45 +165,12 @@ horizontal_alignment = 1
 position = Vector2(2899.2, 966.4)
 chain_quetes = Array[String](["fushia_reperes"])
 nom_affiche = "Makino"
-paroles = "Prends une place en terrasse. La chaloupe du grand quai mène au navire de Shanks. Pour retrouver Dadan, prends le grand escalier au nord. Le chemin de l’ouest traverse le bois et rejoint les environs."
-
-[node name="shankette" parent="." instance=ExtResource("15_shankette")]
-position = Vector2(2464, 928)
-
-[node name="kaya" parent="." instance=ExtResource("20_kaya")]
-position = Vector2(2777.6, 982.4)
-nom_affiche = "Kaya"
-paroles = "Usopp jure qu'un poisson doré géant rôde autour de l'île… Il exagère un peu, mais il revient toujours sain et sauf. Sois prudente sur les flots : l'East Blue est plus calme que les rumeurs ne le disent, mais la mer reste la mer."
+paroles = "Prends une place en terrasse, jeune. Ici, on raconte des histoires de mer — et certaines histoires, on préfère les entendre avant de partir. Le port est au sud, le veilleur Corbin y passe ses journées."
 
 [node name="woop_slap" parent="." instance=ExtResource("21_woop_slap")]
 position = Vector2(2560, 1155.2)
 nom_affiche = "Woop Slap"
-paroles = "Cinquante ans que je répare les dégâts de ce village… et toujours impossible de retenir les jeunes qui veulent voir le monde ! Va, va… mais reviens nous raconter tes bêtises, un jour ou l'autre."
-
-[node name="coby" parent="." instance=ExtResource("22_coby")]
-position = Vector2(2508.8, 1033.6)
-nom_affiche = "Coby"
-paroles = "Un jour, je serai un grand officier de la Marine ! Je me suis enfui du navire d'Alvida, alors un pirate de plus ou de moins, ça ne m'impressionne plus… enfin… presque plus."
-
-[node name="zeff" parent="." instance=ExtResource("23_zeff")]
-position = Vector2(2816, 1912)
-nom_affiche = "Zeff"
-paroles = "Trente ans de mer, moussaillon : un cuisinier qui ne sait pas se battre n'a rien à faire sur un navire de pirates. Si tu passes près du Baratie, goûte ma vinaigrette avant d'aller te faire pendre ailleurs."
-
-[node name="yosaku" parent="." instance=ExtResource("24_yosaku")]
-position = Vector2(2892.8, 1257.6)
-nom_affiche = "Yosaku"
-paroles = "Avec grand frère Johnny, on chasse les primes de l'East Blue ! Un Buggy ou un Kuro, ça paierait nos sakes pour un an. Tu veux faire équipe, matelot ?"
-
-[node name="johnny" parent="." instance=ExtResource("25_johnny")]
-position = Vector2(2912, 1299.2)
-nom_affiche = "Johnny"
-paroles = "Grand frèèèère ! Ah, c'est toi. Johnny, chasseur de primes, pour te servir. On vit de sables et de captures… et des bons conseils de Yosaku, parfois."
-
-[node name="nojiko" parent="." instance=ExtResource("26_nojiko")]
-position = Vector2(2291.2, 1046.4)
-nom_affiche = "Nojiko"
-paroles = "Prends une mandarine : elles viennent de la plantation de Bel-mère, à Coco. Ma soeur Nami en a plein la tête, des cartes — un jour elle cartographiera tout East Blue, tu verras."
+paroles = "Cinquante ans que je répare les dégâts de ce village… Va voir le monde, gamin. Mais reviens nous raconter ce que tu as vu, hein ?"
 
 [node name="Alba" type="Node2D" parent="." groups=["pnj_fushia"]]
 position = Vector2(3142.4, 972.8)
@@ -271,59 +238,26 @@ theme_override_font_sizes/font_size = 16
 text = "Malo du port"
 horizontal_alignment = 1
 
-[node name="LuffyEnfant" type="Node2D" parent="." groups=["pnj_fushia"]]
-position = Vector2(2816, 1059.2)
-script = ExtResource("pnj")
-largeur_zone_clic = 56.0
-hauteur_zone_clic = 100.0
-chain_quetes = Array[String]([])
-nom_affiche = "Luffy"
-paroles = "Tu es déjà monté sur le navire ? Moi, je compte prendre la mer dès que j’aurai mon équipage !"
-
-[node name="Sprite2D" type="Sprite2D" parent="LuffyEnfant"]
-position = Vector2(0, -41)
-texture = ExtResource("art_luffy")
-
-[node name="Area2D" type="Area2D" parent="LuffyEnfant"]
-
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LuffyEnfant/Area2D"]
-shape = SubResource("RayonDialogue")
-
-[node name="Nom" type="Label" parent="LuffyEnfant"]
-z_index = 16
-offset_left = -140.0
-offset_top = -111.0
-offset_right = 140.0
-offset_bottom = -85.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
-theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
-theme_override_constants/outline_size = 7
-theme_override_font_sizes/font_size = 17
-text = "Luffy"
-horizontal_alignment = 1
-
-[node name="Uta" type="Node2D" parent="." groups=["pnj_fushia"]]
-position = Vector2(2976, 1036.8)
+[node name="Corbin" type="Node2D" parent="." groups=["pnj_fushia"]]
+position = Vector2(1155.2, 1420)
 script = ExtResource("pnj")
 largeur_zone_clic = 64.0
 hauteur_zone_clic = 100.0
-chain_quetes = Array[String]([])
-nom_affiche = "Uta"
-paroles = "Au village je chante près du bar. Va écouter le vent sur le pont, ça fait un bon début de chanson."
+chain_quetes = Array[String](["c0_corbin_promesse"])
+nom_affiche = "Corbin, le veilleur"
+paroles = "Tu vois cette goélette au quai ? Elle est à moi, et elle pourrait être à toi. Une seule condition : quand tu reviendras, raconte-moi ce que tu as vu là-bas. N'importe quoi — un poisson, une île, un rêve. Si tu oublies, je le saurai."
 
-[node name="Sprite2D" type="Sprite2D" parent="Uta"]
+[node name="Sprite2D" type="Sprite2D" parent="Corbin"]
 position = Vector2(0, -41)
-texture = ExtResource("art_uta")
+texture = ExtResource("art_malo")
 
-[node name="Area2D" type="Area2D" parent="Uta"]
+[node name="Area2D" type="Area2D" parent="Corbin"]
 
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Uta/Area2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Corbin/Area2D"]
 shape = SubResource("RayonDialogue")
 
-[node name="Nom" type="Label" parent="Uta"]
+[node name="Nom" type="Label" parent="Corbin"]
 z_index = 16
 offset_left = -140.0
 offset_top = -111.0
@@ -334,7 +268,7 @@ theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
 theme_override_constants/outline_size = 7
 theme_override_font_sizes/font_size = 17
-text = "Uta"
+text = "Corbin"
 horizontal_alignment = 1
 
 [node name="MarchandAmbulant" parent="." instance=ExtResource("31_marchand")]

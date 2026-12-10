@@ -1,6 +1,8 @@
 shader_type canvas_item;
 render_mode unshaded;
 
+uniform vec4 teinte : source_color = vec4(1.0);
+
 void fragment() {
 	vec4 fonte = texture(TEXTURE, UV);
 	vec2 p = floor(UV / TEXTURE_PIXEL_SIZE);
@@ -10,5 +12,5 @@ void fragment() {
 	float onde = sin(p.y * 0.19 + sin(p.x * 0.095) * 1.5 - temps * 3.4);
 	float eclat = smoothstep(0.30, 0.96, onde) * eau;
 	fonte.rgb += vec3(0.12, 0.22, 0.20) * eclat;
-	COLOR = fonte;
+	COLOR = fonte * teinte;
 }

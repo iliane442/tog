@@ -14,25 +14,16 @@ var pa_max: int:
 # limite de temps d'un tour du joueur, en secondes (0 = pas de limite)
 @export var temps_tour: float = 30.0
 
-const LIGNES := {"sud": 0, "ouest": 1, "est": 2, "nord": 3}
-const FRAMES_REPOS := 4
-const FRAMES_MARCHE := 6
-const FPS_REPOS := 6.0
-const FPS_MARCHE := 10.0
 const RACE_DEFAUT := "human"
-const VISUEL_DEFAUT := "humain_pirate"
 const VISUEL_JOUEUR := preload("res://scripts/visuel_joueur.gd")
 const SORT_BOULE_DE_FEU := preload("res://scripts/combat/sort.gd")
 const SORTS_CLASSE := preload("res://scripts/combat/sorts_classe.gd")
 const POUVOIRS_FRUIT := preload("res://scripts/combat/pouvoirs_fruit.gd")
 
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var _animation := VISUEL_JOUEUR.new(sprite)
 
 var target := Vector2.ZERO
-var _ligne := 0
-var _colonne := 0.0
-var _texture_repos: Texture2D
-var _texture_marche: Texture2D
 var _visuel_charge := ""
 var _en_deplacement := false
 var _occupe := false
@@ -262,18 +253,7 @@ func _id_technique_race() -> String:
 	return str(Personnage.races.get(Personnage.race_id, {}).get("id_technique", RACE_DEFAUT))
 
 func _maj_visuels_race(visuel: String) -> void:
-	var prefixe := visuel
-	var repos := "res://assets/sprites/%s/%s_idle.png" % [prefixe, prefixe]
-	var marche := "res://assets/sprites/%s/%s_walk.png" % [prefixe, prefixe]
-	if not (ResourceLoader.exists(repos) and ResourceLoader.exists(marche)):
-		prefixe = VISUEL_DEFAUT
-		repos = "res://assets/sprites/%s/%s_idle.png" % [prefixe, prefixe]
-		marche = "res://assets/sprites/%s/%s_walk.png" % [prefixe, prefixe]
-	_texture_repos = load(repos)
-	_texture_marche = load(marche)
-	sprite.texture = _texture_marche
-	sprite.hframes = FRAMES_MARCHE
-	VISUEL_JOUEUR.appliquer_gabarit(sprite, prefixe)
+	_animation.charger(visuel)
 	_visuel_charge = visuel
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -358,7 +338,7 @@ func _physics_process(delta: float) -> void:
 	if _combat_manager != null and _combat_manager.en_combat:
 		velocity = Vector2.ZERO
 		move_and_slide()
-		_animer(_deplacement_combat != null, delta)
+		_animation.animer(_deplacement_combat != null, delta)
 		_decompter_tour(delta)
 		return
 	var direction := target - global_position
@@ -377,26 +357,15 @@ func _physics_process(delta: float) -> void:
 		# installées donnent un regain d'allant à l'exploration
 		var vitesse := speed * (1.0 + Personnage.bonus_vitesse_exploration() + Personnage.bonus_vitesse_navire())
 		velocity = direction.normalized() * minf(vitesse, direction.length() / delta)
-		_ligne = _ligne_cardinale(direction)
 	else:
 		velocity = Vector2.ZERO
 		_en_deplacement = false
 	move_and_slide()
-	_animer(en_mouvement, delta)
-
-func _animer(en_mouvement: bool, delta: float) -> void:
-	var feuille := _texture_marche if en_mouvement else _texture_repos
-	var colonnes := FRAMES_MARCHE if en_mouvement else FRAMES_REPOS
-	_colonne = fmod(_colonne + delta * (FPS_MARCHE if en_mouvement else FPS_REPOS), float(colonnes))
-	if sprite.texture != feuille:
-		sprite.texture = feuille
-		sprite.hframes = colonnes
-	sprite.frame = _ligne * colonnes + int(_colonne)
-
-func _ligne_cardinale(direction: Vector2) -> int:
-	if absf(direction.x) > absf(direction.y):
-		return LIGNES["est"] if direction.x > 0.0 else LIGNES["ouest"]
-	return LIGNES["nord"] if direction.y < 0.0 else LIGNES["sud"]
+	var pas := get_position_delta()
+	var avance := en_mouvement and pas.length_squared() > 0.01
+	if avance:
+		_animation.orienter(pas)
+	_animation.animer(avance, delta)
 
 func _gerer_clic_combat() -> void:
 	if _sol == null or _combat_manager == null or _combat_manager.conclusion_en_cours:
@@ -711,7 +680,7 @@ func _valider_placement() -> void:
 func _faire_face_a_la_cible() -> void:
 	var cible: Node2D = _combat_manager.cible_courante()
 	if is_instance_valid(cible):
-		_ligne = _ligne_cardinale(cible.global_position - global_position)
+		_animation.orienter(cible.global_position - global_position)
 
 func _on_combat_commence() -> void:
 	# un combat neuf repart sans recharges
@@ -1054,8 +1023,8 @@ func _lancer_sort_classe(sort: Dictionary, visee: Vector2i) -> void:
 	_demarrer_recharge_sort(id_sort, sort)
 	_sort_selectionne = false
 	if visee != origine:
-		_ligne = _ligne_cardinale(_sol.to_global(_sol.map_to_local(visee)) - global_position)
-		_animer(false, 0.0)
+		_animation.orienter(_sol.to_global(_sol.map_to_local(visee)) - global_position)
+		_animation.animer(false, 0.0)
 	_combat_manager.resoudre_sort_classe(sort, visee, cases)
 	_maj_affichage()
 	_afficher_cases()
@@ -1672,8 +1641,8 @@ func _jouer_effet_sort(id_sort: String, cible: Node2D, touche := true) -> void:
 	if not is_instance_valid(cible):
 		return
 	if cible != self:
-		_ligne = _ligne_cardinale(cible.global_position - global_position)
-		_animer(false, 0.0)
+		_animation.orienter(cible.global_position - global_position)
+		_animation.animer(false, 0.0)
 	_combat_manager.jouer_animation_sort(id_sort, self, cible, touche)
 
 func _evenement_sort(id_sort: String, cible: Node2D, type: String) -> Dictionary:
@@ -1776,7 +1745,7 @@ func _deplacer_case_par_case(destination: Vector2i, cout: int) -> void:
 	for etape in trajet:
 		var position_etape := _sol.to_global(_sol.map_to_local(etape))
 		_deplacement_combat.tween_callback(func():
-			_ligne = _ligne_cardinale(position_etape - global_position))
+			_animation.orienter(position_etape - global_position))
 		_deplacement_combat.tween_property(self, "global_position", position_etape, 0.12)
 	_deplacement_combat.finished.connect(_fin_deplacement_combat)
 

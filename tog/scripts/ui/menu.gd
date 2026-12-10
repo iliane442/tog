@@ -306,6 +306,7 @@ const ICONES_EMPLACEMENTS := {
 	"metiers": $Fenetre/Corps/ContenuMetiers,
 	"hotel": $Fenetre/Corps/ContenuHotel,
 	"equipage": $Fenetre/Corps/ContenuEquipage,
+	"reputation": null,  # construit dynamiquement dans _ready
 }
 @onready var noms_sections := {
 	"personnage": "Personnage",
@@ -316,6 +317,7 @@ const ICONES_EMPLACEMENTS := {
 	"metiers": "Métiers",
 	"hotel": "Hôtel des ventes",
 	"equipage": "Équipage",
+	"reputation": "Réputation",
 }
 
 func _ready() -> void:
@@ -371,6 +373,7 @@ func _ready() -> void:
 	Inventaire.inventaire_modifie.connect(_sur_inventaire_modifie)
 	QuestManager.quete_acceptee.connect(maj_quetes)
 	QuestManager.quete_progressee.connect(maj_quetes)
+	QuestManager.quete_etape_changee.connect(maj_quetes)
 	QuestManager.quete_abandonnee.connect(maj_quetes)
 	QuestManager.quete_terminee.connect(maj_quetes)
 	Personnage.caracteristiques_modifiees.connect(_sur_personnage_modifie)
@@ -434,9 +437,90 @@ func _adapter_inventaire(compact: bool) -> void:
 	call_deferred("_positionner_emplacements")
 
 func _connecter_onglets() -> void:
+	_construire_section_reputation()
 	for enfant in onglets.get_children():
 		var bouton := enfant as Button
 		bouton.pressed.connect(ouvrir.bind(bouton.name.to_lower()))
+
+# construit la page Réputation dynamiquement (même style FICHE_MENU que les autres)
+var _rep_labels := {}
+
+func _construire_section_reputation() -> void:
+	var corps: Control = $Fenetre/Corps
+	var panneau := PanelContainer.new()
+	panneau.name = "ContenuReputation"
+	panneau.add_theme_stylebox_override("panel", FICHE_MENU)
+	panneau.visible = false
+	panneau.set_anchors_preset(Control.PRESET_FULL_RECT)
+	corps.add_child(panneau)
+	corps.move_child(panneau, corps.get_child_count() - 1)
+	contenus["reputation"] = panneau
+
+	# onglet
+	var bouton := Button.new()
+	bouton.name = "Reputation"
+	bouton.text = "Réputation"
+	onglets.add_child(bouton)
+
+	var defilement := ScrollContainer.new()
+	defilement.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panneau.add_child(defilement)
+	var colonne := VBoxContainer.new()
+	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	defilement.add_child(colonne)
+
+	_rep_labels["prime"] = _ajouter_ligne_reputation(colonne, "Prime")
+	_rep_labels["palier"] = _ajouter_ligne_reputation(colonne, "Palier")
+	_rep_labels["titre"] = _ajouter_ligne_reputation(colonne, "Titre équipé")
+	_rep_labels["marine"] = _ajouter_ligne_reputation(colonne, "Hostilité Marine")
+	_rep_labels["recherche"] = _ajouter_ligne_reputation(colonne, "Statut")
+
+	# titres débloqués
+	var titre_titres := Label.new()
+	titre_titres.text = "Titres débloqués"
+	titre_titres.add_theme_font_size_override("font_size", 24)
+	colonne.add_child(titre_titres)
+	_rep_labels["titres"] = _ajouter_ligne_reputation(colonne, "")
+
+	# îles possédées
+	var titre_iles := Label.new()
+	titre_iles.text = "Îles possédées"
+	titre_iles.add_theme_font_size_override("font_size", 24)
+	colonne.add_child(titre_iles)
+	_rep_labels["iles"] = _ajouter_ligne_reputation(colonne, "")
+
+	Reputation.prime_changee.connect(_maj_reputation)
+	Reputation.titre_debloque.connect(_maj_reputation)
+	Reputation.titre_equipe_change.connect(_maj_reputation)
+	Reputation.hostilite_changee.connect(_maj_reputation)
+	Reputation.ile_possedee.connect(_maj_reputation)
+	Reputation.ile_perdue.connect(_maj_reputation)
+
+func _ajouter_ligne_reputation(parent: VBoxContainer, libelle: String) -> Label:
+	var label := Label.new()
+	label.text = "%s :" % libelle if libelle != "" else ""
+	label.add_theme_font_size_override("font_size", 20)
+	parent.add_child(label)
+	return label
+
+func _maj_reputation(_arg := 0) -> void:
+	if not contenus.has("reputation") or contenus["reputation"] == null:
+		return
+	_rep_labels["prime"].text = "Prime : %s berry" % _formater_nombre(Reputation.prime)
+	_rep_labels["palier"].text = "Palier : %s" % Reputation.titre_palier_actuel()
+	_rep_labels["titre"].text = "Titre équipé : %s" % Reputation.titre_equipe
+	var statut := "Recherché !" if Reputation.est_recherche() else "Non recherché"
+	if Reputation.prime == 0:
+		statut = "Aucune prime"
+	_rep_labels["recherche"].text = "Statut : %s" % statut
+	_rep_labels["marine"].text = "Hostilité Marine : %d" % Reputation.hostilite_marine
+	_rep_labels["titres"].text = ", ".join(Reputation.titres_debloques)
+	var lignes_iles: Array = []
+	for ile in Reputation.iles_possedees:
+		var loyaute: int = Reputation.loyaute_de(ile)
+		var capital := " (capitale)" if ile == Reputation.capitale else ""
+		lignes_iles.append("%s%s — loyauté %d" % [ile, capital, loyaute])
+	_rep_labels["iles"].text = "\n".join(lignes_iles) if not lignes_iles.is_empty() else "Aucune île possédée"
 
 func _process(_delta: float) -> void:
 	# referme la fenêtre si un dialogue met le jeu en pause
@@ -547,6 +631,8 @@ func maj_section() -> void:
 				maj_sorts()
 		"quetes":
 			maj_quetes()
+		"reputation":
+			_maj_reputation()
 		"inventaire":
 			maj_equipement()
 			maj_panneau_navire()
@@ -1142,11 +1228,11 @@ func maj_quetes(_quest_id: String = "") -> void:
 		return
 	for enfant in liste_quetes.get_children():
 		enfant.queue_free()
-	# les quêtes terminées ne s'affichent plus
+	# toutes les quêtes en cours s'affichent, y compris celles dont
+	# l'objectif est atteint et qui attendent d'être rendues au PNJ
 	var visibles: Array = []
 	for id in QuestManager.quetes_actives:
-		if not QuestManager.est_terminee(id):
-			visibles.append(id)
+		visibles.append(id)
 	label_aucune_quete.visible = visibles.is_empty()
 	(liste_quetes.get_parent() as ScrollContainer).visible = not visibles.is_empty()
 	for id in visibles:
@@ -1169,7 +1255,13 @@ func maj_quetes(_quest_id: String = "") -> void:
 		description.text = quest.description
 		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var progression := Label.new()
-		progression.text = "Progression : %d / %d" % [QuestManager.quetes_actives[id], quest.objectif]
+		if QuestManager.est_prete(id):
+			progression.text = "Prête à être validée !"
+		elif QuestManager.nombre_etapes(id) > 1:
+			var etape: int = QuestManager.etape_actuelle(id)
+			progression.text = "Étape %d/%d : %s" % [etape + 1, QuestManager.nombre_etapes(id), QuestManager.texte_etape(id)]
+		else:
+			progression.text = "Progression : %d / %d" % [QuestManager.progression_etape(id), QuestManager.objectif_etape(id)]
 		var btn_terminer := Button.new()
 		btn_terminer.text = "Dév. · Terminer"
 		btn_terminer.visible = OS.is_debug_build()
@@ -2128,8 +2220,8 @@ func afficher_metier(id_profession: String) -> void:
 	var infos: Dictionary = Personnage.professions().get(id_profession, {})
 	nom_metier.text = str(infos.get("nom", "-"))
 	desc_metier.text = str(infos.get("description", ""))
-	if not Personnage.a_portee_poste_navire("atelier"):
-		desc_metier.text += "\n\nPour fabriquer ou améliorer des objets, rejoins un établi de ton métier à bord."
+	if not Personnage.a_portee_atelier(id_profession):
+		desc_metier.text += "\n\nPour fabriquer ou améliorer des objets, rejoins un établi de ton métier à bord ou à Loguetown."
 	if not Personnage.a_metier(id_profession):
 		xp_metier.text = "Métier non choisi - un seul métier est accordé à la création du personnage."
 		titre_recettes.visible = false
@@ -2214,7 +2306,7 @@ func _construire_ameliorations() -> void:
 		if int(Inventaire.objets[id_objet]) > 0 and Personnage.objet_ameliorable(str(id_objet)):
 			possedes.append(str(id_objet))
 	possedes.sort_custom(func(a, b): return Inventaire.nom_objet(str(a)).to_lower() < Inventaire.nom_objet(str(b)).to_lower())
-	var a_l_atelier := Personnage.a_portee_poste_navire("atelier")
+	var a_l_atelier := Personnage.a_portee_atelier(Personnage.metier_perso())
 	if possedes.is_empty():
 		var vide := Label.new()
 		vide.text = "Aucun objet de ta spécialité dans ton sac : fabrique-en ou améliore ce que tu possèdes déjà."

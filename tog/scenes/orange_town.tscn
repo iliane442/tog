@@ -100,9 +100,9 @@ position = Vector2(5088, 6624)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 84.0
-chain_quetes = Array[String](["orange_vivres"])
+chain_quetes = Array[String](["c2_chouchou"])
 nom_affiche = "Chouchou"
-paroles = "Chouchou s’assied devant la porte et remue la queue. Sur le seuil, une gamelle vide attend encore sa ration."
+paroles = "Chouchou s'assied devant sa boutique vide et remue la queue. Son maître ne reviendra pas — les hommes de Baggy l'ont pris."
 
 [node name="Sprite2D" type="Sprite2D" parent="Chouchou"]
 texture = ExtResource("sprite_ile_chouchou")
@@ -131,9 +131,9 @@ position = Vector2(5728, 6304)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 111.0
-chain_quetes = Array[String](["orange_patrouille", "orange_baggy"])
+chain_quetes = Array[String](["orange_baggy", "c2_resistance"])
 nom_affiche = "Boodle"
-paroles = "Je suis le maire de cette ville. Chouchou a gardé sa boutique quand nous avons dû évacuer. Baggy a dressé son chapiteau sur la falaise : Cabaji, Mohji et son lion gardent le grand chemin."
+paroles = "Baggy tient la ville avec ses hommes. Si tu vas au chapiteau sur la falaise, fais attention à Cabaji et Mohji. Libère-nous, et la ville sera à toi."
 
 [node name="Sprite2D" type="Sprite2D" parent="Iris"]
 texture = ExtResource("sprite_ile_boodle")

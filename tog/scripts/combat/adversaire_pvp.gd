@@ -10,15 +10,7 @@ signal sante_modifiee(vie: int, vie_max: int)
 # nombre de dégâts flottant (chiffre qui jaillit, rebondit, s'envole)
 const DEGATS_FLOTTANTS := preload("res://scripts/combat/degats_flottants.gd")
 
-const VISUEL_DEFAUT := "humain_pirate"
 const VISUEL_JOUEUR := preload("res://scripts/visuel_joueur.gd")
-# planches d'idle et de marche : 4 colonnes/6 colonnes d'animation,
-# 4 lignes de direction (cf. player.gd)
-const LIGNES := {"sud": 0, "ouest": 1, "est": 2, "nord": 3}
-const COLONNES_REPOS := 4
-const COLONNES_MARCHE := 6
-const FPS_REPOS := 6.0
-const FPS_MARCHE := 10.0
 
 var nom := "Adversaire"
 var pv := 100
@@ -32,22 +24,20 @@ var esquive_combat := 0.0
 var sorts_noms: Array = []
 var distante := true          # marqueur PvP : jamais pilotée par l'IA locale
 var allie := false
-var visuel := VISUEL_DEFAUT   # planche de sprites du joueur distant
+var visuel := VISUEL_JOUEUR.VISUEL_DEFAUT
 
 var _sprite: Sprite2D
+var _animation: VISUEL_JOUEUR
 var _etiquette: Label
 var _deplacement: Tween
 var _fin_tour_recue := false
-var _texture_repos: Texture2D
-var _texture_marche: Texture2D
-var _ligne := 0
-var _colonne := 0.0
 
 func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.name = "Sprite2D"
-	_appliquer_visuel()
 	add_child(_sprite)
+	_animation = VISUEL_JOUEUR.new(_sprite)
+	_animation.charger(visuel)
 	_etiquette = Label.new()
 	_etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_etiquette.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -65,14 +55,7 @@ func _ready() -> void:
 # anime le miroir : planche de marche pendant le trajet rejoué, puis
 # retour à l'animation de repos (dans la direction conservée)
 func _process(delta: float) -> void:
-	var en_mouvement := _deplacement != null and _deplacement.is_valid()
-	var colonnes := COLONNES_MARCHE if en_mouvement else COLONNES_REPOS
-	_colonne = fmod(_colonne + delta * (FPS_MARCHE if en_mouvement else FPS_REPOS), float(colonnes))
-	var feuille := _texture_marche if en_mouvement else _texture_repos
-	if _sprite.texture != feuille:
-		_sprite.texture = feuille
-		_sprite.hframes = colonnes
-	_sprite.frame = _ligne * colonnes + int(_colonne)
+	_animation.animer(_deplacement != null and _deplacement.is_running(), delta)
 
 # profil envoyé par l'adversaire (pv réels, stats, sorts affichés)
 func appliquer_profil(profil: Dictionary) -> void:
@@ -107,32 +90,10 @@ func _actualiser_nom() -> void:
 # planche de sprites du joueur distant (race/sexe) : planches de repos
 # et de marche, face sud par défaut
 func definir_visuel(prefixe: String) -> void:
-	visuel = str(prefixe)
-	_appliquer_visuel()
-
-func _appliquer_visuel() -> void:
-	if _sprite == null:
-		return
-	var chemin_repos := "res://assets/sprites/%s/%s_idle.png" % [visuel, visuel]
-	var chemin_marche := "res://assets/sprites/%s/%s_walk.png" % [visuel, visuel]
-	if not (ResourceLoader.exists(chemin_repos) and ResourceLoader.exists(chemin_marche)):
-		visuel = VISUEL_DEFAUT
-		chemin_repos = "res://assets/sprites/%s/%s_idle.png" % [visuel, visuel]
-		chemin_marche = "res://assets/sprites/%s/%s_walk.png" % [visuel, visuel]
-	_texture_repos = load(chemin_repos)
-	_texture_marche = load(chemin_marche)
-	_sprite.texture = _texture_repos
-	_sprite.hframes = COLONNES_REPOS
-	_sprite.vframes = LIGNES.size()
-	_sprite.frame = _ligne * COLONNES_REPOS
-	VISUEL_JOUEUR.appliquer_gabarit(_sprite, visuel)
-	_actualiser_nom()
-
-# ligne de direction (sud, ouest, est, nord) d'un vecteur de déplacement
-func _ligne_cardinale(direction: Vector2) -> int:
-	if absf(direction.x) > absf(direction.y):
-		return LIGNES["est"] if direction.x > 0.0 else LIGNES["ouest"]
-	return LIGNES["nord"] if direction.y < 0.0 else LIGNES["sud"]
+	visuel = prefixe
+	if _animation != null:
+		_animation.charger(visuel)
+		_actualiser_nom()
 
 func recevoir_degats(montant: int) -> void:
 	pv = maxi(pv - maxi(montant, 0), 0)
@@ -186,7 +147,7 @@ func rejouer_trajet(trajet: Array, sol: TileMapLayer) -> void:
 		var coordonnee := Vector2i(int(etape_brute[0]), int(etape_brute[1]))
 		var position_etape := sol.to_global(sol.map_to_local(coordonnee))
 		_deplacement.tween_callback(func():
-			_ligne = _ligne_cardinale(position_etape - global_position))
+			_animation.orienter(position_etape - global_position))
 		_deplacement.tween_property(self, "global_position", position_etape, 0.12)
 
 func arreter_deplacement_combat() -> void:

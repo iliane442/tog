@@ -3598,6 +3598,8 @@ func serialiser_perso() -> Dictionary:
 		# croix au trésor non fouillées : elles sont personnelles, elles
 		# suivent la sauvegarde du perso sur le serveur
 		"croix": CartesTresor.croix_serialisables(),
+		# réputation/prime : en multi, stockée côté serveur avec le perso
+		"reputation": Reputation.serialiser(),
 	}
 	# position d'exploration : pas pendant un combat (le corps vit
 	# alors dans l'arène, pas sur la map)
@@ -3679,6 +3681,9 @@ func _appliquer_perso(perso_json: String) -> void:
 	# la barre de sorts peut différer de la version locale : le HUD suit
 	Personnage.barre_sorts_modifiee.emit()
 	Personnage.barre_objets_modifiee.emit()
+	# réputation : restaurée depuis la sauvegarde serveur en multi
+	if d.has("reputation"):
+		Reputation.deserialiser(d["reputation"])
 
 # ============================================================
 #  ACCUEIL ET PRÉFÉRENCES DU CLIENT

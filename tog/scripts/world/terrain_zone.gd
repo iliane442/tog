@@ -19,6 +19,7 @@ const SHADER_SOL := preload("res://assets/shaders/terrain_zone.gdshader")
 @export var plan: PackedStringArray
 @export var souterrain := false
 @export var littoral := false
+@export var marge_mer := 0.0
 @export var emprises_decors: Array[Rect2i] = []
 @export var shader_terrain: Shader = SHADER_SOL
 @export var illustration: Texture2D
@@ -146,4 +147,4 @@ func _draw() -> void:
 	if illustration != null:
 		draw_texture_rect(illustration, cadre, false)
 	else:
-		draw_rect(cadre, Color.WHITE)
+		draw_rect(cadre.grow(marge_mer), Color.WHITE)

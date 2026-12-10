@@ -16,7 +16,7 @@ const CLIC_EXPLORATION := preload("res://scripts/world/clic_exploration.gd")
 var _disponible := true
 
 func _ready() -> void:
-	if objet != "":
+	if objet != "" or quete != "":
 		add_to_group("entites_minicarte")
 	var action := "Lire · "
 	if objet != "":
@@ -28,6 +28,15 @@ func _ready() -> void:
 
 func repere_minicarte() -> Dictionary:
 	if not _disponible:
+		return {}
+	# un point lié à une quête en cours est l'endroit où aller (sauf si
+	# la quête est déjà prête à être rendue ailleurs)
+	if quete != "" and QuestManager.quetes_actives.has(quete) \
+			and not QuestManager.est_prete(quete) and QuestManager.quetes.has(quete):
+		var role := "Parler · " if interlocuteur else "Quête · "
+		return {"categorie": "objectif", "nom": titre,
+			"role": role + str(QuestManager.quetes[quete]["titre"])}
+	if objet == "":
 		return {}
 	return {"categorie": "ressources", "nom": titre, "role": "À récolter"}
 

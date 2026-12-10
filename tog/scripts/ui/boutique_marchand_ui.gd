@@ -46,12 +46,13 @@ func _ready() -> void:
 	btn_vendre.toggled.connect(_on_onglet_vendre)
 	btn_tout_vendre.pressed.connect(_tout_vendre)
 
-func ouvrir(nom_marchand: String = "Marchand Ambulant") -> void:
+func ouvrir(nom_marchand: String = "Marchand Ambulant", profession_id: int = 0) -> void:
 	titre.text = nom_marchand
-	_charger_catalogue()
+	_charger_catalogue(profession_id)
 	fenetre.visible = true
+	btn_acheter.set_pressed_no_signal(true)
+	btn_vendre.set_pressed_no_signal(false)
 	_afficher_achat()
-	_rafraichir()
 	get_tree().paused = true
 	recherche.grab_focus()
 
@@ -85,19 +86,34 @@ func _afficher_vente() -> void:
 	panneau_vendre.visible = true
 	_rafraichir_vente()
 
-# tout le catalogue vendable : items actifs avec un prix positif
-func _charger_catalogue() -> void:
-	_catalogue = []
+func _charger_catalogue(profession_id: int) -> void:
+	_catalogue.clear()
+	var filtre := ""
+	var tri := "type, base_price, id"
+	if profession_id > 0:
+		filtre = (
+			" AND id IN (SELECT ing.ingredient_id FROM item_craft_ingredients ing"
+			+ " JOIN items composant ON composant.id = ing.ingredient_id"
+			+ " JOIN crafts c ON c.result_item_id = ing.item_id"
+			+ " WHERE c.is_active = 1 AND c.profession_id = %d"
+			+ " AND (composant.type = 'ressource'"
+			+ " OR (composant.type = 'consumable' AND c.required_profession_level <= 10))"
+			+ " UNION SELECT result_item_id FROM crafts"
+			+ " WHERE is_active = 1 AND profession_id = %d AND required_profession_level <= 5)"
+		) % [profession_id, profession_id]
+		tri = "base_price, id"
 	for ligne in BaseDonnees.lire(
 		"SELECT id, name, base_price FROM items"
-		+ " WHERE is_active = 1 AND base_price > 0"
-		+ " ORDER BY type, base_price, id;"):
+		+ " WHERE is_active = 1 AND base_price > 0" + filtre
+		+ " ORDER BY " + tri + ";"):
 		_catalogue.append({
 			"id": str(ligne["id"]),
 			"nom": str(ligne["name"]),
 			"prix": int(ligne["base_price"]),
 		})
 
+	if profession_id > 0:
+		return
 	for port: String in MARITIME.voisins(MARITIME.identifiant(Navires.port_courant())):
 		for est_eternel: bool in [false, true]:
 			var id := MARITIME.eternel(port) if est_eternel else MARITIME.carte(port)

@@ -12,8 +12,9 @@ const CATEGORIES := {
 	"marchands": {"libelle": "Marchands", "symbole": "B", "couleur": Color("#76deb2"), "rayon": 6.0},
 	"quetes": {"libelle": "Quêtes", "symbole": "!", "couleur": Color("#ffda74"), "rayon": 6.0},
 	"validation": {"libelle": "À valider", "symbole": "✓", "couleur": Color("#8ce99a"), "rayon": 6.0},
+	"objectif": {"libelle": "Objectifs de quête", "symbole": "◎", "couleur": Color("#ffa94d"), "rayon": 6.5},
 }
-const ORDRE_LEGENDE := ["validation", "quetes", "marchands", "pnj", "ennemis", "voyages", "ressources", "butin", "joueurs"]
+const ORDRE_LEGENDE := ["objectif", "validation", "quetes", "marchands", "pnj", "ennemis", "voyages", "ressources", "butin", "joueurs"]
 const CONTOUR := Color("#231b18")
 const INTERVALLE_ACTUALISATION := 0.12
 const SCRIPT_CARTE_AGRANDIE := preload("res://scripts/world/carte_agrandie.gd")
@@ -114,6 +115,8 @@ func _basculer_filtre(visible_sur_carte: bool, categorie: String, bouton: Button
 	_actualiser_marqueurs()
 
 func _actualiser_marqueurs() -> void:
+	if not is_inside_tree():
+		return
 	var par_categorie := {}
 	for categorie in CATEGORIES:
 		par_categorie[categorie] = []

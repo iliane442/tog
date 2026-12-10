@@ -4,6 +4,7 @@ extends Node
 const CHEMIN_PERSO := "user://perso.cfg"
 const SORTS_CLASSE := preload("res://scripts/combat/sorts_classe.gd")
 const POUVOIRS_FRUIT := preload("res://scripts/combat/pouvoirs_fruit.gd")
+const VISUEL_JOUEUR := preload("res://scripts/visuel_joueur.gd")
 
 var nom: String = "Héros"
 var niveau: int = 1
@@ -442,7 +443,8 @@ func portrait_visuel(prefixe: String) -> AtlasTexture:
 	var planche := load(chemin) as Texture2D
 	var portrait := AtlasTexture.new()
 	portrait.atlas = planche
-	portrait.region = Rect2(Vector2.ZERO, planche.get_size() / Vector2(4.0, 4.0))
+	portrait.region = Rect2(Vector2.ZERO,
+		planche.get_size() / Vector2(VISUEL_JOUEUR.COLONNES_REPOS, VISUEL_JOUEUR.RANGS))
 	portrait.filter_clip = true
 	return portrait
 
@@ -1379,8 +1381,8 @@ func objet_ameliorable(id_objet: String) -> bool:
 # engage le prochain niveau d'amélioration ; renvoie un message
 # d'explication en cas de refus, "" si l'atelier a travaillé
 func ameliorer_objet(id_objet: String) -> String:
-	if not a_portee_poste_navire("atelier"):
-		return "Approche-toi de l’établi de la Lanterne."
+	if not a_portee_atelier(metier_perso()):
+		return "Approche-toi d’un établi de ton métier."
 	if int(Inventaire.objets.get(id_objet, 0)) <= 0:
 		return "Tu ne possèdes pas cet objet."
 	if not objet_ameliorable(id_objet):
@@ -2169,11 +2171,18 @@ func verifier_recette(id_recette: String) -> String:
 			return "Ingrédient manquant : %s" % Inventaire.nom_objet(ing["id"])
 	return ""
 
-# fabrique l'objet de la recette : consomme Berry et ingrédients,
-# ajoute le résultat à l'inventaire et donne l'XP de métier
-func a_portee_recette(id_recette: String) -> bool:
-	return a_portee_poste_navire("atelier") or (id_recette.begins_with("navigation/") and a_portee_poste_navire("cartes"))
+func a_portee_atelier(id_profession: String) -> bool:
+	if a_portee_poste_navire("atelier"):
+		return true
+	var scene := get_tree().current_scene
+	return scene != null and scene.has_method("a_portee_etabli_metier") \
+		and scene.a_portee_etabli_metier(id_profession)
 
+func a_portee_recette(id_recette: String) -> bool:
+	return a_portee_atelier(str(recette(id_recette).get("profession", ""))) \
+		or (id_recette.begins_with("navigation/") and a_portee_poste_navire("cartes"))
+
+# Consomme les ingrédients et les Berry, puis ajoute le produit et l'XP.
 func artisaner(id_recette: String) -> bool:
 	if not a_portee_recette(id_recette) or verifier_recette(id_recette) != "":
 		return false

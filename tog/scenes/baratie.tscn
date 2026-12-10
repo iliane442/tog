@@ -101,9 +101,9 @@ position = Vector2(1696, 736)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 111.0
-chain_quetes = Array[String](["trm_c4_baratie"])
+chain_quetes = Array[String](["trm_c4_krieg", "c4_zeff"])
 nom_affiche = "Zeff"
-paroles = "J'ai vu la carte entière, une nuit, entre deux vagues. Je n'ai plus jamais eu faim depuis. Et je n'ai plus jamais eu faim non plus, tu vois ? Assieds-toi, marmaille. La mer ne paie pas en pièces, elle paie en souvenirs — et j'ai déjà tout pris."
+paroles = "Ici, personne ne meurt de faim. Même un ennemi. Cette règle vaut plus que n'importe quel trésor. Si Don Krieg revient avec sa flotte, défends les pontons."
 
 [node name="Sprite2D" type="Sprite2D" parent="Zeff"]
 position = Vector2(0, -48)
@@ -132,9 +132,9 @@ position = Vector2(2080, 736)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 111.0
-chain_quetes = Array[String](["baratie_galopins", "baratie_epices"])
+chain_quetes = Array[String](["c4_pontons"])
 nom_affiche = "Carne"
-paroles = "La cuisine est sacrée, le ponton aussi. Trois hommes de Krieg réclament du vin à crédit et notre poivre dort à même les planches. Un coup de main et le Baratie saura te remercier."
+paroles = "Trois hommes de Krieg réclament du vin à crédit sur le ponton est. Le poivre du Baratie dort à même les planches. Un coup de main, et on te remercie."
 
 [node name="Sprite2D" type="Sprite2D" parent="Carne"]
 position = Vector2(0, -48)

@@ -89,6 +89,7 @@ func preparer(sol: TileMapLayer, _falaises: TileMapLayer, paysage: Node2D) -> vo
 		_peindre_carte(carte, _contour_surface(cellule, dalle, contour), couleur)
 		if dalle.z != Relief.MESA:
 			_bloquer_bords_de_terrasse(carte, cellule, dalle.x, contour)
+	_peindre_eau_carte(carte)
 	for escalier in escaliers:
 		_peindre_escalier(carte, escalier)
 	for quai in quais:

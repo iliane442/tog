@@ -92,8 +92,12 @@ func _ready() -> void:
 	_construire_barre_objets()
 	QuestManager.quete_acceptee.connect(maj_quete)
 	QuestManager.quete_progressee.connect(maj_quete)
+	QuestManager.quete_etape_changee.connect(maj_quete)
 	QuestManager.quete_abandonnee.connect(maj_quete)
 	QuestManager.quete_terminee.connect(maj_quete)
+	Reputation.prime_changee.connect(maj_stats)
+	Reputation.titre_equipe_change.connect(maj_stats)
+	Reputation.hostilite_changee.connect(maj_stats)
 	maj()
 	maj_barre_sorts()
 	maj_quete()
@@ -144,10 +148,13 @@ func maj() -> void:
 		barre_bouclier.max_value = maxi(Personnage.vie_max, 1)
 		barre_bouclier.value = mini(points_bouclier, maxi(Personnage.vie_max, 1))
 		label_bouclier.text = "%d pts" % points_bouclier
-	label_nom.text = "%s - Niv. %d" % [Personnage.nom, Personnage.niveau]
+	label_nom.text = "%s [%s] - Niv. %d" % [Personnage.nom, Reputation.titre_equipe, Personnage.niveau]
 	label_vie.text = "%d / %d" % [Personnage.vie, Personnage.vie_max]
 	label_xp.text = "%d / %d XP" % [Personnage.xp, Personnage.xp_prochain_niveau()]
-	label_berry.text = "%s Berry" % _formater_nombre(Personnage.berry)
+	var prime_txt := ""
+	if Reputation.prime > 0:
+		prime_txt = " | Prime: %s" % _formater_nombre(Reputation.prime)
+	label_berry.text = "%s Berry%s" % [_formater_nombre(Personnage.berry), prime_txt]
 
 func maj_quete(_quest_id: String = "") -> void:
 	var ids_actifs: Array = QuestManager.quetes_actives.keys()
@@ -157,10 +164,18 @@ func maj_quete(_quest_id: String = "") -> void:
 		return
 	var id_quete: String = str(ids_actifs[0])
 	var quete: Dictionary = QuestManager.quetes.get(id_quete, {})
-	var objectif: int = maxi(int(quete.get("objectif", 1)), 1)
-	var progression: int = int(QuestManager.quetes_actives.get(id_quete, 0))
+	var nb_etapes: int = QuestManager.nombre_etapes(id_quete)
+	var etape: int = QuestManager.etape_actuelle(id_quete)
 	label_quete.text = str(quete.get("titre", "Quête"))
-	label_progression_quete.text = "%d / %d - %s" % [progression, objectif, str(quete.get("description", ""))]
+	if QuestManager.est_prete(id_quete):
+		label_progression_quete.text = "Prête à être validée ! - %s" % str(quete.get("description", ""))
+	elif nb_etapes > 1:
+		var texte := QuestManager.texte_etape(id_quete)
+		label_progression_quete.text = "Étape %d/%d : %s" % [etape + 1, nb_etapes, texte]
+	else:
+		var obj: int = QuestManager.objectif_etape(id_quete)
+		var prog: int = QuestManager.progression_etape(id_quete)
+		label_progression_quete.text = "%d / %d - %s" % [prog, obj, str(quete.get("description", ""))]
 
 func _animer_valeur(barre: ProgressBar, valeur: float, vie: bool) -> void:
 	var animation: Tween = _tween_vie if vie else _tween_xp

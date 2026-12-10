@@ -28,6 +28,7 @@ CartesTresor="*res://scripts/autoloads/cartes_tresor.gd"
 Touches="*res://scripts/autoloads/touches.gd"
 Reseau="*res://scripts/autoloads/reseau.gd"
 Navires="*res://scripts/autoloads/navires.gd"
+Reputation="*res://scripts/autoloads/reputation.gd"
 
 [display]
 

@@ -88,9 +88,9 @@ position = Vector2(1504, 1888)
 script = ExtResource("pnj")
 largeur_zone_clic = 88.0
 hauteur_zone_clic = 120.0
-chain_quetes = Array[String](["shells_patrouille", "shells_morgan"])
+chain_quetes = Array[String](["c1_coby", "c1_documents"])
 nom_affiche = "Coby"
-paroles = "La patrouille de Morgan rôde sur l’esplanade. Repousse-la d’abord. Morgan s’est retranché dans la base derrière le rempart. Il faudra passer la garnison pour le trouver dans sa salle de commandement."
+paroles = "Morgan bloque les commerces aux étrangers, tu as vu ? Je voudrais dénoncer ses abus, mais je ne sais pas si je dois le faire publiquement... Aide-moi à décider, tu as l’air de quelqu’un de juste."
 
 [node name="Sprite2D" type="Sprite2D" parent="Coby"]
 position = Vector2(0, -55)
@@ -120,9 +120,9 @@ position = Vector2(2528, 2144)
 script = ExtResource("pnj")
 largeur_zone_clic = 88.0
 hauteur_zone_clic = 120.0
-chain_quetes = Array[String](["shells_panneaux", "shells_ravitaillement"])
+chain_quetes = Array[String](["shells_ravitaillement"])
 nom_affiche = "Lise du marché"
-paroles = "Bienvenue à Shells Town, marin. Les panneaux du quai, de la place et de l'esplanade te remettront le nord. Et si tu descends au port : trois caisses de ravitaillement attendent d'être embarquées — Morgan les réclame, mais je connais un meilleur usage."
+paroles = "Morgan prend le fer des artisans pour sa statue. Si tu vas au chantier au nord, sabotage les fondations — on rendra le fer aux pauvres."
 
 [node name="Sprite2D" type="Sprite2D" parent="Lise"]
 position = Vector2(0, -55)

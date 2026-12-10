@@ -73,9 +73,9 @@ position = Vector2(5132.800, 921.600)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 111.0
-chain_quetes = Array[String](["trm_c4_bouteille", "trm_c4_arlong", "trm_c4_compteuse", "trm_c4_sel"])
+chain_quetes = Array[String](["c5_jardin"])
 nom_affiche = "Nojiko"
-paroles = "Ma mère disait que la mer reprend toujours ce qu'on lui prend. Elle a laissé une bouteille scellée « pour le jour où quelqu'un viendrait avec l'Aiguille ». Le jardin est derrière la maison. Descend la racine de mandarine — et fais attention : même les cartes ont des créanciers, ici."
+paroles = "Ma mère a laissé une bouteille scellée dans le jardin de mandariniers, derrière la maison. Va voir — et fais attention, même les cartes ont des créanciers ici."
 
 [node name="Sprite2D" type="Sprite2D" parent="Nojiko"]
 position = Vector2(0, -48)
@@ -104,9 +104,9 @@ position = Vector2(4976.000, 2960.000)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 111.0
-chain_quetes = Array[String](["coco_panneaux", "coco_patrouille"])
+chain_quetes = Array[String](["c5_entrainement", "c5_loyaute"])
 nom_affiche = "Genzo"
-paroles = "Je suis le shérif de Coco. Les panneaux indiquent les chemins que les hommes d'Arlong surveillent : le quai, la route et le mur du parc. Nojiko saura te dire ce que nous avons caché pour protéger le village."
+paroles = "Je suis le shérif de Coco. Arlong rackette le village avec la bénédiction de la Marine — le capitaine Nezumi ferme les yeux. Si tu veux que le village se défende seul, entraîne les hommes : il leur faut des armes et de la nourriture."
 
 [node name="Sprite2D" type="Sprite2D" parent="Genzo"]
 position = Vector2(0, -48)
@@ -137,7 +137,7 @@ largeur_zone_clic = 86.0
 hauteur_zone_clic = 111.0
 chain_quetes = Array[String](["coco_mandarines"])
 nom_affiche = "Dr Nako"
-paroles = "Ces mandarines de l'orangeraie de Bellemère aideront mes patients à reprendre des forces. J'en ai repéré sur la terrasse, dans la clairière du sud et en contrebas de la grille."
+paroles = "Ces mandarines de l'orangeraie de Bellemère aideront mes patients. J'en ai repéré sur la terrasse et dans la clairière du sud."
 
 [node name="Sprite2D" type="Sprite2D" parent="Lina"]
 position = Vector2(0, -48)

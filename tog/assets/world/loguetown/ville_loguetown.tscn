@@ -1,0 +1,1015 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/alabasta/nanohana/phare.png" id="Phare"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/isometrique/fontaine.png" id="Fontaine"]
+[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/lanterne_de_quai.png" id="Fanal"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/nature/rochers_calcaires.png" id="Rocher"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/nature/feuillu_cotier.png" id="Arbre"]
+[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-tonneaux.png" id="Barils"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/port/caisses.png" id="Caisses"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/decors/ferry.png" id="Ferry"]
+[ext_resource type="Texture2D" path="res://assets/world/alabasta/nanohana/voilier.png" id="Voilier"]
+[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/borne_amarrage.png" id="Borne"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/volumes/immeuble_a_arcades_v2.tres" id="ImmeubleAArcades"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/volumes/maison_de_carrefour_v2.tres" id="MaisonDeCarrefour"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/volumes/taverne_des_quais_v2.tres" id="TaverneDesQuais"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/volumes/entrepot_du_bassin_v2.tres" id="EntrepotDuBassin"]
+
+[node name="VilleLoguetown" type="Node2D"]
+texture_filter = 1
+
+[node name="BassinDesEntrepots" type="Node2D" parent="."]
+
+[node name="MaisonDeCarrefour1" type="Sprite2D" parent="BassinDesEntrepots"]
+position = Vector2(3584, 1792)
+rotation = -0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = 0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(33, -291)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-3, -4, 3, 4)
+
+[node name="EntrepotDuBassin1" type="Sprite2D" parent="BassinDesEntrepots"]
+position = Vector2(3392, 2240)
+rotation = -0.189708
+scale = Vector2(0.69002, 0.81607)
+skew = 0.189708
+texture = ExtResource("EntrepotDuBassin")
+offset = Vector2(22, -290.5)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -4, 4, 4)
+
+[node name="MaisonDeCarrefour2" type="Sprite2D" parent="BassinDesEntrepots"]
+position = Vector2(3392, 2432)
+rotation = 0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = -0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(-33, -291)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -3, 4, 3)
+
+[node name="FaubourgDuPhare" type="Node2D" parent="."]
+
+[node name="ImmeubleAArcades1" type="Sprite2D" parent="FaubourgDuPhare"]
+position = Vector2(-896, -256)
+rotation = -0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = 0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(52, -304.5)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-3, -5, 3, 5)
+
+[node name="MaisonDeCarrefour1" type="Sprite2D" parent="FaubourgDuPhare"]
+position = Vector2(64, 448)
+rotation = 0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = -0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(-33, -291)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -3, 4, 3)
+
+[node name="TaverneDesQuais1" type="Sprite2D" parent="FaubourgDuPhare"]
+position = Vector2(256, 1152)
+rotation = 0.198919
+scale = Vector2(0.73719, 0.78806)
+skew = -0.198919
+texture = ExtResource("TaverneDesQuais")
+offset = Vector2(-7.5, -293)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-5, -4, 5, 4)
+
+[node name="ImmeubleAArcades3" type="Sprite2D" parent="FaubourgDuPhare"]
+position = Vector2(-960, 1152)
+rotation = 0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = -0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(-52, -304.5)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-5, -3, 5, 3)
+
+[node name="MaisonDeCarrefour2" type="Sprite2D" parent="FaubourgDuPhare"]
+position = Vector2(-1024, 1728)
+rotation = -0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = 0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(33, -291)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-3, -4, 3, 4)
+
+[node name="ImmeubleAArcades4" type="Sprite2D" parent="FaubourgDuPhare"]
+position = Vector2(192, 1792)
+rotation = 0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = -0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(-52, -304.5)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-5, -3, 5, 3)
+
+[node name="MaisonDeCarrefour3" type="Sprite2D" parent="FaubourgDuPhare"]
+position = Vector2(768, 1856)
+rotation = 0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = -0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(-33, -291)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -3, 4, 3)
+
+[node name="MaisonDeCarrefour4" type="Sprite2D" parent="FaubourgDuPhare"]
+position = Vector2(640, 2240)
+rotation = -0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = 0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(33, -291)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-3, -4, 3, 4)
+
+[node name="TaverneDesQuais3" type="Sprite2D" parent="FaubourgDuPhare"]
+position = Vector2(192, 2496)
+rotation = -0.198919
+scale = Vector2(0.73719, 0.78806)
+skew = 0.198919
+texture = ExtResource("TaverneDesQuais")
+offset = Vector2(7.5, -293)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -5, 4, 5)
+
+[node name="TaverneDesQuais4" type="Sprite2D" parent="FaubourgDuPhare"]
+position = Vector2(704, 2624)
+rotation = -0.198919
+scale = Vector2(0.73719, 0.78806)
+skew = 0.198919
+texture = ExtResource("TaverneDesQuais")
+offset = Vector2(7.5, -293)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -5, 4, 5)
+
+[node name="ImmeubleAArcades6" type="Sprite2D" parent="FaubourgDuPhare"]
+position = Vector2(192, 2688)
+rotation = 0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = -0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(-52, -304.5)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-5, -3, 5, 3)
+
+[node name="QuartierDeLaMarine" type="Node2D" parent="."]
+
+[node name="EntrepotDuBassin1" type="Sprite2D" parent="QuartierDeLaMarine"]
+position = Vector2(3200, -384)
+rotation = 0.189708
+scale = Vector2(0.69002, 0.81607)
+skew = -0.189708
+texture = ExtResource("EntrepotDuBassin")
+offset = Vector2(-22, -290.5)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -4, 4, 4)
+
+[node name="MaisonDeCarrefour1" type="Sprite2D" parent="QuartierDeLaMarine"]
+position = Vector2(2880, 192)
+rotation = -0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = 0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(33, -291)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-3, -4, 3, 4)
+
+[node name="MaisonDeCarrefour2" type="Sprite2D" parent="QuartierDeLaMarine"]
+position = Vector2(3968, 512)
+rotation = 0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = -0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(-33, -291)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -3, 4, 3)
+
+[node name="ImmeubleAArcades2" type="Sprite2D" parent="QuartierDeLaMarine"]
+position = Vector2(4032, 1152)
+rotation = 0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = -0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(-52, -304.5)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-5, -3, 5, 3)
+
+[node name="EntrepotDuBassin3" type="Sprite2D" parent="QuartierDeLaMarine"]
+position = Vector2(3392, 1728)
+rotation = 0.189708
+scale = Vector2(0.69002, 0.81607)
+skew = -0.189708
+texture = ExtResource("EntrepotDuBassin")
+offset = Vector2(-22, -290.5)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -4, 4, 4)
+
+[node name="ImmeubleAArcades3" type="Sprite2D" parent="QuartierDeLaMarine"]
+position = Vector2(3904, 1984)
+rotation = -0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = 0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(52, -304.5)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-3, -5, 3, 5)
+
+[node name="RuellesDuCentre" type="Node2D" parent="."]
+
+[node name="ImmeubleAArcades1" type="Sprite2D" parent="RuellesDuCentre"]
+position = Vector2(2240, 2048)
+rotation = -0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = 0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(52, -304.5)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-3, -5, 3, 5)
+
+[node name="MaisonDeCarrefour1" type="Sprite2D" parent="RuellesDuCentre"]
+position = Vector2(2432, 2496)
+rotation = -0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = 0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(33, -291)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-3, -4, 3, 4)
+
+[node name="VilleHaute" type="Node2D" parent="."]
+
+[node name="ImmeubleAArcades1" type="Sprite2D" parent="VilleHaute"]
+position = Vector2(320, -896)
+rotation = -0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = 0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(52, -304.5)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-3, -5, 3, 5)
+
+[node name="ImmeubleAArcades2" type="Sprite2D" parent="VilleHaute"]
+position = Vector2(1536, -1024)
+rotation = 0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = -0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(-52, -304.5)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-5, -3, 5, 3)
+
+[node name="MaisonDeCarrefour1" type="Sprite2D" parent="VilleHaute"]
+position = Vector2(2944, -960)
+rotation = 0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = -0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(-33, -291)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -3, 4, 3)
+
+[node name="ImmeubleAArcades3" type="Sprite2D" parent="VilleHaute"]
+position = Vector2(-128, -896)
+rotation = 0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = -0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(-52, -304.5)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-5, -3, 5, 3)
+
+[node name="ImmeubleAArcades4" type="Sprite2D" parent="VilleHaute"]
+position = Vector2(2304, -896)
+rotation = 0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = -0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(-52, -304.5)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-5, -3, 5, 3)
+
+[node name="MaisonDeCarrefour3" type="Sprite2D" parent="VilleHaute"]
+position = Vector2(-64, -384)
+rotation = 0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = -0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(-33, -291)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -3, 4, 3)
+
+[node name="ImmeubleAArcades5" type="Sprite2D" parent="VilleHaute"]
+position = Vector2(320, -384)
+rotation = 0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = -0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(-52, -304.5)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-5, -3, 5, 3)
+
+[node name="MaisonDeCarrefour4" type="Sprite2D" parent="VilleHaute"]
+position = Vector2(896, -384)
+rotation = 0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = -0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(-33, -291)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -3, 4, 3)
+
+[node name="MaisonDeCarrefour5" type="Sprite2D" parent="VilleHaute"]
+position = Vector2(896, 192)
+rotation = -0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = 0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(33, -291)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-3, -4, 3, 4)
+
+[node name="MaisonDeCarrefour6" type="Sprite2D" parent="VilleHaute"]
+position = Vector2(1344, 192)
+rotation = -0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = 0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(33, -291)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-3, -4, 3, 4)
+
+[node name="MaisonDeCarrefour7" type="Sprite2D" parent="VilleHaute"]
+position = Vector2(2176, 256)
+rotation = -0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = 0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(33, -291)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-3, -4, 3, 4)
+
+[node name="ImmeubleAArcades7" type="Sprite2D" parent="VilleHaute"]
+position = Vector2(256, 448)
+rotation = -0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = 0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(52, -304.5)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-3, -5, 3, 5)
+
+[node name="Monuments" type="Node2D" parent="."]
+
+[node name="PhareDuDepart" type="Sprite2D" parent="Monuments"]
+position = Vector2(576, 896)
+rotation = -0.034790
+scale = Vector2(0.79048, 0.99022)
+skew = 0.034790
+texture = ExtResource("Phare")
+offset = Vector2(11.5, -244)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-1, -2, 1, 2)
+
+[node name="FontaineDesCiternes" type="Sprite2D" parent="Monuments"]
+position = Vector2(1760, -544)
+texture = ExtResource("Fontaine")
+offset = Vector2(0, -160)
+scale = Vector2(0.880, 0.880)
+metadata/emprise_urbaine = Rect2i(-1, -1, 1, 1)
+
+[node name="FontaineDesHalles" type="Sprite2D" parent="Monuments"]
+position = Vector2(3616, 2272)
+texture = ExtResource("Fontaine")
+offset = Vector2(0, -160)
+scale = Vector2(0.630, 0.630)
+metadata/emprise_urbaine = Rect2i(-1, -1, 1, 1)
+
+[node name="FontaineDuFaubourg" type="Sprite2D" parent="Monuments"]
+position = Vector2(-544, 928)
+texture = ExtResource("Fontaine")
+offset = Vector2(0, -160)
+scale = Vector2(0.630, 0.630)
+metadata/emprise_urbaine = Rect2i(-1, -1, 1, 1)
+
+[node name="Mobilier" type="Node2D" parent="."]
+
+[node name="Fanal1" type="Sprite2D" parent="Mobilier"]
+position = Vector2(480, -288)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal2" type="Sprite2D" parent="Mobilier"]
+position = Vector2(1632, -288)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal3" type="Sprite2D" parent="Mobilier"]
+position = Vector2(2272, 544)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal4" type="Sprite2D" parent="Mobilier"]
+position = Vector2(2528, 1120)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal5" type="Sprite2D" parent="Mobilier"]
+position = Vector2(1120, 1504)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal6" type="Sprite2D" parent="Mobilier"]
+position = Vector2(1632, 1824)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal7" type="Sprite2D" parent="Mobilier"]
+position = Vector2(1760, 1952)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal8" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-352, 480)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal9" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-864, 1120)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal10" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-352, 1696)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal11" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-288, 2656)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal12" type="Sprite2D" parent="Mobilier"]
+position = Vector2(416, 2784)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal13" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3040, 1760)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal14" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3680, 2400)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal15" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3232, 3040)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal16" type="Sprite2D" parent="Mobilier"]
+position = Vector2(1056, -864)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal17" type="Sprite2D" parent="Mobilier"]
+position = Vector2(2336, -928)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal18" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3808, 800)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal19" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3872, 1952)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal20" type="Sprite2D" parent="Mobilier"]
+position = Vector2(2016, -544)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal21" type="Sprite2D" parent="Mobilier"]
+position = Vector2(1504, -672)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal22" type="Sprite2D" parent="Mobilier"]
+position = Vector2(736, -800)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal23" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-800, -544)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Fanal24" type="Sprite2D" parent="Mobilier"]
+position = Vector2(416, 1440)
+texture = ExtResource("Fanal")
+offset = Vector2(0, -67)
+scale = Vector2(0.800, 0.800)
+
+[node name="Roche1" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-1312, 864)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.553, 0.553)
+
+[node name="Roche2" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-1248, 480)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.593, 0.593)
+flip_h = true
+
+[node name="Roche3" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-1376, 96)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.569, 0.569)
+
+[node name="Roche4" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-1248, -224)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.452, 0.452)
+flip_h = true
+
+[node name="Roche5" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-1120, -544)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.525, 0.525)
+
+[node name="Roche6" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-928, -864)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.530, 0.530)
+flip_h = true
+
+[node name="Roche7" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-608, -1056)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.453, 0.453)
+
+[node name="Roche8" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-288, -1184)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.553, 0.553)
+flip_h = true
+
+[node name="Roche9" type="Sprite2D" parent="Mobilier"]
+position = Vector2(96, -1312)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.450, 0.450)
+
+[node name="Roche10" type="Sprite2D" parent="Mobilier"]
+position = Vector2(480, -1376)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.493, 0.493)
+flip_h = true
+
+[node name="Roche11" type="Sprite2D" parent="Mobilier"]
+position = Vector2(864, -1248)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.478, 0.478)
+
+[node name="Roche12" type="Sprite2D" parent="Mobilier"]
+position = Vector2(1312, -1248)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.360, 0.360)
+flip_h = true
+
+[node name="Roche13" type="Sprite2D" parent="Mobilier"]
+position = Vector2(1760, -1248)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.502, 0.502)
+
+[node name="Roche14" type="Sprite2D" parent="Mobilier"]
+position = Vector2(2144, -1184)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.522, 0.522)
+flip_h = true
+
+[node name="Roche15" type="Sprite2D" parent="Mobilier"]
+position = Vector2(2528, -1120)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.524, 0.524)
+
+[node name="Roche16" type="Sprite2D" parent="Mobilier"]
+position = Vector2(2912, -1184)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.545, 0.545)
+flip_h = true
+
+[node name="Roche17" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3232, -992)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.629, 0.629)
+
+[node name="Roche18" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3552, -864)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.527, 0.527)
+flip_h = true
+
+[node name="Roche19" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3808, -672)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.492, 0.492)
+
+[node name="Roche20" type="Sprite2D" parent="Mobilier"]
+position = Vector2(4000, -416)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.574, 0.574)
+flip_h = true
+
+[node name="Roche21" type="Sprite2D" parent="Mobilier"]
+position = Vector2(4128, -96)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.474, 0.474)
+
+[node name="Roche22" type="Sprite2D" parent="Mobilier"]
+position = Vector2(4064, 288)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.453, 0.453)
+flip_h = true
+
+[node name="Roche23" type="Sprite2D" parent="Mobilier"]
+position = Vector2(4192, 672)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.519, 0.519)
+
+[node name="Roche24" type="Sprite2D" parent="Mobilier"]
+position = Vector2(4320, 1056)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.566, 0.566)
+flip_h = true
+
+[node name="Roche25" type="Sprite2D" parent="Mobilier"]
+position = Vector2(4192, 2080)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.424, 0.424)
+
+[node name="Roche26" type="Sprite2D" parent="Mobilier"]
+position = Vector2(4192, 2528)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.567, 0.567)
+flip_h = true
+
+[node name="Roche27" type="Sprite2D" parent="Mobilier"]
+position = Vector2(4000, 2784)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.465, 0.465)
+
+[node name="Roche28" type="Sprite2D" parent="Mobilier"]
+position = Vector2(2592, 2784)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.387, 0.387)
+flip_h = true
+
+[node name="Roche29" type="Sprite2D" parent="Mobilier"]
+position = Vector2(2272, 2592)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.513, 0.513)
+
+[node name="Roche30" type="Sprite2D" parent="Mobilier"]
+position = Vector2(992, 2336)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.426, 0.426)
+flip_h = true
+
+[node name="Roche31" type="Sprite2D" parent="Mobilier"]
+position = Vector2(800, 2656)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.569, 0.569)
+
+[node name="Roche32" type="Sprite2D" parent="Mobilier"]
+position = Vector2(544, 2848)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.464, 0.464)
+flip_h = true
+
+[node name="Roche33" type="Sprite2D" parent="Mobilier"]
+position = Vector2(224, 2976)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.411, 0.411)
+
+[node name="Roche34" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-224, 2976)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.417, 0.417)
+flip_h = true
+
+[node name="Roche35" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-544, 2784)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.602, 0.602)
+
+[node name="Roche36" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-1184, 2016)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.586, 0.586)
+flip_h = true
+
+[node name="Roche37" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-1312, 1632)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.360, 0.360)
+
+[node name="Roche38" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-1376, 1248)
+texture = ExtResource("Rocher")
+offset = Vector2(0, -125)
+scale = Vector2(0.487, 0.487)
+flip_h = true
+
+[node name="Arbre2_1" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-1120, 928)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.503, 0.503)
+flip_h = true
+
+[node name="Arbre2_2" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-1056, 928)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.565, 0.565)
+flip_h = true
+
+[node name="Arbre3_1" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-800, 1696)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.567, 0.567)
+
+[node name="Arbre3_2" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-736, 1696)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.474, 0.474)
+
+[node name="Arbre4_1" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-736, 2336)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.468, 0.468)
+flip_h = true
+
+[node name="Arbre4_2" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-672, 2336)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.560, 0.560)
+flip_h = true
+
+[node name="Arbre5_1" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-480, -480)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.487, 0.487)
+
+[node name="Arbre5_2" type="Sprite2D" parent="Mobilier"]
+position = Vector2(-416, -480)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.578, 0.578)
+
+[node name="Arbre6_1" type="Sprite2D" parent="Mobilier"]
+position = Vector2(32, -1120)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.637, 0.637)
+flip_h = true
+
+[node name="Arbre6_2" type="Sprite2D" parent="Mobilier"]
+position = Vector2(96, -1120)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.454, 0.454)
+flip_h = true
+
+[node name="Arbre7_1" type="Sprite2D" parent="Mobilier"]
+position = Vector2(800, -1120)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.664, 0.664)
+
+[node name="Arbre7_2" type="Sprite2D" parent="Mobilier"]
+position = Vector2(864, -1120)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.563, 0.563)
+
+[node name="Arbre9_1" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3360, -544)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.596, 0.596)
+
+[node name="Arbre9_2" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3424, -544)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.508, 0.508)
+
+[node name="Arbre10_1" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3936, -352)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.575, 0.575)
+flip_h = true
+
+[node name="Arbre10_2" type="Sprite2D" parent="Mobilier"]
+position = Vector2(4000, -352)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.603, 0.603)
+flip_h = true
+
+[node name="Arbre12_1" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3872, 864)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.635, 0.635)
+flip_h = true
+
+[node name="Arbre12_2" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3936, 864)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.622, 0.622)
+flip_h = true
+
+[node name="Arbre14_2" type="Sprite2D" parent="Mobilier"]
+position = Vector2(2144, 2144)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.477, 0.477)
+flip_h = true
+
+[node name="Arbre15_1" type="Sprite2D" parent="Mobilier"]
+position = Vector2(1056, 2144)
+texture = ExtResource("Arbre")
+offset = Vector2(0, -142)
+scale = Vector2(0.473, 0.473)
+
+[node name="Crates7" type="Sprite2D" parent="Mobilier"]
+position = Vector2(4192, 2016)
+texture = ExtResource("Caisses")
+offset = Vector2(0, -61.5)
+scale = Vector2(0.580, 0.580)
+
+[node name="Barils7" type="Sprite2D" parent="Mobilier"]
+position = Vector2(4224, 2048)
+texture = ExtResource("Barils")
+offset = Vector2(0, -32)
+scale = Vector2(0.670, 0.670)
+
+[node name="FerryDuBassin" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3328, 3424)
+texture = ExtResource("Ferry")
+offset = Vector2(0, -52)
+scale = Vector2(1.080, 1.080)
+
+[node name="BateauDeLaDigue" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3712, 3494.4)
+texture = ExtResource("Voilier")
+offset = Vector2(0, -146)
+scale = Vector2(0.620, 0.620)
+flip_h = true
+
+[node name="BorneDuBassin1" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3104, 3232)
+texture = ExtResource("Borne")
+offset = Vector2(0, -31.5)
+scale = Vector2(0.780, 0.780)
+
+[node name="BorneDuBassin2" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3232, 3232)
+texture = ExtResource("Borne")
+offset = Vector2(0, -31.5)
+scale = Vector2(0.780, 0.780)
+
+[node name="BorneDuBassin3" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3104, 3475.2)
+texture = ExtResource("Borne")
+offset = Vector2(0, -31.5)
+scale = Vector2(0.780, 0.780)
+
+[node name="BorneDuBassin4" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3232, 3475.2)
+texture = ExtResource("Borne")
+offset = Vector2(0, -31.5)
+scale = Vector2(0.780, 0.780)
+
+[node name="BorneDuBassin5" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3552, 3360)
+texture = ExtResource("Borne")
+offset = Vector2(0, -31.5)
+scale = Vector2(0.780, 0.780)
+
+[node name="BorneDuBassin6" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3680, 3360)
+texture = ExtResource("Borne")
+offset = Vector2(0, -31.5)
+scale = Vector2(0.780, 0.780)
+
+[node name="BorneDuBassin7" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3552, 3539.2)
+texture = ExtResource("Borne")
+offset = Vector2(0, -31.5)
+scale = Vector2(0.780, 0.780)
+
+[node name="BorneDuBassin8" type="Sprite2D" parent="Mobilier"]
+position = Vector2(3680, 3539.2)
+texture = ExtResource("Borne")
+offset = Vector2(0, -31.5)
+scale = Vector2(0.780, 0.780)

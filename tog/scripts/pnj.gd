@@ -86,11 +86,18 @@ func quest_suivante() -> String:
 		return id_quete
 	return ""
 
-# Première quête de la chaîne actuellement en cours chez ce PNJ :
-# c'est à lui que le joueur devra valider la quête. Renvoie "" sinon.
+# Première quête de la chaîne en cours chez ce PNJ. Renvoie "" sinon.
 func quete_en_cours() -> String:
 	for id_quete in chain_quetes:
 		if QuestManager.quetes_actives.has(id_quete):
+			return id_quete
+	return ""
+
+# Première quête de la chaîne dont l'objectif est atteint : c'est à ce
+# PNJ que le joueur doit la rendre pour la valider. Renvoie "" sinon.
+func quete_a_valider() -> String:
+	for id_quete in chain_quetes:
+		if QuestManager.est_prete(id_quete):
 			return id_quete
 	return ""
 
@@ -99,13 +106,18 @@ func repere_minicarte() -> Dictionary:
 	var quete := quest_suivante()
 	if not quete.is_empty():
 		return {"categorie": "quetes", "nom": nom, "role": str(QuestManager.quetes[quete]["titre"])}
-	var en_cours := quete_en_cours()
-	if not en_cours.is_empty():
+	var a_valider := quete_a_valider()
+	if not a_valider.is_empty():
 		return {"categorie": "validation", "nom": nom,
-			"role": "À valider · " + str(QuestManager.quetes[en_cours]["titre"])}
+			"role": "À valider · " + str(QuestManager.quetes[a_valider]["titre"])}
 	return {"categorie": "pnj", "nom": nom, "role": "Dialogue"}
 
 func ouvrir_dialogue() -> void:
+	# une quête prête à être rendue passe avant toute nouvelle proposition
+	var a_valider := quete_a_valider()
+	if a_valider != "":
+		dialogue_opened.emit(a_valider, self)
+		return
 	var quest := quest_suivante()
 	if quest != "":
 		dialogue_opened.emit(quest, self)

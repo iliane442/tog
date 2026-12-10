@@ -1,440 +1,691 @@
 extends RefCounted
 
-# Quêtes de la trame révolutionnaire — Acte I : East Blue
-# Format identique à quetes_fushia.gd : DEFINITIONS avec titre, description,
-# objectif, recompenses. Les types (collecte, combat, exploration, dialogue,
-# livraison, sabotage, liberation, calque, boss) sont interprétés par quest_manager.
+# Quêtes de l'Acte I — East Blue (voir ACTE1_EAST_BLUE.md)
+# Format : DEFINITIONS avec titre, description, type, objectif, recompenses.
+# Types : dialogue, combat, collecte, exploration, livraison, sabotage, boss, lecture, choix
+# Catégories : "histoire" (🔴), "annexe" (🟡), "zone" (🟢), "cachee" (🔒)
 
 const DEFINITIONS := {
 	# ============================================================
-	# CHAPITRE 0 — Fushia
+	# CHAPITRE 0 — FUSHIA
 	# ============================================================
-	"rev_c0_bar": {
-		"titre": "Le bar de Makino",
-		"description": "Servir au bar de Makino. Écoute les habitants se plaindre de la Marine et des taxes abusives. Un client laissera tomber un pamphlet révolutionnaire — le ramasser change tout.",
+
+	# 🔴 Histoire
+	"c0_corbin_promesse": {
+		"titre": "La promesse du veilleur",
+		"description": "Parle à Corbin au port de Fushia. Il offre sa goélette La Lanterne contre une promesse : revenir un jour lui conter des histoires sur le monde.",
 		"type": "dialogue",
+		"categorie": "histoire",
 		"objectif": 3,
-		"recompense_xp": 90, "recompense_berry": 180,
-		"recompenses_objets": [{"item_id": 12, "quantity": 2}],
+		"recompense_xp": 100, "recompense_berry": 200,
+		"recompenses_objets": [{"item_id": 999, "quantity": 1}],
+		"etapes": ["Parler à Corbin au port", "Accepter la promesse", "Recevoir les clés du quai → La Lanterne débloquée"],
+	},
+	"c0_depart": {
+		"titre": "Cap sur Shells Town",
+		"description": "Monte à bord de la Lanterne et quitte le port de Fushia pour la première fois.",
+		"type": "exploration",
+		"categorie": "histoire",
+		"objectif": 2,
+		"recompense_xp": 150, "recompense_berry": 250,
+		"recompenses_objets": [],
+		"etapes": ["Quitter le port de Fushia", "Cinématique de départ, Corbin rappelle la promesse"],
+	},
+
+	# 🟡 Annexe
+	"c0_histoires": {
+		"titre": "Premières histoires",
+		"description": "Rapporte 3 histoires à Corbin : une rumeur du bar de Makino, une histoire de pêcheur, un panneau du village.",
+		"type": "collecte",
+		"categorie": "annexe",
+		"objectif": 4,
+		"recompense_xp": 200, "recompense_berry": 300,
+		"recompenses_objets": [{"item_id": 865, "quantity": 1}],
+		"etapes": ["Écouter une rumeur au bar de Makino", "Écouter un pêcheur au quai", "Lire un panneau du village", "Rapporter les 3 histoires à Corbin"],
 	},
 	"fushia_guet": {
-		"titre": "Le guet des contrebandiers",
-		"description": "Repousse trois guetteurs pirates au camp du nord. Depuis le village, prends le chemin du bois à l'ouest puis suis le sentier entre la forêt et le verger. La Marine laisse faire tant que les bandits ne gênent pas le Gouvernement.",
+		"titre": "Les bandits du camp du nord",
+		"description": "Va au camp du nord, observe les guetteurs d'Higuma, tue-les. Constater avec un PNJ que la Marine laisse faire.",
 		"type": "combat",
+		"categorie": "annexe",
 		"objectif": 3,
 		"recompense_xp": 150, "recompense_berry": 260,
 		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-	"rev_c0_fanal": {
-		"titre": "Le fanal de Corbin",
-		"description": "Passe le camp du nord et rends-toi au vieux fanal, au pied du phare sur la pointe nord-est. Corbin te confiera la goélette la Lanterne et un pamphlet de l'Armée Révolutionnaire. Les ponéglyphes ne sont pas en East Blue — le premier calque est sur la Grand Line.",
-		"type": "exploration",
-		"objectif": 1,
-		"recompense_xp": 200, "recompense_berry": 300,
-		"recompenses_objets": [{"item_id": 865, "quantity": 1}],
-	},
-	"rev_c0_cellule": {
-		"titre": "La première cellule",
-		"description": "Une cellule clandestine de l'Armée Révolutionnaire existe à Fushia. Rencontre ses membres, distribue des tracts et recrute des sympathisants. La Marine découvre l'opération : il faut s'enfuir par la Grotte des Os.",
-		"type": "collecte",
-		"objectif": 3,
-		"recompense_xp": 250, "recompense_berry": 400,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"etapes": ["Observer les guetteurs au camp du nord", "Tuer 3 guetteurs", "Constater avec un PNJ que la Marine laisse faire"],
 	},
 
-	# ============================================================
-	# CHAPITRE 0b — Île Corail (nouvelle)
-	# ============================================================
-	"rev_c0b_taxe": {
-		"titre": "La taxe du collecteur",
-		"description": "Observe les rondes du collecteur de taxes de la Marine et de ses hommes sur l'île Corail. Note que l'argent part vers un navire de la Marine, pas vers une banque locale.",
-		"type": "exploration",
-		"objectif": 3,
-		"recompense_xp": 180, "recompense_berry": 280,
-		"recompenses_objets": [{"item_id": 865, "quantity": 1}],
-	},
-	"rev_c0b_journal": {
-		"titre": "Le journal des pêcheurs",
-		"description": "Récupère le carnet de comptes du village de Corail : prouve que la taxe a doublé en cinq ans sans raison officielle.",
+	# 🟢 Zone
+	"fushia_bois": {
+		"titre": "Bois flotté",
+		"description": "Ramasse 5 morceaux de bois flotté sur les plages de Fushia.",
 		"type": "collecte",
-		"objectif": 1,
-		"recompense_xp": 220, "recompense_berry": 350,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"categorie": "zone",
+		"objectif": 5,
+		"recompense_xp": 60, "recompense_berry": 100,
+		"recompenses_objets": [{"item_id": 100, "quantity": 5}],
 	},
-	"rev_c0b_cellule": {
-		"titre": "La cellule de Corail",
-		"description": "Rencontre les pêcheurs résistants de l'île Corail. Distribue des tracts et organise le refus collectif de payer la taxe.",
-		"type": "dialogue",
+	"fushia_nasses": {
+		"titre": "Nasses de pêche",
+		"description": "Pose et relève 3 nasses de pêche.",
+		"type": "collecte",
+		"categorie": "zone",
 		"objectif": 3,
-		"recompense_xp": 260, "recompense_berry": 420,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"recompense_xp": 90, "recompense_berry": 150,
+		"recompenses_objets": [{"item_id": 101, "quantity": 3}],
 	},
-	"rev_c0b_collecteur": {
-		"titre": "Le collecteur",
-		"description": "Affronte le collecteur de taxes quand il vient saisir les bateaux des pêcheurs. Le vaincre et récupérer l'argent — qui sera rendu aux pêcheurs.",
+	"fushia_sangliers": {
+		"titre": "Sangliers du mont Corvo",
+		"description": "Tuer 4 sangliers sauvages sur le mont Corvo.",
+		"type": "combat",
+		"categorie": "zone",
+		"objectif": 4,
+		"recompense_xp": 120, "recompense_berry": 200,
+		"recompenses_objets": [{"item_id": 102, "quantity": 4}],
+	},
+	"fushia_grotte": {
+		"titre": "Grotte des Os",
+		"description": "Explore la grotte au nord. Tue les bêtes et le Seigneur de la Côte (rejouable).",
 		"type": "boss",
+		"categorie": "zone",
 		"objectif": 1,
-		"recompense_xp": 400, "recompense_berry": 650,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-
-	# ============================================================
-	# CHAPITRE 1 — Shells Town
-	# ============================================================
-	"rev_c1_registres": {
-		"titre": "Les registres de Morgan",
-		"description": "Infiltre la base de la Marine la nuit et vole les registres des exactions de Morgan (taxes abusives, travaux forcés). Ramène les preuves à Coby.",
-		"type": "livraison",
-		"objectif": 3,
 		"recompense_xp": 300, "recompense_berry": 500,
 		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
 	},
-	"trm_c1_conseiller": {
+
+	# ============================================================
+	# CHAPITRE 1 — SHELLS TOWN
+	# ============================================================
+
+	# 🔴 Histoire
+	"c1_ravitaillement": {
+		"titre": "Courses bloquées",
+		"description": "Va au commerce de Shells Town : la porte est verrouillée, Morgan bloque les étrangers. Des hommes de Morgan t'attaquent dans la rue.",
+		"type": "combat",
+		"categorie": "histoire",
+		"objectif": 3,
+		"recompense_xp": 160, "recompense_berry": 260,
+		"recompenses_objets": [{"item_id": 2, "quantity": 1}],
+		"etapes": ["Aller au commerce → porte verrouillée", "Tuer 2 hommes de Morgan dans la rue", "Retourner au commerce → toujours bloqué"],
+	},
+	"c1_documents": {
+		"titre": "Les rapports de la Marine",
+		"description": "Infiltre la base Marine la nuit. Fouille 3 bureaux : demandes de renforts Cipher Pol, rapports sur les villageois, maintien de l'ordre. Preuve d'une surveillance renforcée en East Blue (Roger/Shanks).",
+		"type": "collecte",
+		"categorie": "histoire",
+		"objectif": 4,
+		"recompense_xp": 300, "recompense_berry": 500,
+		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"etapes": ["S'infiltrer dans la base la nuit", "Fouiller 3 bureaux → 3 documents", "Lire les documents → preuve surveillance", "Rapporter à Coby"],
+	},
+	"shells_morgan": {
+		"titre": "Le xénophobe démasqué",
+		"description": "Franchis la base, monte à l'étage, ouvre la salle de commandement et vaincs le capitaine Morgan. Les commerces s'ouvrent, la base redevient une vraie Marine.",
+		"type": "boss",
+		"categorie": "histoire",
+		"objectif": 5,
+		"recompense_xp": 500, "recompense_berry": 800,
+		"recompenses_objets": [{"item_id": 866, "quantity": 2}],
+		"etapes": ["Franchir la porte de la base (3 gardes)", "Monter à l'étage, tuer les patrouilles", "Ouvrir la salle de commandement", "Boss : vaincre Morgan", "Retour au port → commerces rouverts"],
+	},
+
+	# 🟡 Annexe
+	"c1_coby": {
 		"titre": "Coby le réformateur",
-		"description": "Coby hésite : dénoncer Morgan publiquement ou le livrer à la justice officielle ? Aide-le à choisir la voie de la justice, pas de la vengeance.",
+		"description": "Parle à Coby dans les baraquements. Il hésite entre dénoncer Morgan ou le réformer. Choisis un conseil : justice ou vengeance.",
 		"type": "dialogue",
-		"objectif": 1,
+		"categorie": "annexe",
+		"objectif": 3,
 		"recompense_xp": 200, "recompense_berry": 320,
 		"recompenses_objets": [{"item_id": 12, "quantity": 2}],
+		"etapes": ["Parler à Coby", "Choisir un conseil (dialogue)", "Coby choisit la justice → contact Marine débloqué"],
 	},
 	"shells_ravitaillement": {
-		"titre": "La statue de la honte",
-		"description": "La statue de Morgan est financée par le fer volé aux artisans. Sabote le chantier et distribue le fer volé aux pauvres. Lise organise la résistance passive.",
+		"titre": "Le fer volé",
+		"description": "Sabote le chantier de la statue de Morgan (financée par le fer volé aux artisans). Récupère 4 caisses de fer et distribue-les aux pauvres avec Lise.",
 		"type": "sabotage",
+		"categorie": "annexe",
+		"objectif": 4,
+		"recompense_xp": 200, "recompense_berry": 320,
+		"recompenses_objets": [{"item_id": 12, "quantity": 2}],
+		"etapes": ["Aller au chantier de la statue", "Saboter 3 fondations", "Récupérer 4 caisses de fer", "Distribuer aux pauvres avec Lise"],
+	},
+
+	# 🟢 Zone
+	"shells_patrouille": {
+		"titre": "Guérilla urbaine",
+		"description": "Tuer 3 soldats de Morgan qui matraquent les étrangers (2 marins au nord, sergent à l'esplanade).",
+		"type": "combat",
+		"categorie": "zone",
+		"objectif": 3,
+		"recompense_xp": 180, "recompense_berry": 280,
+		"recompenses_objets": [{"item_id": 2, "quantity": 1}],
+	},
+	"shells_rats": {
+		"titre": "Rats des cales",
+		"description": "Tuer 5 rats dans les cales du port de Shells Town.",
+		"type": "combat",
+		"categorie": "zone",
+		"objectif": 5,
+		"recompense_xp": 60, "recompense_berry": 100,
+		"recompenses_objets": [{"item_id": 103, "quantity": 5}],
+	},
+	"shells_fer": {
+		"titre": "Fer des épaves",
+		"description": "Récupérer 4 morceaux de fer sur les épaves du port de Shells Town.",
+		"type": "collecte",
+		"categorie": "zone",
+		"objectif": 4,
+		"recompense_xp": 80, "recompense_berry": 140,
+		"recompenses_objets": [{"item_id": 104, "quantity": 4}],
+	},
+
+	# ============================================================
+	# CHAPITRE 2 — ORANGE TOWN
+	# ============================================================
+
+	# 🔴 Histoire
+	"orange_baggy": {
+		"titre": "Baggy abandonne",
+		"description": "Monte au chapiteau de Baggy (tue 3 hommes en chemin), vaincs-le. Fouille son butin : un message de Roger. Baggy s'enfuit, jure de repartir de zéro et abandonne son île.",
+		"type": "boss",
+		"categorie": "histoire",
+		"objectif": 4,
+		"recompense_xp": 420, "recompense_berry": 720,
+		"recompenses_objets": [{"item_id": 866, "quantity": 1}, {"item_id": 998, "quantity": 1}],
+		"etapes": ["Monter au chapiteau (tuer 3 hommes)", "Dialoguer avec Baggy", "Boss : vaincre Baggy", "Fouiller le butin → message de Roger"],
+	},
+	"c2_zone_libre": {
+		"titre": "Orange Town libérée",
+		"description": "Retourne dans la ville après la défaite de Baggy. Les habitants célèbrent. La zone devient libre.",
+		"type": "exploration",
+		"categorie": "histoire",
+		"objectif": 2,
+		"recompense_xp": 200, "recompense_berry": 320,
+		"recompenses_objets": [],
+		"etapes": ["Retourner dans la ville", "Confirmer la zone libre débloquée"],
+	},
+
+	# 🟡 Annexe
+	"c2_chouchou": {
+		"titre": "Le chien de la boutique",
+		"description": "Va à la boutique de Chouchou : le chien bloque l'entrée. Parle aux voisins (propriétaire tué par Baggy). Protège le chien pendant un combat.",
+		"type": "dialogue",
+		"categorie": "annexe",
+		"objectif": 3,
+		"recompense_xp": 180, "recompense_berry": 280,
+		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"etapes": ["Aller à la boutique de Chouchou", "Parler aux voisins", "Protéger le chien pendant un combat → PNJ allié"],
+	},
+	"c2_resistance": {
+		"titre": "Les résistants d'Orange Town",
+		"description": "Va à l'arrière-salle de la taverne, rencontre Boodle. Accepte d'aider à distribuer de la nourriture aux familles spoliées.",
+		"type": "livraison",
+		"categorie": "annexe",
+		"objectif": 3,
+		"recompense_xp": 260, "recompense_berry": 420,
+		"recompenses_objets": [{"item_id": 12, "quantity": 3}],
+		"etapes": ["Rencontrer Boodle à la taverne", "Collecter 3 sacs de nourriture", "Distribuer aux familles → réputation village +"],
+	},
+
+	# 🟢 Zone
+	"c2_patrouille": {
+		"titre": "Patrouille du chapiteau",
+		"description": "Tuer 3 hommes de Baggy gardant l'accès au chapiteau.",
+		"type": "combat",
+		"categorie": "zone",
+		"objectif": 3,
+		"recompense_xp": 240, "recompense_berry": 380,
+		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+	},
+	"orange_oranges": {
+		"titre": "Récolte d'oranges",
+		"description": "Cueillir 6 oranges dans les vergers d'Orange Town.",
+		"type": "collecte",
+		"categorie": "zone",
+		"objectif": 6,
+		"recompense_xp": 80, "recompense_berry": 140,
+		"recompenses_objets": [{"item_id": 105, "quantity": 6}],
+	},
+	"orange_rats": {
+		"titre": "Rats de la boutique",
+		"description": "Tuer 4 rats dans la boutique de Chouchou.",
+		"type": "combat",
+		"categorie": "zone",
+		"objectif": 4,
+		"recompense_xp": 70, "recompense_berry": 120,
+		"recompenses_objets": [{"item_id": 103, "quantity": 4}],
+	},
+
+	# ============================================================
+	# CHAPITRE 3 — VILLAGE DE SIROP
+	# ============================================================
+
+	# 🔴 Histoire
+	"trm_c3_kuro": {
+		"titre": "Arrêter Kuro",
+		"description": "Observe les rondes de Kuro depuis les crêtes, fouille ses 3 caches, puis entre dans le manoir de Kaya et vaincs Kuro dans le grand salon. Il tente de s'enfuir avec la fortune : arrête-le.",
+		"type": "boss",
+		"categorie": "histoire",
+		"objectif": 5,
+		"recompense_xp": 640, "recompense_berry": 1100,
+		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"etapes": ["Observer les rondes depuis les crêtes", "Suivre un éclaireur → 1ère cache", "Fouiller source et moulin → 2 autres caches", "Entrer dans le manoir, monter à l'étage", "Boss : vaincre Kuro, l'empêcher de fuir avec la fortune"],
+	},
+
+	# 🔒 Quête cachée (débloquée depuis Loguetown via PNJ Vieil érudit)
+	"c3_bibliotheque": {
+		"titre": "La bibliothèque secrète",
+		"description": "QUÊTE CACHÉE — Débloquée à Loguetown en parlant au Vieil érudit. Retourne au manoir de Kaya, trouve la porte dissimulée derrière la bibliothèque dans le grand salon, récupère la copie de ponéglyphe.",
+		"type": "collecte",
+		"categorie": "cachee",
+		"objectif": 3,
+		"recompense_xp": 520, "recompense_berry": 860,
+		"recompenses_objets": [{"item_id": 997, "quantity": 1}],
+		"etapes": ["Retourner au manoir de Kaya (salle du grand salon)", "Trouver la porte dissimulée (indice du Vieil érudit)", "Récupérer la copie de ponéglyphe → Ponéglyphe n°1"],
+		"condition_deblocage": "parler_vieil_erudit_loguetown",
+	},
+	"c3_poneglyphe": {
+		"titre": "Lecture du ponéglyphe",
+		"description": "Examine le ponéglyphe. Si compréhension suffisante : déchiffrage → le monde vivait en paix autrefois (Siècle Oublié). Sinon : illisible.",
+		"type": "lecture",
+		"categorie": "cachee",
+		"objectif": 2,
+		"recompense_xp": 600, "recompense_berry": 1000,
+		"recompenses_objets": [{"item_id": 996, "quantity": 1}],
+		"etapes": ["Examiner le ponéglyphe (interaction)", "Si compréhension suffisante → fragment de vérité ajouté au journal"],
+		"condition_deblocage": "c3_bibliotheque_terminee",
+	},
+
+	# 🟡 Annexe
+	"c3_ecoles": {
+		"titre": "L'argent des écoles",
+		"description": "Parle à Kaya après l'arrestation de Kuro. Elle révèle que sa fortune finance des écoles clandestines. La fortune est restituée aux écoles.",
+		"type": "dialogue",
+		"categorie": "annexe",
+		"objectif": 3,
+		"recompense_xp": 300, "recompense_berry": 500,
+		"recompenses_objets": [{"item_id": 12, "quantity": 3}],
+		"etapes": ["Parler à Kaya après le boss Kuro", "Elle révèle les écoles clandestines", "Fortune restituée aux écoles"],
+	},
+	"c3_veillee": {
+		"titre": "La veillée du village",
+		"description": "Monte sur les crêtes du village, observe 3 positions de surveillance de Kuro avec la longue-vue, signale les rondes aux gardes.",
+		"type": "exploration",
+		"categorie": "annexe",
+		"objectif": 3,
+		"recompense_xp": 350, "recompense_berry": 560,
+		"recompenses_objets": [{"item_id": 12, "quantity": 3}],
+		"etapes": ["Monter sur les crêtes", "Observer 3 positions avec la longue-vue", "Signaler aux gardes du village"],
+	},
+	"c3_caches": {
+		"titre": "Les planques de Kuro",
+		"description": "Fouille les 3 caches de Kuro (lisière est, source, vieux moulin). Trouve plans d'assassinat, armes, liste de noms dénoncés au Gouvernement.",
+		"type": "sabotage",
+		"categorie": "annexe",
+		"objectif": 4,
+		"recompense_xp": 450, "recompense_berry": 720,
+		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"etapes": ["Lisière est → plan d'assassinat", "Source → armes", "Vieux moulin → liste de dénonciations", "Rapporter les preuves à Kaya"],
+	},
+
+	# 🟢 Zone
+	"syrup_herbes": {
+		"titre": "Herbes médicinales",
+		"description": "Cueillir 5 herbes dans la forêt de Sirop.",
+		"type": "collecte",
+		"categorie": "zone",
+		"objectif": 5,
+		"recompense_xp": 80, "recompense_berry": 140,
+		"recompenses_objets": [{"item_id": 106, "quantity": 5}],
+	},
+	"syrup_guet": {
+		"titre": "Maraudeurs de la nuit",
+		"description": "Tuer 3 maraudeurs qui rôdent près du village de Sirop.",
+		"type": "combat",
+		"categorie": "zone",
+		"objectif": 3,
+		"recompense_xp": 120, "recompense_berry": 200,
+		"recompenses_objets": [{"item_id": 2, "quantity": 1}],
+	},
+	"syrup_loups": {
+		"titre": "Loups des crêtes",
+		"description": "Tuer 3 loups sur les crêtes de Sirop.",
+		"type": "combat",
+		"categorie": "zone",
+		"objectif": 3,
+		"recompense_xp": 100, "recompense_berry": 180,
+		"recompenses_objets": [{"item_id": 107, "quantity": 3}],
+	},
+
+	# ============================================================
+	# CHAPITRE 4 — BARATIE
+	# ============================================================
+
+	# 🔴 Histoire
+	"trm_c4_krieg": {
+		"titre": "La revanche de Krieg",
+		"description": "La flotte de Don Krieg assiège le Baratie. Parle à Zeff, défends les pontons est (4 hommes), puis vaincs Don Krieg sur l'esplanade.",
+		"type": "boss",
+		"categorie": "histoire",
+		"objectif": 4,
+		"recompense_xp": 600, "recompense_berry": 1000,
+		"recompenses_objets": [{"item_id": 866, "quantity": 2}],
+		"etapes": ["Arriée au Baratie → flotte de Krieg", "Parler à Zeff", "Défendre les pontons est (4 hommes)", "Boss : vaincre Don Krieg"],
+	},
+
+	# 🟡 Annexe
+	"c4_zeff": {
+		"titre": "La règle de Zeff",
+		"description": "Parle à Zeff dans la cuisine : il raconte son passé de pirate Pied Rouge. Johnny et Yosaku veulent aider : accepte → ils deviennent alliés.",
+		"type": "dialogue",
+		"categorie": "annexe",
+		"objectif": 3,
+		"recompense_xp": 560, "recompense_berry": 900,
+		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"etapes": ["Parler à Zeff dans la cuisine", "Écouter Johnny et Yosaku", "Accepter leur aide → alliés débloqués"],
+	},
+	"c4_rumeur": {
+		"titre": "La rumeur de Krieg",
+		"description": "Parle à des PNJ du port : rumeur que Don Krieg a été vaincu autrefois et revient se venger du Baratie.",
+		"type": "dialogue",
+		"categorie": "annexe",
+		"objectif": 2,
+		"recompense_xp": 150, "recompense_berry": 250,
+		"recompenses_objets": [],
+		"etapes": ["Parler à un PNJ du port", "Un autre PNJ confirme la rumeur"],
+	},
+
+	# 🟢 Zone
+	"c4_pontons": {
+		"titre": "Hommes de Krieg",
+		"description": "Tuer 4 hommes de Krieg sur les pontons est du Baratie.",
+		"type": "combat",
+		"categorie": "zone",
+		"objectif": 4,
+		"recompense_xp": 400, "recompense_berry": 650,
+		"recompenses_objets": [{"item_id": 2, "quantity": 2}],
+	},
+	"baratie_poissons": {
+		"titre": "Pêche du Baratie",
+		"description": "Pêcher 5 gros poissons autour du restaurant flottant.",
+		"type": "collecte",
+		"categorie": "zone",
+		"objectif": 5,
+		"recompense_xp": 100, "recompense_berry": 180,
+		"recompenses_objets": [{"item_id": 101, "quantity": 5}],
+	},
+	"baratie_moules": {
+		"titre": "Moules des pilotis",
+		"description": "Gratter 6 moules sur les pilotis du Baratie.",
+		"type": "collecte",
+		"categorie": "zone",
+		"objectif": 6,
+		"recompense_xp": 80, "recompense_berry": 140,
+		"recompenses_objets": [{"item_id": 108, "quantity": 6}],
+	},
+	"baratie_galopins": {
+		"titre": "Galopins du port",
+		"description": "Tuer 3 gamins des rues qui volent les provisions du Baratie.",
+		"type": "combat",
+		"categorie": "zone",
 		"objectif": 3,
 		"recompense_xp": 120, "recompense_berry": 200,
 		"recompenses_objets": [{"item_id": 12, "quantity": 2}],
 	},
-	"shells_patrouille": {
-		"titre": "La patrouille de la terreur",
-		"description": "Les soldats de Morgan matraquent les habitants de Shells Town. Affronte-les en guérilla urbaine — deux marins au nord de la rue du port, le sergent à l'esplanade.",
-		"type": "combat",
-		"objectif": 3,
-		"recompense_xp": 160, "recompense_berry": 260,
-		"recompenses_objets": [{"item_id": 2, "quantity": 1}],
-	},
-	"shells_morgan": {
-		"titre": "Le tyran démasqué",
-		"description": "Monte à l'esplanade et entre dans la base de la Marine. Vaincs la garnison pour ouvrir la grille, puis affronte le capitaine Morgan dans sa salle de commandement. Le livrer à la justice populaire plutôt que le tuer.",
-		"type": "boss",
-		"objectif": 1,
-		"recompense_xp": 500, "recompense_berry": 800,
-		"recompenses_objets": [{"item_id": 866, "quantity": 2}],
-	},
 
 	# ============================================================
-	# CHAPITRE 1b — Île Brume (nouvelle)
+	# CHAPITRE 5 — VILLAGE COCO (COCOYASHI)
 	# ============================================================
-	"rev_c1b_phare": {
-		"titre": "Le phare dans la brume",
-		"description": "Monte au phare abandonné de l'île Brume et allume le feu. Le faisceau révèle un chenal secret entre les récifs.",
-		"type": "exploration",
-		"objectif": 1,
-		"recompense_xp": 200, "recompense_berry": 320,
-		"recompenses_objets": [{"item_id": 865, "quantity": 1}],
-	},
-	"rev_c1b_convoi": {
-		"titre": "Les contrebandiers",
-		"description": "Aide les contrebandiers de l'île Brume à faire passer une cargaison de vivres vers une île voisine taxée. Évite la patrouille de la Marine.",
-		"type": "livraison",
-		"objectif": 1,
-		"recompense_xp": 280, "recompense_berry": 450,
-		"recompenses_objets": [{"item_id": 14, "quantity": 4}],
-	},
-	"rev_c1b_contact": {
-		"titre": "Le contact révolutionnaire",
-		"description": "Rencontre le chef des contrebandiers — un ancien membre de l'Armée Révolutionnaire. Il donne les coordonnées d'une cellule à Orange Town.",
-		"type": "dialogue",
-		"objectif": 1,
-		"recompense_xp": 180, "recompense_berry": 280,
-		"recompenses_objets": [{"item_id": 865, "quantity": 1}],
-	},
-	"rev_c1b_patrouille": {
-		"titre": "La patrouille de la brume",
-		"description": "Repousse une patrouille de la Marine qui tente de forcer le chenal secret de l'île Brume.",
-		"type": "combat",
-		"objectif": 3,
-		"recompense_xp": 240, "recompense_berry": 380,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
 
-	# ============================================================
-	# CHAPITRE 2 — Orange Town
-	# ============================================================
-	"trm_c2_chien": {
-		"titre": "Chouchou et la boutique",
-		"description": "Le chien de la boutique refuse de quitter son magasin vide. Le propriétaire a été tué par les hommes de Baggy. Protéger le chien, c'est protéger la mémoire du village.",
-		"type": "dialogue",
-		"objectif": 1,
-		"recompense_xp": 180, "recompense_berry": 280,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-	"rev_c2_cellule": {
-		"titre": "La cellule d'Orange Town",
-		"description": "Rencontre Boodle et les résistants locaux d'Orange Town. Ils organisent des distributions clandestines de nourriture aux familles spoliées par Baggy.",
-		"type": "dialogue",
-		"objectif": 3,
-		"recompense_xp": 260, "recompense_berry": 420,
-		"recompenses_objets": [{"item_id": 12, "quantity": 3}],
-	},
-	"orange_baggy": {
-		"titre": "Les vérités de Baggy",
-		"description": "Vaincs Baggy le Clown dans son chapiteau au bout du sentier des falaises. Dans son butin, trouve un message de Roger : « Cherche les pierres qui racontent la vérité — elles sont sur la Grand Line. »",
-		"type": "boss",
-		"objectif": 1,
-		"recompense_xp": 420, "recompense_berry": 720,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-	"trm_c2_nami": {
-		"titre": "La voleuse qui sait",
-		"description": "Nami, voleuse, a entendu parler des ponéglyphes et de la Grand Line. Elle accepte d'aider le joueur — elle déteste le Gouvernement encore plus que les pirates. Elle devient une alliée et informatrice, sans jamais monter à bord.",
-		"type": "dialogue",
-		"objectif": 1,
-		"recompense_xp": 200, "recompense_berry": 320,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-
-	# ============================================================
-	# CHAPITRE 2b — Île des Cerisiers (nouvelle)
-	# ============================================================
-	"rev_c2b_instituteur": {
-		"titre": "L'instituteur d'Ohara",
-		"description": "Rencontre le vieil instituteur de l'île des Cerisiers — un ancien d'Ohara. Il raconte le Buster Call, la destruction de l'île, et pourquoi l'histoire a été effacée.",
-		"type": "dialogue",
-		"objectif": 1,
-		"recompense_xp": 280, "recompense_berry": 450,
-		"recompenses_objets": [{"item_id": 865, "quantity": 1}],
-	},
-	"rev_c2b_cahiers": {
-		"titre": "Les cahiers interdits",
-		"description": "Récupère les cahiers des élèves de l'école clandestine : ils contiennent des bribes de la véritable histoire, apprises en cachette.",
-		"type": "collecte",
-		"objectif": 3,
-		"recompense_xp": 240, "recompense_berry": 380,
-		"recompenses_objets": [{"item_id": 16, "quantity": 3}],
-	},
-	"rev_c2b_milice": {
-		"titre": "La milice du village",
-		"description": "Des soldats du Gouvernement viennent fermer l'école clandestine de l'île des Cerisiers. Repousse-les avec les habitants.",
-		"type": "combat",
-		"objectif": 3,
-		"recompense_xp": 260, "recompense_berry": 420,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-	"rev_c2b_serment": {
-		"titre": "Le serment des cerisiers",
-		"description": "Plante un cerisier sur la place du village de l'île des Cerisiers — symbole que la connaissance survit malgré le Gouvernement.",
-		"type": "exploration",
-		"objectif": 1,
-		"recompense_xp": 200, "recompense_berry": 320,
-		"recompenses_objets": [{"item_id": 135, "quantity": 2}],
-	},
-
-	# ============================================================
-	# CHAPITRE 3 — Village de Sirop
-	# ============================================================
-	"trm_c3_kaya": {
-		"titre": "La veillée du village",
-		"description": "Sur la colline de Sirop, des hommes de Kuro surveillent le manoir de Kaya. Observe leurs rondes depuis les crêtes du village, puis signale-les aux gardes.",
-		"type": "exploration",
-		"objectif": 3,
-		"recompense_xp": 350, "recompense_berry": 560,
-		"recompenses_objets": [{"item_id": 12, "quantity": 3}],
-	},
-	"trm_c3_atelier": {
-		"titre": "Les caches de Kuro",
-		"description": "Fouille les trois planques de Kuro : à la lisière est, près de la source et au vieux moulin. Tu y trouveras des plans d'assassinat et des listes de noms dénoncés au Gouvernement.",
-		"type": "sabotage",
-		"objectif": 3,
-		"recompense_xp": 450, "recompense_berry": 720,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-	"trm_c3_kuro": {
-		"titre": "Protéger Kaya",
-		"description": "Entre dans le manoir au sommet de la colline, traverse la galerie et affronte Kuro dans le grand salon. Le vaincre pour protéger Kaya — et la livrer aux autorités du village.",
-		"type": "boss",
-		"objectif": 1,
-		"recompense_xp": 640, "recompense_berry": 1100,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-	"trm_c3_argent": {
-		"titre": "L'école clandestine",
-		"description": "La bibliothèque secrète de Kaya contient des livres interdits sur le Siècle Oublié, recopiés par son grand-père avant le Buster Call d'Ohara. Aucun calque ici — mais la preuve que les ponéglyphes existent sur la Grand Line.",
-		"type": "collecte",
-		"objectif": 1,
-		"recompense_xp": 520, "recompense_berry": 860,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-
-	# ============================================================
-	# CHAPITRE 3b — Île du Crochet (nouvelle)
-	# ============================================================
-	"rev_c3b_village": {
-		"titre": "Le village du Crochet",
-		"description": "Explore le village de l'île du Crochet. Les habitants racontent pourquoi ils ont quitté la piraterie — la plupart ont vu leurs capitaines tuer des innocents.",
-		"type": "dialogue",
-		"objectif": 3,
-		"recompense_xp": 220, "recompense_berry": 350,
-		"recompenses_objets": [{"item_id": 865, "quantity": 1}],
-	},
-	"rev_c3b_prime": {
-		"titre": "La prime sur leur tête",
-		"description": "La Marine a déclaré une prime sur les « pirates dissidents » de l'île du Crochet. Convaincs le capitaine de la garnison locale de retirer l'avis — preuves à l'appui.",
-		"type": "livraison",
-		"objectif": 1,
-		"recompense_xp": 300, "recompense_berry": 480,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-	"rev_c3b_volontaires": {
-		"titre": "Les volontaires",
-		"description": "Certains pirates dissidents de l'île du Crochet veulent rejoindre l'Armée Révolutionnaire. Recrute-les comme éclaireurs pour la Grand Line.",
-		"type": "dialogue",
-		"objectif": 3,
-		"recompense_xp": 260, "recompense_berry": 420,
-		"recompenses_objets": [{"item_id": 865, "quantity": 1}],
-	},
-	"rev_c3b_capitaine": {
-		"titre": "Le repaire du capitaine",
-		"description": "Affronte le capitaine déchu de l'île du Crochet qui veut vendre l'île au Gouvernement. Le vaincre et prendre la carte de la route vers le Baratie.",
-		"type": "boss",
-		"objectif": 1,
-		"recompense_xp": 420, "recompense_berry": 680,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-
-	# ============================================================
-	# CHAPITRE 4 — Baratie
-	# ============================================================
-	"trm_c4_baratie": {
-		"titre": "La règle de Zeff",
-		"description": "Zeff raconte pourquoi il a quitté la piraterie : il a vu des hommes mourir de faim alors qu'il avait de quoi les nourrir. « La nourriture est un droit, pas un privilège. » Johnny et Yosaku deviennent des alliés de confiance.",
-		"type": "dialogue",
-		"objectif": 3,
-		"recompense_xp": 560, "recompense_berry": 900,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-	"trm_c4_mihawk": {
-		"titre": "La leçon de Mihawk",
-		"description": "Mihawk, le plus grand sabreur du monde, détruit la flotte de Krieg par ennui. Le duel contre lui est une défaite scénarisée — le joueur comprend que la force individuelle ne suffit pas. Il faut une armée.",
-		"type": "boss",
-		"objectif": 1,
-		"recompense_xp": 300, "recompense_berry": 500,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-	"trm_c4_krieg": {
-		"titre": "La flotte de Krieg",
-		"description": "Repousse la flotte de Don Krieg avec l'aide des habitants du Baratie. Krieg vaincu, Gin choisit de fuir. Dans les cales, trouve un vieux coffre de pièces de Roger — mais pas de ponéglyphe.",
-		"type": "boss",
-		"objectif": 1,
-		"recompense_xp": 600, "recompense_berry": 1000,
-		"recompenses_objets": [{"item_id": 866, "quantity": 2}],
-	},
-
-	# ============================================================
-	# CHAPITRE 5 — Village Coco
-	# ============================================================
-	"trm_c4_bouteille": {
-		"titre": "Le jardin de Bellemère",
-		"description": "La mère adoptive de Nami a été tuée par Arlong. Son jardin de mandariniers est un symbole de liberté. Le protéger, c'est honorer sa mémoire.",
-		"type": "exploration",
-		"objectif": 1,
-		"recompense_xp": 480, "recompense_berry": 760,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
-	"trm_c4_compteuse": {
+	# 🔴 Histoire
+	"c5_nezumi": {
 		"titre": "Nezumi le corrompu",
-		"description": "Le capitaine Marine Nezumi vole l'argent de Nami au nom d'un mandat bidon — en réalité il travaille pour le Gouvernement Mondial. Le vaincre révèle le lien entre la Marine locale et le régime mondial.",
+		"description": "Des marins saisissent la caisse du village. Suis le capitaine Nezumi jusqu'à son bureau, confronte-le (mandat bidon, il vole pour le Gouvernement), puis vaincs-le.",
 		"type": "boss",
-		"objectif": 1,
+		"categorie": "histoire",
+		"objectif": 4,
 		"recompense_xp": 720, "recompense_berry": 1250,
 		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"etapes": ["Voir les marins saisir la caisse", "Suivre Nezumi jusqu'à son bureau", "Dialoguer : mandat bidon", "Boss : vaincre Nezumi → preuve corruption"],
 	},
 	"trm_c4_arlong": {
 		"titre": "Arlong Park",
-		"description": "Libère le village Coco en affrontant Arlong et ses hommes — Hachi, Kuroobi, Chew — puis Arlong lui-même dans la salle des cartes. Le joueur affronte Arlong avec toute la population levée contre lui : première révolte populaire.",
+		"description": "Arlong proclame le rachat du village. Tue ses hommes, entre dans Arlong Park, vaincs Arlong. Sur le toit : CHOIX — poser ton emblème ou non. Si emblème posé : vu comme pirate à Loguetown.",
 		"type": "boss",
-		"objectif": 1,
+		"categorie": "histoire",
+		"objectif": 6,
 		"recompense_xp": 950, "recompense_berry": 1600,
 		"recompenses_objets": [{"item_id": 866, "quantity": 2}],
-	},
-	"trm_c4_sel": {
-		"titre": "« Aide-moi »",
-		"description": "Nami prononce enfin sa demande. Le joueur pose son drapeau révolutionnaire sur le toit d'Arlong Park. Dans les archives, trouve la preuve que la Marine savait et ne faisait rien — mais aucun calque.",
-		"type": "exploration",
-		"objectif": 1,
-		"recompense_xp": 600, "recompense_berry": 1000,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"etapes": ["Voir Arlong proclamer le rachat (100M)", "Tuer Hachi, Kuroobi, Chew (mini-boss)", "Entrer dans Arlong Park, monter à la salle des cartes", "Boss : vaincre Arlong avec les villageois levés", "Monter sur le toit → CHOIX : poser emblème ou non", "Si emblème posé → conséquence pirate à Loguetown"],
+		"choix": {"poser_emblement": {"consequence": "pirate_tag_loguetown"}},
 	},
 
-	# ============================================================
-	# CHAPITRE 5b — Tequila Wolf (nouvelle)
-	# ============================================================
-	"rev_c5b_pont": {
-		"titre": "Le pont inachevé",
-		"description": "Explore le chantier du pont géant de Tequila Wolf. Les esclaves murmurent que le pont mène à « nulle part » — ordonné par le Gouvernement pour occuper les prisonniers depuis 800 ans.",
-		"type": "exploration",
-		"objectif": 3,
-		"recompense_xp": 400, "recompense_berry": 650,
-		"recompenses_objets": [{"item_id": 865, "quantity": 1}],
-	},
-	"rev_c5b_revolte": {
-		"titre": "La révolte des esclaves",
-		"description": "Organise une révolte passive à Tequila Wolf : ralentir le travail, saboter les outils, distribuer la nourriture équitablement.",
-		"type": "sabotage",
-		"objectif": 3,
-		"recompense_xp": 450, "recompense_berry": 720,
-		"recompenses_objets": [{"item_id": 12, "quantity": 3}],
-	},
-	"rev_c5b_gardien": {
-		"titre": "Le gardien de Tequila Wolf",
-		"description": "Affronte le capitaine de la garnison de Tequila Wolf qui frappe les esclaves. Le vaincre et libérer les prisonniers politiques.",
-		"type": "boss",
-		"objectif": 1,
-		"recompense_xp": 600, "recompense_berry": 1000,
-		"recompenses_objets": [{"item_id": 866, "quantity": 2}],
-	},
-	"rev_c5b_fuite": {
-		"titre": "La fuite",
-		"description": "Quitte Tequila Wolf avec les esclaves libérés. Certains rejoignent l'Armée Révolutionnaire comme combattants.",
-		"type": "liberation",
-		"objectif": 5,
+	# 🟡 Annexe
+	"c5_entrainement": {
+		"titre": "Entraîner les villageois",
+		"description": "Parle à Genzo : il veut que le village se défende seul. Fournis 3 ressources OU fais 3 sparrings. Chaque villageois entraîné augmente la défense du village (0→5).",
+		"type": "combat",
+		"categorie": "annexe",
+		"objectif": 4,
 		"recompense_xp": 500, "recompense_berry": 800,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"recompenses_objets": [{"item_id": 12, "quantity": 3}],
+		"etapes": ["Parler à Genzo", "Fournir 3 ressources ou 3 sparrings", "Compteur défense village 0→5", "Terminer → défense village +, preview loyauté"],
+	},
+	"c5_loyaute": {
+		"titre": "Qu'est-ce que la loyauté ?",
+		"description": "Parle à Genzo après l'entraînement. Il explique le futur système de loyauté des îles (réputation par île).",
+		"type": "dialogue",
+		"categorie": "annexe",
+		"objectif": 2,
+		"recompense_xp": 200, "recompense_berry": 320,
+		"recompenses_objets": [],
+		"etapes": ["Parler à Genzo", "Il explique le système de loyauté des îles"],
+	},
+	"c5_jardin": {
+		"titre": "Le jardin de Bellemère",
+		"description": "Va au jardin de mandariniers, lis l'inscription sur la tombe de Bellemère (mentionnée, jamais rencontrée), protège le jardin d'une attaque.",
+		"type": "exploration",
+		"categorie": "annexe",
+		"objectif": 3,
+		"recompense_xp": 480, "recompense_berry": 760,
+		"recompenses_objets": [{"item_id": 866, "quantity": 1}, {"item_id": 109, "quantity": 1}],
+		"etapes": ["Aller au jardin de mandariniers", "Lire l'inscription sur la tombe", "Protéger le jardin → plant de mandarinier"],
+	},
+
+	# 🟢 Zone
+	"coco_mandarines": {
+		"titre": "Récolte de mandarines",
+		"description": "Cueillir 6 mandarines dans le jardin de Bellemère.",
+		"type": "collecte",
+		"categorie": "zone",
+		"objectif": 6,
+		"recompense_xp": 100, "recompense_berry": 180,
+		"recompenses_objets": [{"item_id": 109, "quantity": 6}],
+	},
+	"coco_patrouille": {
+		"titre": "Hommes d'Arlong",
+		"description": "Tuer 4 hommes-poissons qui rackettent les habitants de Cocoyashi.",
+		"type": "combat",
+		"categorie": "zone",
+		"objectif": 4,
+		"recompense_xp": 200, "recompense_berry": 320,
+		"recompenses_objets": [{"item_id": 2, "quantity": 1}, {"item_id": 110, "quantity": 4}],
+	},
+	"coco_requins": {
+		"titre": "Requins de la côte",
+		"description": "Tuer 2 requins près du quai de Cocoyashi.",
+		"type": "combat",
+		"categorie": "zone",
+		"objectif": 2,
+		"recompense_xp": 250, "recompense_berry": 400,
+		"recompenses_objets": [{"item_id": 111, "quantity": 2}],
 	},
 
 	# ============================================================
-	# CHAPITRE 6 — Loguetown
+	# CHAPITRE 6 — LOGUETOWN
 	# ============================================================
-	"trm_c5b_registre": {
-		"titre": "L'échafaud de la vérité",
-		"description": "Monte sur la plateforme où Roger a été exécuté et dépose un pamphlet révolutionnaire — un acte de défi public. La foule est saisie.",
+
+	# 🔴 Histoire
+	"c6_arrivee": {
+		"titre": "La ville de la Marine",
+		"description": "Arrive au port de Loguetown. Bâtiments Marine reconstruits, reste en ruines. Si emblème posé à Cocoyashi : les gardes reconnaissent le symbole → attaque immédiate, vu comme pirate.",
 		"type": "exploration",
-		"objectif": 1,
-		"recompense_xp": 900, "recompense_berry": 1500,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"categorie": "histoire",
+		"objectif": 2,
+		"recompense_xp": 300, "recompense_berry": 500,
+		"recompenses_objets": [],
+		"etapes": ["Arriée au port → constater l'état", "Parler au capitaine du ferry → Marine contrôle Grand Line"],
+		"condition_si_pirate": "attaque_gardes_entree",
 	},
-	"trm_c5b_comptoir": {
-		"titre": "Le marché des traîtres",
-		"description": "Mistral, agent du Gouvernement, achète les témoignages des habitants pour les faire taire. Infiltre le marché et récupère les bordereaux de paiement. Mistral détient un plan de la Grand Line montrant où sont les ponéglyphes.",
-		"type": "collecte",
+	"c6_passage_payer": {
+		"titre": "Payer son passage",
+		"description": "CHOIX 1 — Va au bureau des visas, paie 500 berry, obtiens le visa Grand Line. Indisponible si emblème posé à Cocoyashi (vu comme pirate).",
+		"type": "dialogue",
+		"categorie": "histoire",
 		"objectif": 3,
-		"recompense_xp": 1000, "recompense_berry": 1700,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"recompense_xp": 200, "recompense_berry": -500,
+		"recompenses_objets": [{"item_id": 995, "quantity": 1}],
+		"etapes": ["Aller au bureau des visas", "Payer 500 berry", "Obtenir le visa → réputation Marine +"],
+		"indisponible_si": "pirate_tag_loguetown",
 	},
-	"trm_c5b_fourgant": {
-		"titre": "Smoker le incorruptible",
-		"description": "Smoker poursuit le joueur à travers Loguetown — non par haine, mais par devoir. Combat de fuite impossible à gagner seul. Un homme au manteau vert intervient mystérieusement.",
+	"c6_passage_forcer": {
+		"titre": "Forcer le passage",
+		"description": "CHOIX 2 — Refuse de payer (ou attaque directe si emblème posé). Tue 5 soldats, monte au QG, combat Smoker (fuite scénarisée), fuis par les toits. Seule option si emblème posé.",
 		"type": "boss",
-		"objectif": 1,
+		"categorie": "histoire",
+		"objectif": 4,
+		"recompense_xp": 800, "recompense_berry": 1500,
+		"recompenses_objets": [],
+		"etapes": ["Refuser de payer / être attaqué", "Tuer 5 soldats dans la rue", "Monter au QG → combat Smoker (fuite scénarisée)", "S'échapper par les toits → passage forcé, prime pirate si emblème"],
+	},
+	"c6_echafaud": {
+		"titre": "Le symbole sur l'échafaud",
+		"description": "Monte sur l'échafaud de Roger. CHOIX : poser ton symbole (défi au Gouvernement) ou non. Si oui : baisse avis population, hausse réputation révolutionnaire, prime du Gouvernement Mondial.",
+		"type": "choix",
+		"categorie": "histoire",
+		"objectif": 3,
+		"recompense_xp": 900, "recompense_berry": 1500,
+		"recompenses_objets": [],
+		"etapes": ["Monter sur l'échafaud", "CHOIX : poser symbole ou non", "Si oui → prime Gouvernement Mondial"],
+	},
+	"c6_mistral": {
+		"titre": "Les bordereaux de Mistral",
+		"description": "Repère Mistral (agent Cipher Pol) sur la grand-place, suis-le jusqu'au marché noir, vole 3 bordereaux de paiement. Preuve qu'il paie pour faire taire les témoins.",
+		"type": "collecte",
+		"categorie": "histoire",
+		"objectif": 4,
+		"recompense_xp": 1000, "recompense_berry": 1700,
+		"recompenses_objets": [{"item_id": 866, "quantity": 1}, {"item_id": 994, "quantity": 3}],
+		"etapes": ["Repérer Mistral sur la grand-place", "Le suivre jusqu'au marché noir", "Voler 3 bordereaux (pickpocket/combat)", "Lire les bordereaux → preuve"],
+	},
+	"c6_smoker": {
+		"titre": "Smoker le incorruptible",
+		"description": "Entre dans le QG Marine, dialogue avec Smoker (il poursuit par devoir, pas par haine). Combat de fuite scénarisé impossible à gagner seul.",
+		"type": "boss",
+		"categorie": "histoire",
+		"objectif": 3,
 		"recompense_xp": 1200, "recompense_berry": 2100,
 		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+		"etapes": ["Entrer dans le QG Marine", "Dialoguer avec Smoker", "Combat de fuite scénarisé → s'échapper"],
 	},
-	"trm_c5b_visa": {
-		"titre": "Le départ clandestin",
-		"description": "Quitte Loguetown comme un révolutionnaire en mission. Le journal de bord s'ouvre sur un nouveau cap : Reverse Mountain, où une cellule de l'Armée Révolutionnaire attend. Zéro calque en East Blue — les ponéglyphes sont sur la Grand Line.",
+	"c6_depart": {
+		"titre": "Cap sur Grand Line",
+		"description": "Retourne au port avec le visa (si payé) ou après la fuite forcée. Embarque sur la Lanterne → cinématique de départ vers Grand Line.",
 		"type": "exploration",
-		"objectif": 1,
+		"categorie": "histoire",
+		"objectif": 2,
 		"recompense_xp": 900, "recompense_berry": 1600,
+		"recompenses_objets": [],
+		"etapes": ["Retourner au port", "Embarquer → cinématique départ Grand Line"],
+	},
+
+	# 🟡 Annexe
+	"c6_reconstruction": {
+		"titre": "Aider à reconstruire",
+		"description": "Parle au maire : la ville a besoin d'aide. Livrer 6 planches de bois, 5 vivres, réparer 3 panneaux. Débloque les commerces.",
+		"type": "livraison",
+		"categorie": "annexe",
+		"objectif": 4,
+		"recompense_xp": 400, "recompense_berry": 650,
+		"recompenses_objets": [{"item_id": 12, "quantity": 3}],
+		"etapes": ["Parler au maire", "Livrer 6 planches de bois", "Livrer 5 vivres", "Réparer 3 panneaux → réputation ville +"],
+	},
+	"c6_tashigi": {
+		"titre": "Donjon de Tashigi",
+		"description": "Va au quartier de Tashigi, franchis 2 salles de gardes, vaincs Tashigi. Récompense : équipement Marine.",
+		"type": "boss",
+		"categorie": "annexe",
+		"objectif": 3,
+		"recompense_xp": 600, "recompense_berry": 1000,
+		"recompenses_objets": [{"item_id": 200, "quantity": 1}],
+		"etapes": ["Aller au quartier de Tashigi", "Franchir 2 salles de gardes", "Boss : vaincre Tashigi → équipement Marine"],
+	},
+	"c6_arene": {
+		"titre": "Les prétendants au titre de Roger",
+		"description": "Inscris-toi à l'arène sur la grand-place. Enchaîne 10 niveaux de combat PvE contre des prétendants de plus en plus forts. Récompenses croissantes.",
+		"type": "boss",
+		"categorie": "annexe",
+		"objectif": 10,
+		"recompense_xp": 1500, "recompense_berry": 3000,
+		"recompenses_objets": [{"item_id": 201, "quantity": 1}],
+		"etapes": ["S'inscrire à l'arène", "Niveaux 2-10 : prétendants de plus en plus forts", "Vaincre le niveau 10 → récompenses max"],
+	},
+	"c6_erudit": {
+		"titre": "Le vieil érudit",
+		"description": "Parle au Vieil érudit (PNJ random, grand-place de Loguetown). Il raconte qu'une bibliothèque secrète existe dans le manoir de Kaya à Sirop avec une copie de ponéglyphe. Débloque la quête cachée c3_bibliotheque.",
+		"type": "dialogue",
+		"categorie": "annexe",
+		"objectif": 2,
+		"recompense_xp": 150, "recompense_berry": 250,
+		"recompenses_objets": [],
+		"etapes": ["Parler au Vieil érudit (PNJ random grand-place)", "Quête c3_bibliotheque débloquée → retour Sirop"],
+		"debloque_quete": "c3_bibliotheque",
+	},
+
+	# 🟢 Zone
+	"logue_filous": {
+		"titre": "Filous du quai",
+		"description": "Tuer 3 filous qui volent les marchandises du quai de Loguetown.",
+		"type": "combat",
+		"categorie": "zone",
+		"objectif": 3,
+		"recompense_xp": 150, "recompense_berry": 250,
+		"recompenses_objets": [{"item_id": 2, "quantity": 1}, {"item_id": 112, "quantity": 3}],
+	},
+	"logue_bois": {
+		"titre": "Bois des ruines",
+		"description": "Récupérer 6 planches de bois dans les ruines de Loguetown.",
+		"type": "collecte",
+		"categorie": "zone",
+		"objectif": 6,
+		"recompense_xp": 100, "recompense_berry": 200,
+		"recompenses_objets": [{"item_id": 100, "quantity": 6}],
+	},
+	"logue_fer": {
+		"titre": "Fer des épaves",
+		"description": "Récupérer 5 morceaux de fer sur les épaves du port de Loguetown.",
+		"type": "collecte",
+		"categorie": "zone",
+		"objectif": 5,
+		"recompense_xp": 120, "recompense_berry": 220,
+		"recompenses_objets": [{"item_id": 104, "quantity": 5}],
+	},
+	"logue_marins": {
+		"titre": "Marins déserteurs",
+		"description": "Tuer 3 marins déserteurs cachés dans les ruines de Loguetown.",
+		"type": "combat",
+		"categorie": "zone",
+		"objectif": 3,
+		"recompense_xp": 200, "recompense_berry": 350,
 		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
+	},
+	"logue_rats": {
+		"titre": "Rats des égouts",
+		"description": "Tuer 6 rats dans les égouts reconstruits de Loguetown.",
+		"type": "combat",
+		"categorie": "zone",
+		"objectif": 6,
+		"recompense_xp": 80, "recompense_berry": 140,
+		"recompenses_objets": [{"item_id": 103, "quantity": 6}],
 	},
 }

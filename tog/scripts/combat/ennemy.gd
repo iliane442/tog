@@ -147,6 +147,14 @@ func _attendre_avant_patrouille() -> void:
 func repere_minicarte() -> Dictionary:
 	if pv <= 0:
 		return {}
+	# un ennemi qui fait progresser une quête en cours est l'objectif
+	# à atteindre : il passe devant la simple rencontre (sauf si la
+	# quête est déjà prête à être rendue ailleurs)
+	for quest_id in quetes_a_progresser:
+		if QuestManager.quetes_actives.has(quest_id) and not QuestManager.est_prete(quest_id) \
+				and QuestManager.quetes.has(quest_id):
+			return {"categorie": "objectif", "nom": nom,
+				"role": "Vaincre · " + str(QuestManager.quetes[quest_id]["titre"])}
 	return {"categorie": "ennemis", "nom": nom, "role": "Rencontre"}
 
 # survol : surligne l'ennemi, ou tout son camp s'il porte une étiquette
