@@ -6,37 +6,23 @@
 [ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
 [ext_resource type="PackedScene" path="res://scenes/makino.tscn" id="11_makino"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_marchand.tscn" id="31_marchand"]
-[ext_resource type="PackedScene" path="res://scenes/shankette.tscn" id="15_shankette"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="pnj"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_kaya.tscn" id="20_kaya"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_woop_slap.tscn" id="21_woop_slap"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_coby.tscn" id="22_coby"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_zeff.tscn" id="23_zeff"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_yosaku.tscn" id="24_yosaku"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_johnny.tscn" id="25_johnny"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_nojiko.tscn" id="26_nojiko"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_shells.tscn" id="27_capitaine"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pnj/malo.png" id="bluepawn"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pnj/alba.png" id="lancer"]
-[ext_resource type="Texture2D" path="res://assets/world/fushia_aventure/luffy.png" id="art_luffy"]
-[ext_resource type="Texture2D" path="res://assets/world/fushia_aventure/uta.png" id="art_uta"]
 [ext_resource type="Texture2D" path="res://assets/world/world-planches-ressource-grandline-nasse.png" id="point_dnasse"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-panneau-bois.png" id="point_dpanneau"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="point_point"]
 
 [ext_resource type="Script" path="res://scripts/world/alabasta.gd" id="CarteTerrasses"]
-[ext_resource type="Shader" path="res://assets/shaders/eau_fushia.gdshader" id="EauFontaine"]
 [ext_resource type="Texture2D" path="res://assets/world/fushia_village/taverne.png" id="taverne"]
 [ext_resource type="Texture2D" path="res://assets/world/fushia_village/maison.png" id="maison"]
-[ext_resource type="Texture2D" path="res://assets/world/fushia_village/maison_a_etage.png" id="maison_a_etage"]
 [ext_resource type="Texture2D" path="res://assets/world/fushia_village/moulin.png" id="moulin"]
 [ext_resource type="Texture2D" path="res://assets/world/fushia_village/etal.png" id="etal"]
-[ext_resource type="Texture2D" path="res://assets/world/fushia_village/fontaine_place.png" id="fontaine"]
 [ext_resource type="Texture2D" path="res://assets/world/fushia_village/poissonnerie.png" id="poissonnerie"]
-[ext_resource type="Texture2D" path="res://assets/world/fushia_village/entrepot.png" id="entrepot"]
 [ext_resource type="Texture2D" path="res://assets/world/fushia_village/ferry.png" id="ferry"]
 [ext_resource type="Texture2D" path="res://assets/world/fushia_village/bateau_peche.png" id="bateau_peche"]
-[ext_resource type="Texture2D" path="res://assets/world/fushia_village/grue.png" id="grue"]
 [ext_resource type="Texture2D" path="res://assets/world/fushia_village/chene.png" id="chene"]
 [ext_resource type="Texture2D" path="res://assets/world/skypiea/ville/fleurs.png" id="Fleurs"]
 [ext_resource type="Texture2D" path="res://assets/world/skypiea/ville/potager.png" id="Potager"]
@@ -47,13 +33,11 @@
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/nature/rochers_moussus.png" id="RochersCotiers"]
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/nature/pin_de_montagne.png" id="PinDuCol"]
 
-[ext_resource type="Texture2D" path="res://assets/world/fushia_village/terminal_ferry.png" id="TerminalFerry"]
-[ext_resource type="Texture2D" path="res://assets/world/fushia_village/entrepot_marchand.png" id="GrandEntrepot"]
-[ext_resource type="Texture2D" path="res://assets/world/fushia_village/navire_marchand.png" id="NavireMarchand"]
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/borne_amarrage.png" id="BorneAmarrage"]
 
-[sub_resource type="ShaderMaterial" id="RefletsFontaine"]
-shader = ExtResource("EauFontaine")
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/maison_terre.png" id="MaisonBasse"]
+[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/cabane_de_peche.png" id="CabaneDePeche"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/puits.png" id="Puits"]
 
 [sub_resource type="CircleShape2D" id="RayonDialogue"]
 radius = 47.0
@@ -67,7 +51,7 @@ size = Vector2(98, 74)
 [node name="Fushia" instance=ExtResource("Zone")]
 script = ExtResource("CarteTerrasses")
 renouveler_rencontres = false
-mouillage_chaloupe = Vector2(755.2, 1774.6)
+mouillage_chaloupe = Vector2(728, 1742)
 quai_chaloupe = Vector2(662.4, 1673.8)
 
 [node name="TerrainZone" parent="." index="0"]
@@ -76,7 +60,7 @@ texture_repeat = 2
 script = ExtResource("Terrain")
 
 [node name="player" parent="." index="5"]
-position = Vector2(2720, 1120)
+position = Vector2(2576, 1152)
 
 [node name="Camera2D" parent="player" index="2"]
 zoom = Vector2(0.92, 0.92)
@@ -87,20 +71,20 @@ text = "Fushia"
 [node name="Carte" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="1"]
 custom_minimum_size = Vector2(200, 120)
 reperes = Dictionary[Vector2, String]({
-	Vector2(2656, 1152): "Grande Place",
-	Vector2(2899.2, 966.4): "Taverne de Makino",
+	Vector2(2704, 1146): "Place du puits",
+	Vector2(2904, 1064): "Taverne de Makino",
 	Vector2(915.2, 1547): "Quai des Voiles",
-	Vector2(1939.2, 1780.4): "Bassin marchand",
-	Vector2(2486.4, 2093.8): "Pontons de pêche",
+	Vector2(1712, 1452): "Remise des filets",
+	Vector2(2416, 2100): "Ponton de pêche",
 	Vector2(3897.6, 1280): "Moulin du Levant",
-	Vector2(2803.2, 2113.6): "Crique du Levant"
+	Vector2(2672, 1976): "Crique du Levant"
 })
 
 [node name="DepuisBois" type="Marker2D" parent="Arrivees"]
-position = Vector2(1708.8, 646.4)
+position = Vector2(1708.8, 718.4)
 
 [node name="DepuisCorvo" type="Marker2D" parent="Arrivees"]
-position = Vector2(3571.2, 686.4)
+position = Vector2(3571.2, 830.4)
 
 [node name="DepuisShells" type="Marker2D" parent="Arrivees"]
 position = Vector2(1100.8, 1448)
@@ -114,7 +98,7 @@ texture_filter = 1
 script = ExtResource("Nuages")
 
 [node name="VersMontCorvo" type="Area2D" parent="."]
-position = Vector2(3795.2, 574.4)
+position = Vector2(3795.2, 718.4)
 collision_layer = 0
 script = ExtResource("Passage")
 destination = "res://scenes/mont_corvo.tscn"
@@ -138,7 +122,7 @@ text = "Col du mont Corvo"
 horizontal_alignment = 1
 
 [node name="VersBois" type="Area2D" parent="."]
-position = Vector2(1574.4, 579.2)
+position = Vector2(1574.4, 651.2)
 collision_layer = 0
 script = ExtResource("Passage")
 destination = "res://scenes/fushia.tscn"
@@ -162,31 +146,30 @@ text = "Bois du Moulin"
 horizontal_alignment = 1
 
 [node name="makino" parent="." groups=["pnj_fushia"] instance=ExtResource("11_makino")]
-position = Vector2(2899.2, 966.4)
+position = Vector2(2904, 1064)
 chain_quetes = Array[String](["fushia_reperes"])
 nom_affiche = "Makino"
-paroles = "Prends une place en terrasse, jeune. Ici, on raconte des histoires de mer — et certaines histoires, on préfère les entendre avant de partir. Le port est au sud, le veilleur Corbin y passe ses journées."
+paroles = "Installe-toi. On tire notre pain du moulin et notre poisson du quai. Shanks et les siens font escale ici. Quand les bandits s’en prennent au village, le Roux répond présent. Corbin est au quai si tu veux lui parler."
 
 [node name="woop_slap" parent="." instance=ExtResource("21_woop_slap")]
-position = Vector2(2560, 1155.2)
+position = Vector2(2512, 1180)
 nom_affiche = "Woop Slap"
 paroles = "Cinquante ans que je répare les dégâts de ce village… Va voir le monde, gamin. Mais reviens nous raconter ce que tu as vu, hein ?"
 
 [node name="Alba" type="Node2D" parent="." groups=["pnj_fushia"]]
-position = Vector2(3142.4, 972.8)
+position = Vector2(3251.2, 1150.4)
 script = ExtResource("pnj")
 largeur_zone_clic = 78.0
 hauteur_zone_clic = 112.0
 chain_quetes = Array[String](["fushia_guet", "fushia_fanal"])
 nom_affiche = "Alba, la garde"
-paroles = "Pour surveiller les contrebandiers, prends le chemin de l’ouest, par le bois. Une fois dans les environs, le sentier du nord monte vers le camp puis le phare."
+paroles = "Shanks et son équipage veillent sur Fushia. Je garde aussi un œil sur le camp du nord. Pour y aller, prends le chemin du bois à l’ouest du village."
 
 [node name="Sprite2D" type="Sprite2D" parent="Alba"]
 position = Vector2(0.000, -45.000)
 texture = ExtResource("lancer")
 
 [node name="Area2D" type="Area2D" parent="Alba"]
-
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Alba/Area2D"]
 shape = SubResource("RayonDialogue")
@@ -220,7 +203,6 @@ texture = ExtResource("bluepawn")
 
 [node name="Area2D" type="Area2D" parent="Malo"]
 
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Malo/Area2D"]
 shape = SubResource("RayonDialogue")
 
@@ -249,10 +231,9 @@ paroles = "Tu vois cette goélette au quai ? Elle est à moi, et elle pourrait �
 
 [node name="Sprite2D" type="Sprite2D" parent="Corbin"]
 position = Vector2(0, -41)
-texture = ExtResource("art_malo")
+texture = ExtResource("bluepawn")
 
 [node name="Area2D" type="Area2D" parent="Corbin"]
-
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Corbin/Area2D"]
 shape = SubResource("RayonDialogue")
@@ -272,7 +253,7 @@ text = "Corbin"
 horizontal_alignment = 1
 
 [node name="MarchandAmbulant" parent="." instance=ExtResource("31_marchand")]
-position = Vector2(2918.4, 1379.2)
+position = Vector2(2450, 1316)
 
 [node name="capitaine_ferry" parent="." instance=ExtResource("27_capitaine")]
 position = Vector2(905.6, 1556)
@@ -281,7 +262,7 @@ position = Vector2(905.6, 1556)
 position = Vector2(1155.2, 1478.4)
 script = ExtResource("point_point")
 titre = "Quai des Voiles"
-description = "Bienvenue à Fushia. La rampe remonte à la grande place. Le bassin marchand est au milieu du port. Sa passerelle rejoint les pontons de pêche du Levant."
+description = "Le sentier de terre conduit au puits et à la taverne de Makino. La chaloupe permet de rejoindre le navire de Shanks."
 quete = "fushia_reperes"
 
 [node name="Sprite2D" type="Sprite2D" parent="RepereQuai"]
@@ -305,10 +286,10 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanneauDuBassin" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2016, 1601.2)
+position = Vector2(1712, 1452)
 script = ExtResource("point_point")
-titre = "Bassin marchand"
-description = "Les entrepôts occupent la terrasse au-dessus du quai. La passerelle de l’est mène vers la crique des pêcheurs."
+titre = "Remise des filets"
+description = "Les pêcheurs rangent leurs filets et réparent leurs nasses ici. Suis le chemin le long de la côte pour rejoindre leur ponton."
 
 [node name="Sprite2D" type="Sprite2D" parent="PanneauDuBassin"]
 position = Vector2(0, 0)
@@ -331,7 +312,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanneauTaverne" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2803.2, 918.4)
+position = Vector2(2816, 1016)
 script = ExtResource("point_point")
 titre = "Taverne de Makino"
 description = "La taverne donne sur la place du village. Makino accueille les voyageurs devant l’entrée et leur indique les chemins de l’île."
@@ -357,10 +338,10 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanneauCrique" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2803.2, 2113.6)
+position = Vector2(2672, 1976)
 script = ExtResource("point_point")
 titre = "Crique du Levant"
-description = "Les pêcheurs relèvent leurs nasses près des pontons. L’escalier remonte vers la poissonnerie et la passerelle rejoint le quai marchand."
+description = "Les pêcheurs relèvent leurs nasses près du ponton. Le chemin de terre retourne à la poissonnerie puis au village."
 
 [node name="Sprite2D" type="Sprite2D" parent="PanneauCrique"]
 position = Vector2(0, 0)
@@ -383,7 +364,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanneauMoulin" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(3763.2, 1302.4)
+position = Vector2(3763.2, 1274.4)
 script = ExtResource("point_point")
 titre = "Moulin de Fushia"
 description = "Le vent du large tourne les ailes du moulin. La farine est portée chaque matin à la taverne et au marché."
@@ -438,7 +419,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="Nasse2" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2368, 2136.8)
+position = Vector2(2482, 2067)
 script = ExtResource("point_point")
 titre = "Nasse à poissons"
 quete = "fushia_nasses"
@@ -467,7 +448,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="Nasse3" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2681.6, 2129.6)
+position = Vector2(2381.4, 2114)
 script = ExtResource("point_point")
 titre = "Nasse à poissons"
 quete = "fushia_nasses"
@@ -496,19 +477,33 @@ text = ""
 horizontal_alignment = 1
 
 [node name="TaverneDeMakino" type="Sprite2D" parent="Paysage"]
-position = Vector2(3040, 883.2)
+position = Vector2(3064, 1010)
 texture = ExtResource("taverne")
 scale = Vector2(0.62, 0.62)
 offset = Vector2(0, -143.98)
 metadata/emprise = Vector2(72, 67)
 
-[node name="FontaineDeLaPlace" type="Sprite2D" parent="Paysage"]
-position = Vector2(2892.8, 1136)
-texture = ExtResource("fontaine")
-scale = Vector2(0.4, 0.4)
-offset = Vector2(0, -113.32)
-metadata/emprise = Vector2(49, 47)
-material = SubResource("RefletsFontaine")
+[node name="PuitsDeLaPlace" type="Sprite2D" parent="Paysage"]
+position = Vector2(2696, 1110)
+texture = ExtResource("Puits")
+scale = Vector2(0.94, 0.94)
+offset = Vector2(0, -57)
+metadata/emprise = Vector2(22, 20)
+
+[node name="CheneDerriereLePuits" type="Sprite2D" parent="Paysage"]
+position = Vector2(2712, 825)
+texture = ExtResource("chene")
+scale = Vector2(0.58, 0.58)
+offset = Vector2(0, -168)
+metadata/emprise = Vector2(24, 21)
+
+[node name="CheneDeLaTaverne" type="Sprite2D" parent="Paysage"]
+position = Vector2(2986, 864)
+texture = ExtResource("chene")
+scale = Vector2(0.52, 0.52)
+offset = Vector2(0, -164)
+flip_h = true
+metadata/emprise = Vector2(22, 21)
 
 [node name="MoulinDuLevant" type="Sprite2D" parent="Paysage"]
 position = Vector2(3897.6, 1280)
@@ -518,313 +513,148 @@ offset = Vector2(0, -157.42)
 metadata/emprise = Vector2(39, 35)
 
 [node name="Poissonnerie" type="Sprite2D" parent="Paysage"]
-position = Vector2(2937.6, 1880)
+position = Vector2(2852, 1838)
 texture = ExtResource("poissonnerie")
 scale = Vector2(0.6, 0.6)
 offset = Vector2(0, -114.85)
 metadata/emprise = Vector2(66, 59)
 
-[node name="EntrepotDesVoiles" type="Sprite2D" parent="Paysage"]
-position = Vector2(1516.8, 1403.2)
-texture = ExtResource("entrepot")
-scale = Vector2(0.49, 0.49)
-offset = Vector2(0, -155.5)
-metadata/emprise = Vector2(55, 52)
+[node name="RemiseDesFilets" type="Sprite2D" parent="Paysage"]
+position = Vector2(1664, 1432)
+texture = ExtResource("CabaneDePeche")
+scale = Vector2(0.72, 0.72)
+offset = Vector2(0, -66)
+metadata/emprise = Vector2(30, 26)
 
-[node name="EntrepotDesPecheurs" type="Sprite2D" parent="Paysage"]
-position = Vector2(3104, 2017.6)
-texture = ExtResource("entrepot")
-scale = Vector2(0.46, 0.46)
-offset = Vector2(0, -144.67)
-metadata/emprise = Vector2(53, 51)
+[node name="CabaneDesPecheurs" type="Sprite2D" parent="Paysage"]
+position = Vector2(3032, 1992)
+texture = ExtResource("CabaneDePeche")
+scale = Vector2(0.72, 0.72)
+offset = Vector2(0, -66)
+metadata/emprise = Vector2(30, 26)
 flip_h = true
 
 [node name="RemiseDesCordages" type="Sprite2D" parent="Paysage"]
-position = Vector2(1600, 1387.2)
-texture = ExtResource("poissonnerie")
-scale = Vector2(0.41, 0.41)
-offset = Vector2(0, -100.94)
-metadata/emprise = Vector2(48, 40)
-flip_h = true
-
-[node name="GrueDeLaDarse" type="Sprite2D" parent="Paysage"]
-position = Vector2(2041.6, 1863.6)
-texture = ExtResource("grue")
-scale = Vector2(0.37, 0.37)
-offset = Vector2(0, -137.6)
-metadata/emprise = Vector2(21, 23)
-
-[node name="GrueDuFerry" type="Sprite2D" parent="Paysage"]
-position = Vector2(1075.2, 1547.2)
-texture = ExtResource("grue")
-scale = Vector2(0.3, 0.3)
-offset = Vector2(0, -123.46)
-metadata/emprise = Vector2(20, 20)
+position = Vector2(1424, 1448)
+texture = ExtResource("CabaneDePeche")
+scale = Vector2(0.72, 0.72)
+offset = Vector2(0, -66)
+metadata/emprise = Vector2(30, 26)
 flip_h = true
 
 [node name="FerryDeFushia" type="Sprite2D" parent="Paysage"]
-position = Vector2(547.2, 1585.6)
+position = Vector2(546, 1578)
 texture = ExtResource("ferry")
-scale = Vector2(0.72, 0.72)
+scale = Vector2(0.58, 0.58)
 offset = Vector2(0, -144.5)
 z_index = -6
 
 [node name="BateauDesNasses" type="Sprite2D" parent="Paysage"]
-position = Vector2(2233.6, 2130.6)
+position = Vector2(2250, 2130)
 texture = ExtResource("bateau_peche")
 scale = Vector2(0.41, 0.41)
 offset = Vector2(0, -195)
 z_index = -6
 
-[node name="BateauDuLevant" type="Sprite2D" parent="Paysage"]
-position = Vector2(2368, 2311)
-texture = ExtResource("bateau_peche")
-scale = Vector2(0.35, 0.35)
-offset = Vector2(0, -195)
-flip_h = true
-z_index = -6
-
 [node name="Maison01" type="Sprite2D" parent="Paysage"]
-position = Vector2(2208, 608)
-texture = ExtResource("maison_a_etage")
-scale = Vector2(0.48, 0.48)
-offset = Vector2(0, -152.6)
-metadata/emprise = Vector2(53, 46)
+position = Vector2(2096, 924)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.84, 0.84)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
 
 [node name="Maison02" type="Sprite2D" parent="Paysage"]
-position = Vector2(2188.8, 713.6)
-texture = ExtResource("maison")
-scale = Vector2(0.51, 0.51)
-offset = Vector2(0, -145.74)
-metadata/emprise = Vector2(37, 36)
+position = Vector2(2300, 976)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.88, 0.88)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
 flip_h = true
 
 [node name="Maison03" type="Sprite2D" parent="Paysage"]
-position = Vector2(2048, 816)
+position = Vector2(2524, 951)
 texture = ExtResource("maison")
 scale = Vector2(0.53, 0.53)
-offset = Vector2(0, -147.41)
-metadata/emprise = Vector2(37, 36)
+offset = Vector2(0, -146)
+metadata/emprise = Vector2(36, 33)
 
 [node name="Maison04" type="Sprite2D" parent="Paysage"]
-position = Vector2(1785.6, 825.6)
-texture = ExtResource("maison_a_etage")
-scale = Vector2(0.47, 0.47)
-offset = Vector2(0, -150.87)
-metadata/emprise = Vector2(53, 46)
+position = Vector2(1866, 1027)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.84, 0.84)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
 flip_h = true
 
 [node name="Maison05" type="Sprite2D" parent="Paysage"]
-position = Vector2(2489.6, 748.8)
-texture = ExtResource("maison")
-scale = Vector2(0.49, 0.49)
-offset = Vector2(0, -143.93)
-metadata/emprise = Vector2(37, 36)
+position = Vector2(2310, 1302)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.88, 0.88)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
 
 [node name="Maison06" type="Sprite2D" parent="Paysage"]
-position = Vector2(2707.2, 697.6)
-texture = ExtResource("maison")
-scale = Vector2(0.51, 0.51)
-offset = Vector2(0, -145.74)
-metadata/emprise = Vector2(37, 36)
+position = Vector2(2544, 1440)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.78, 0.78)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
 flip_h = true
 
 [node name="Maison07" type="Sprite2D" parent="Paysage"]
-position = Vector2(2777.6, 758.4)
-texture = ExtResource("maison_a_etage")
+position = Vector2(3220, 956)
+texture = ExtResource("maison")
 scale = Vector2(0.51, 0.51)
-offset = Vector2(0, -155.79)
-metadata/emprise = Vector2(53, 46)
+offset = Vector2(0, -146)
+metadata/emprise = Vector2(36, 33)
 
 [node name="Maison08" type="Sprite2D" parent="Paysage"]
-position = Vector2(3001.6, 761.6)
-texture = ExtResource("maison")
-scale = Vector2(0.47, 0.47)
-offset = Vector2(0, -141.99)
-metadata/emprise = Vector2(37, 36)
+position = Vector2(3488, 1051)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.88, 0.88)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
 flip_h = true
 
 [node name="Maison09" type="Sprite2D" parent="Paysage"]
-position = Vector2(2745.6, 395.2)
-texture = ExtResource("maison")
-scale = Vector2(0.49, 0.49)
-offset = Vector2(0, -143.93)
-metadata/emprise = Vector2(37, 36)
+position = Vector2(3650, 1328)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.78, 0.78)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
 
 [node name="Maison10" type="Sprite2D" parent="Paysage"]
-position = Vector2(2944, 475.2)
-texture = ExtResource("maison_a_etage")
-scale = Vector2(0.5, 0.5)
-offset = Vector2(0, -154.24)
-metadata/emprise = Vector2(53, 46)
+position = Vector2(3200, 1384)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.84, 0.84)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
 flip_h = true
 
 [node name="Maison11" type="Sprite2D" parent="Paysage"]
-position = Vector2(3059.2, 558.4)
-texture = ExtResource("maison")
-scale = Vector2(0.53, 0.53)
-offset = Vector2(0, -147.41)
-metadata/emprise = Vector2(37, 36)
+position = Vector2(3012, 1584)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.88, 0.88)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
 
 [node name="Maison12" type="Sprite2D" parent="Paysage"]
-position = Vector2(3315.2, 577.6)
-texture = ExtResource("maison")
-scale = Vector2(0.47, 0.47)
-offset = Vector2(0, -141.99)
-metadata/emprise = Vector2(37, 36)
+position = Vector2(1548, 1188)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.78, 0.78)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
 flip_h = true
-
-[node name="Maison13" type="Sprite2D" parent="Paysage"]
-position = Vector2(3673.6, 865.6)
-texture = ExtResource("maison_a_etage")
-scale = Vector2(0.48, 0.48)
-offset = Vector2(0, -152.6)
-metadata/emprise = Vector2(53, 46)
-
-[node name="Maison14" type="Sprite2D" parent="Paysage"]
-position = Vector2(3776, 993.6)
-texture = ExtResource("maison")
-scale = Vector2(0.51, 0.51)
-offset = Vector2(0, -145.74)
-metadata/emprise = Vector2(37, 36)
-flip_h = true
-
-[node name="Maison15" type="Sprite2D" parent="Paysage"]
-position = Vector2(4076.8, 1009.6)
-texture = ExtResource("maison")
-scale = Vector2(0.53, 0.53)
-offset = Vector2(0, -147.41)
-metadata/emprise = Vector2(37, 36)
-
-[node name="Maison16" type="Sprite2D" parent="Paysage"]
-position = Vector2(3404.8, 1123.2)
-texture = ExtResource("maison_a_etage")
-scale = Vector2(0.47, 0.47)
-offset = Vector2(0, -150.87)
-metadata/emprise = Vector2(53, 46)
-flip_h = true
-
-[node name="Maison17" type="Sprite2D" parent="Paysage"]
-position = Vector2(3462.4, 1280)
-texture = ExtResource("maison")
-scale = Vector2(0.49, 0.49)
-offset = Vector2(0, -143.93)
-metadata/emprise = Vector2(37, 36)
-
-[node name="Maison18" type="Sprite2D" parent="Paysage"]
-position = Vector2(3404.8, 1411.2)
-texture = ExtResource("maison")
-scale = Vector2(0.51, 0.51)
-offset = Vector2(0, -145.74)
-metadata/emprise = Vector2(37, 36)
-flip_h = true
-
-[node name="Maison19" type="Sprite2D" parent="Paysage"]
-position = Vector2(3180.8, 1356.8)
-texture = ExtResource("maison_a_etage")
-scale = Vector2(0.51, 0.51)
-offset = Vector2(0, -155.79)
-metadata/emprise = Vector2(53, 46)
-
-[node name="Maison20" type="Sprite2D" parent="Paysage"]
-position = Vector2(3328, 1532.8)
-texture = ExtResource("maison")
-scale = Vector2(0.47, 0.47)
-offset = Vector2(0, -141.99)
-metadata/emprise = Vector2(37, 36)
-flip_h = true
-
-[node name="Maison21" type="Sprite2D" parent="Paysage"]
-position = Vector2(3724.8, 1462.4)
-texture = ExtResource("maison")
-scale = Vector2(0.49, 0.49)
-offset = Vector2(0, -143.93)
-metadata/emprise = Vector2(37, 36)
-
-[node name="Maison22" type="Sprite2D" parent="Paysage"]
-position = Vector2(3270.4, 1729.6)
-texture = ExtResource("maison_a_etage")
-scale = Vector2(0.5, 0.5)
-offset = Vector2(0, -154.24)
-metadata/emprise = Vector2(53, 46)
-flip_h = true
-
-[node name="Maison23" type="Sprite2D" parent="Paysage"]
-position = Vector2(2752, 1713.6)
-texture = ExtResource("maison")
-scale = Vector2(0.53, 0.53)
-offset = Vector2(0, -147.41)
-metadata/emprise = Vector2(37, 36)
-
-[node name="Maison24" type="Sprite2D" parent="Paysage"]
-position = Vector2(3014.4, 1723.2)
-texture = ExtResource("maison")
-scale = Vector2(0.47, 0.47)
-offset = Vector2(0, -141.99)
-metadata/emprise = Vector2(37, 36)
-flip_h = true
-
-[node name="Maison25" type="Sprite2D" parent="Paysage"]
-position = Vector2(1491.2, 993.6)
-texture = ExtResource("maison_a_etage")
-scale = Vector2(0.48, 0.48)
-offset = Vector2(0, -152.6)
-metadata/emprise = Vector2(53, 46)
-
-[node name="Maison26" type="Sprite2D" parent="Paysage"]
-position = Vector2(1600, 1144)
-texture = ExtResource("maison")
-scale = Vector2(0.51, 0.51)
-offset = Vector2(0, -145.74)
-metadata/emprise = Vector2(37, 36)
-flip_h = true
-
-[node name="Maison27" type="Sprite2D" parent="Paysage"]
-position = Vector2(1318.4, 1112)
-texture = ExtResource("maison")
-scale = Vector2(0.53, 0.53)
-offset = Vector2(0, -147.41)
-metadata/emprise = Vector2(37, 36)
 
 [node name="Etal01" type="Sprite2D" parent="Paysage"]
-position = Vector2(2528, 864)
-texture = ExtResource("etal")
-scale = Vector2(0.33, 0.33)
-offset = Vector2(0, -107.76)
-metadata/emprise = Vector2(31, 27)
-
-[node name="Etal02" type="Sprite2D" parent="Paysage"]
-position = Vector2(2310.4, 985.6)
-texture = ExtResource("etal")
-scale = Vector2(0.33, 0.33)
-offset = Vector2(0, -107.76)
-metadata/emprise = Vector2(31, 27)
-flip_h = true
-
-[node name="Etal03" type="Sprite2D" parent="Paysage"]
-position = Vector2(2259.2, 1068.8)
+position = Vector2(2544, 1296)
 texture = ExtResource("etal")
 scale = Vector2(0.33, 0.33)
 offset = Vector2(0, -107.76)
 metadata/emprise = Vector2(31, 27)
 
 [node name="Etal04" type="Sprite2D" parent="Paysage"]
-position = Vector2(3136, 1219.2)
-texture = ExtResource("etal")
-scale = Vector2(0.33, 0.33)
-offset = Vector2(0, -107.76)
-metadata/emprise = Vector2(31, 27)
-flip_h = true
-
-[node name="Etal05" type="Sprite2D" parent="Paysage"]
-position = Vector2(3065.6, 1305.6)
-texture = ExtResource("etal")
-scale = Vector2(0.33, 0.33)
-offset = Vector2(0, -107.76)
-metadata/emprise = Vector2(31, 27)
-
-[node name="Etal06" type="Sprite2D" parent="Paysage"]
-position = Vector2(2892.8, 1360)
+position = Vector2(3004, 1235)
 texture = ExtResource("etal")
 scale = Vector2(0.33, 0.33)
 offset = Vector2(0, -107.76)
@@ -855,14 +685,14 @@ metadata/emprise = Vector2(22, 21)
 flip_h = true
 
 [node name="Chene04" type="Sprite2D" parent="Paysage"]
-position = Vector2(2342.4, 496)
+position = Vector2(2342.4, 530)
 texture = ExtResource("chene")
 scale = Vector2(0.54, 0.54)
 offset = Vector2(0, -171.21)
 metadata/emprise = Vector2(22, 21)
 
 [node name="Chene05" type="Sprite2D" parent="Paysage"]
-position = Vector2(1984, 464)
+position = Vector2(1984, 504)
 texture = ExtResource("chene")
 scale = Vector2(0.36, 0.36)
 offset = Vector2(0, -153.69)
@@ -870,7 +700,7 @@ metadata/emprise = Vector2(22, 21)
 flip_h = true
 
 [node name="Chene06" type="Sprite2D" parent="Paysage"]
-position = Vector2(1920, 592)
+position = Vector2(1980, 652)
 texture = ExtResource("chene")
 scale = Vector2(0.4, 0.4)
 offset = Vector2(0, -159.52)
@@ -885,14 +715,14 @@ metadata/emprise = Vector2(22, 21)
 flip_h = true
 
 [node name="Chene08" type="Sprite2D" parent="Paysage"]
-position = Vector2(1452.8, 665.6)
+position = Vector2(1452.8, 714)
 texture = ExtResource("chene")
 scale = Vector2(0.49, 0.49)
 offset = Vector2(0, -168.02)
 metadata/emprise = Vector2(22, 21)
 
 [node name="Chene09" type="Sprite2D" parent="Paysage"]
-position = Vector2(1574.4, 771.2)
+position = Vector2(1526.4, 825)
 texture = ExtResource("chene")
 scale = Vector2(0.54, 0.54)
 offset = Vector2(0, -171.21)
@@ -922,7 +752,7 @@ offset = Vector2(0, -164.2)
 metadata/emprise = Vector2(22, 21)
 
 [node name="Chene13" type="Sprite2D" parent="Paysage"]
-position = Vector2(3148.8, 385.6)
+position = Vector2(3148.8, 450)
 texture = ExtResource("chene")
 scale = Vector2(0.49, 0.49)
 offset = Vector2(0, -168.02)
@@ -930,14 +760,14 @@ metadata/emprise = Vector2(22, 21)
 flip_h = true
 
 [node name="Chene14" type="Sprite2D" parent="Paysage"]
-position = Vector2(3372.8, 484.8)
+position = Vector2(3372.8, 539)
 texture = ExtResource("chene")
 scale = Vector2(0.54, 0.54)
 offset = Vector2(0, -171.21)
 metadata/emprise = Vector2(22, 21)
 
 [node name="Chene15" type="Sprite2D" parent="Paysage"]
-position = Vector2(3769.6, 696)
+position = Vector2(3833, 799)
 texture = ExtResource("chene")
 scale = Vector2(0.36, 0.36)
 offset = Vector2(0, -153.69)
@@ -945,7 +775,7 @@ metadata/emprise = Vector2(22, 21)
 flip_h = true
 
 [node name="Chene16" type="Sprite2D" parent="Paysage"]
-position = Vector2(3916.8, 782.4)
+position = Vector2(3920, 910)
 texture = ExtResource("chene")
 scale = Vector2(0.4, 0.4)
 offset = Vector2(0, -159.52)
@@ -975,7 +805,7 @@ metadata/emprise = Vector2(22, 21)
 flip_h = true
 
 [node name="Chene20" type="Sprite2D" parent="Paysage"]
-position = Vector2(3942.4, 1411.2)
+position = Vector2(3942.4, 1375.2)
 texture = ExtResource("chene")
 scale = Vector2(0.36, 0.36)
 offset = Vector2(0, -153.69)
@@ -997,7 +827,7 @@ offset = Vector2(0, -164.2)
 metadata/emprise = Vector2(22, 21)
 
 [node name="Chene23" type="Sprite2D" parent="Paysage"]
-position = Vector2(3507.2, 1635.2)
+position = Vector2(3424, 1558)
 texture = ExtResource("chene")
 scale = Vector2(0.49, 0.49)
 offset = Vector2(0, -168.02)
@@ -1042,75 +872,68 @@ offset = Vector2(0, -168.02)
 metadata/emprise = Vector2(22, 21)
 
 [node name="Jardin01" type="Sprite2D" parent="Paysage"]
-position = Vector2(2348.8, 569.6)
+position = Vector2(2540, 1032)
 texture = ExtResource("Potager")
 scale = Vector2(0.62, 0.62)
 offset = Vector2(0, -48)
 metadata/emprise = Vector2(42, 37)
 
 [node name="Jardin02" type="Sprite2D" parent="Paysage"]
-position = Vector2(3712, 1315.2)
-texture = ExtResource("Potager")
-scale = Vector2(0.62, 0.62)
-offset = Vector2(0, -48)
-metadata/emprise = Vector2(42, 37)
-
-[node name="Jardin03" type="Sprite2D" parent="Paysage"]
-position = Vector2(3910.4, 1350.4)
+position = Vector2(3760, 1389)
 texture = ExtResource("Potager")
 scale = Vector2(0.62, 0.62)
 offset = Vector2(0, -48)
 metadata/emprise = Vector2(42, 37)
 
 [node name="Jardin04" type="Sprite2D" parent="Paysage"]
-position = Vector2(3539.2, 1408)
+position = Vector2(3232, 1494)
 texture = ExtResource("Potager")
 scale = Vector2(0.62, 0.62)
 offset = Vector2(0, -48)
 metadata/emprise = Vector2(42, 37)
 
 [node name="Jardin05" type="Sprite2D" parent="Paysage"]
-position = Vector2(3539.2, 945.6)
+position = Vector2(3458, 941)
 texture = ExtResource("Potager")
 scale = Vector2(0.62, 0.62)
 offset = Vector2(0, -48)
 metadata/emprise = Vector2(42, 37)
 
 [node name="Jardin06" type="Sprite2D" parent="Paysage"]
-position = Vector2(3078.4, 670.4)
+position = Vector2(3104, 912)
 texture = ExtResource("Potager")
 scale = Vector2(0.62, 0.62)
 offset = Vector2(0, -48)
 metadata/emprise = Vector2(42, 37)
 
 [node name="Jardin07" type="Sprite2D" parent="Paysage"]
-position = Vector2(2080, 608)
+position = Vector2(2220, 990)
 texture = ExtResource("Potager")
 scale = Vector2(0.62, 0.62)
 offset = Vector2(0, -48)
 metadata/emprise = Vector2(42, 37)
 
 [node name="Jardin08" type="Sprite2D" parent="Paysage"]
-position = Vector2(1657.6, 748.8)
+position = Vector2(1672, 809)
 texture = ExtResource("Potager")
 scale = Vector2(0.62, 0.62)
 offset = Vector2(0, -48)
 metadata/emprise = Vector2(42, 37)
 
 [node name="Fleurs01" type="Sprite2D" parent="Paysage"]
-position = Vector2(2700.8, 886.4)
+position = Vector2(2720, 1064)
 texture = ExtResource("Fleurs")
 scale = Vector2(0.63, 0.63)
 offset = Vector2(0, -2.93)
 
 [node name="Fleurs02" type="Sprite2D" parent="Paysage"]
-position = Vector2(2476.8, 972.8)
+position = Vector2(2460, 1080)
 texture = ExtResource("Fleurs")
 scale = Vector2(0.71, 0.71)
 offset = Vector2(0, -6.15)
 
 [node name="Fleurs03" type="Sprite2D" parent="Paysage"]
-position = Vector2(2380.8, 1123.2)
+position = Vector2(2224, 1146)
 texture = ExtResource("Fleurs")
 scale = Vector2(0.55, 0.55)
 offset = Vector2(0, 1.23)
@@ -1122,7 +945,7 @@ scale = Vector2(0.63, 0.63)
 offset = Vector2(0, -2.93)
 
 [node name="Fleurs05" type="Sprite2D" parent="Paysage"]
-position = Vector2(3174.4, 1136)
+position = Vector2(3226, 1068)
 texture = ExtResource("Fleurs")
 scale = Vector2(0.71, 0.71)
 offset = Vector2(0, -6.15)
@@ -1146,19 +969,19 @@ scale = Vector2(0.71, 0.71)
 offset = Vector2(0, -6.15)
 
 [node name="Fleurs09" type="Sprite2D" parent="Paysage"]
-position = Vector2(2777.6, 822.4)
+position = Vector2(2712, 946)
 texture = ExtResource("Fleurs")
 scale = Vector2(0.55, 0.55)
 offset = Vector2(0, 1.23)
 
 [node name="Fleurs10" type="Sprite2D" parent="Paysage"]
-position = Vector2(2220.8, 780.8)
+position = Vector2(2320, 1042)
 texture = ExtResource("Fleurs")
 scale = Vector2(0.63, 0.63)
 offset = Vector2(0, -2.93)
 
 [node name="Fleurs11" type="Sprite2D" parent="Paysage"]
-position = Vector2(2112, 880)
+position = Vector2(2112, 985)
 texture = ExtResource("Fleurs")
 scale = Vector2(0.71, 0.71)
 offset = Vector2(0, -6.15)
@@ -1170,40 +993,33 @@ scale = Vector2(0.55, 0.55)
 offset = Vector2(0, 1.23)
 
 [node name="Fleurs13" type="Sprite2D" parent="Paysage"]
-position = Vector2(2899.2, 619.2)
+position = Vector2(3100, 1030)
 texture = ExtResource("Fleurs")
 scale = Vector2(0.63, 0.63)
 offset = Vector2(0, -2.93)
 
 [node name="Fleurs14" type="Sprite2D" parent="Paysage"]
-position = Vector2(3488, 811.2)
+position = Vector2(3530, 816)
 texture = ExtResource("Fleurs")
 scale = Vector2(0.71, 0.71)
 offset = Vector2(0, -6.15)
 
 [node name="Lanterne01" type="Sprite2D" parent="Paysage"]
-position = Vector2(2732.8, 889.6)
+position = Vector2(2880, 1030)
 texture = ExtResource("Lanterne")
 scale = Vector2(0.58, 0.58)
 offset = Vector2(0, -46.67)
 metadata/emprise = Vector2(8, 8)
 
 [node name="Lanterne02" type="Sprite2D" parent="Paysage"]
-position = Vector2(2348.8, 1139.2)
-texture = ExtResource("Lanterne")
-scale = Vector2(0.58, 0.58)
-offset = Vector2(0, -46.67)
-metadata/emprise = Vector2(8, 8)
-
-[node name="Lanterne03" type="Sprite2D" parent="Paysage"]
-position = Vector2(2662.4, 1296)
+position = Vector2(2324, 1120)
 texture = ExtResource("Lanterne")
 scale = Vector2(0.58, 0.58)
 offset = Vector2(0, -46.67)
 metadata/emprise = Vector2(8, 8)
 
 [node name="Lanterne04" type="Sprite2D" parent="Paysage"]
-position = Vector2(3206.4, 1132.8)
+position = Vector2(3152, 1162)
 texture = ExtResource("Lanterne")
 scale = Vector2(0.58, 0.58)
 offset = Vector2(0, -46.67)
@@ -1218,27 +1034,6 @@ metadata/emprise = Vector2(8, 8)
 
 [node name="Lanterne06" type="Sprite2D" parent="Paysage"]
 position = Vector2(1222.4, 1499.2)
-texture = ExtResource("Lanterne")
-scale = Vector2(0.58, 0.58)
-offset = Vector2(0, -46.67)
-metadata/emprise = Vector2(8, 8)
-
-[node name="Lanterne07" type="Sprite2D" parent="Paysage"]
-position = Vector2(1939.2, 1456.4)
-texture = ExtResource("Lanterne")
-scale = Vector2(0.58, 0.58)
-offset = Vector2(0, -46.67)
-metadata/emprise = Vector2(8, 8)
-
-[node name="Lanterne08" type="Sprite2D" parent="Paysage"]
-position = Vector2(2355.2, 1651.6)
-texture = ExtResource("Lanterne")
-scale = Vector2(0.58, 0.58)
-offset = Vector2(0, -46.67)
-metadata/emprise = Vector2(8, 8)
-
-[node name="Lanterne09" type="Sprite2D" parent="Paysage"]
-position = Vector2(2534.4, 1741.2)
 texture = ExtResource("Lanterne")
 scale = Vector2(0.58, 0.58)
 offset = Vector2(0, -46.67)
@@ -1265,78 +1060,15 @@ scale = Vector2(0.66, 0.66)
 offset = Vector2(0, -16.76)
 metadata/emprise = Vector2(15, 13)
 
-[node name="Chargement04" type="Sprite2D" parent="Paysage"]
-position = Vector2(1465.6, 1448)
-texture = ExtResource("Caisses")
-scale = Vector2(0.52, 0.52)
-offset = Vector2(0, -44.8)
-metadata/emprise = Vector2(15, 13)
-
-[node name="Chargement05" type="Sprite2D" parent="Paysage"]
-position = Vector2(2144, 1552.4)
-texture = ExtResource("Tonneaux")
-scale = Vector2(0.91, 0.91)
-offset = Vector2(0, -20.97)
-metadata/emprise = Vector2(15, 13)
-
-[node name="Chargement06" type="Sprite2D" parent="Paysage"]
-position = Vector2(2291.2, 1613.2)
-texture = ExtResource("Caisses")
-scale = Vector2(0.44, 0.44)
-offset = Vector2(0, -41.14)
-metadata/emprise = Vector2(15, 13)
-
-[node name="Chargement07" type="Sprite2D" parent="Paysage"]
-position = Vector2(2009.6, 1854)
-texture = ExtResource("Tonneaux")
-scale = Vector2(0.78, 0.78)
-offset = Vector2(0, -19.2)
-metadata/emprise = Vector2(15, 13)
-
-[node name="Chargement08" type="Sprite2D" parent="Paysage"]
-position = Vector2(2310.4, 1863.6)
-texture = ExtResource("Caisses")
-scale = Vector2(0.6, 0.6)
-offset = Vector2(0, -47.45)
-metadata/emprise = Vector2(15, 13)
-
-[node name="Chargement09" type="Sprite2D" parent="Paysage"]
-position = Vector2(1708.8, 1774)
-texture = ExtResource("Tonneaux")
-scale = Vector2(0.66, 0.66)
-offset = Vector2(0, -16.76)
-metadata/emprise = Vector2(15, 13)
-
-[node name="HalleDesCordages" type="Sprite2D" parent="Paysage"]
-position = Vector2(1881.6, 1297.6)
-texture = ExtResource("poissonnerie")
-scale = Vector2(0.49, 0.49)
-offset = Vector2(0, -109)
-metadata/emprise = Vector2(53, 44)
-
-[node name="PalettesDeLaHalle" type="Sprite2D" parent="Paysage"]
-position = Vector2(1760, 1377.6)
-texture = ExtResource("Caisses")
-scale = Vector2(0.56, 0.56)
-offset = Vector2(0, -46)
-metadata/emprise = Vector2(15, 13)
-
-[node name="TonneauxDeLaHalle" type="Sprite2D" parent="Paysage"]
-position = Vector2(1734.4, 1326.4)
-texture = ExtResource("Tonneaux")
-scale = Vector2(0.74, 0.74)
-offset = Vector2(0, -18)
-metadata/emprise = Vector2(15, 13)
-
 [node name="RocherOuestDuCol" type="Sprite2D" parent="Paysage"]
-position = Vector2(3612.8, 550.4)
+position = Vector2(3625.6, 687)
 texture = ExtResource("RocherDuCol")
 scale = Vector2(1.67, 1.67)
 offset = Vector2(0, -35)
 metadata/emprise = Vector2(39, 37)
 
 [node name="RocherEstDuCol" type="Sprite2D" parent="Paysage"]
-position = Vector2(3891.2, 574.4)
+position = Vector2(3891.2, 711.4)
 texture = ExtResource("RocherDuCol")
 scale = Vector2(1.83, 1.83)
 offset = Vector2(0, -36)
@@ -1344,21 +1076,21 @@ flip_h = true
 metadata/emprise = Vector2(42, 40)
 
 [node name="RochersDuGuet" type="Sprite2D" parent="Paysage"]
-position = Vector2(3705.6, 438.4)
+position = Vector2(3717.6, 577)
 texture = ExtResource("RochersCotiers")
 scale = Vector2(1.35, 1.35)
 offset = Vector2(0, -34)
 metadata/emprise = Vector2(34, 30)
 
 [node name="PinDuVersantOuest" type="Sprite2D" parent="Paysage"]
-position = Vector2(3449.6, 638.4)
+position = Vector2(3449.6, 748.4)
 texture = ExtResource("PinDuCol")
 scale = Vector2(0.82, 0.82)
 offset = Vector2(0, -94)
 metadata/emprise = Vector2(21, 19)
 
 [node name="PinDuVersantEst" type="Sprite2D" parent="Paysage"]
-position = Vector2(3763.2, 750.4)
+position = Vector2(3810, 873.4)
 texture = ExtResource("PinDuCol")
 scale = Vector2(0.91, 0.91)
 offset = Vector2(0, -94)
@@ -1366,7 +1098,7 @@ flip_h = true
 metadata/emprise = Vector2(22, 22)
 
 [node name="PinDeLaCrete" type="Sprite2D" parent="Paysage"]
-position = Vector2(4019.2, 558.4)
+position = Vector2(4019.2, 651.4)
 texture = ExtResource("PinDuCol")
 scale = Vector2(0.76, 0.76)
 offset = Vector2(0, -94)
@@ -1388,7 +1120,7 @@ flip_h = true
 metadata/emprise = Vector2(25, 20)
 
 [node name="RochersDeLaCrique" type="Sprite2D" parent="Paysage"]
-position = Vector2(2931.2, 1969.6)
+position = Vector2(2880, 1988.8)
 texture = ExtResource("RochersCotiers")
 scale = Vector2(1.22, 1.22)
 offset = Vector2(0, -32)
@@ -1402,88 +1134,30 @@ offset = Vector2(0, -31)
 flip_h = true
 metadata/emprise = Vector2(30, 28)
 
-[node name="GareMaritime" type="Sprite2D" parent="Paysage"]
-position = Vector2(1049.6, 1310.4)
-texture = ExtResource("TerminalFerry")
-scale = Vector2(0.63, 0.63)
-offset = Vector2(0, -127.16)
-metadata/emprise = Vector2(63, 53)
-
-[node name="EntrepotMarchandOuest" type="Sprite2D" parent="Paysage"]
-position = Vector2(2080, 1373.2)
-texture = ExtResource("GrandEntrepot")
-scale = Vector2(0.64, 0.64)
-offset = Vector2(0, -83.54)
-metadata/emprise = Vector2(73, 60)
-
-[node name="EntrepotMarchandEst" type="Sprite2D" parent="Paysage"]
-position = Vector2(2457.6, 1520.4)
-texture = ExtResource("GrandEntrepot")
-scale = Vector2(0.67, 0.67)
-offset = Vector2(0, -86.25)
-metadata/emprise = Vector2(74, 57)
-flip_h = true
-
-[node name="NavireDeCommerce" type="Sprite2D" parent="Paysage"]
-position = Vector2(1782.4, 1988.8)
-texture = ExtResource("NavireMarchand")
-scale = Vector2(0.81, 0.81)
-offset = Vector2(0, -205.5)
-z_index = -6
-
-[node name="GrueOuestDuQuaiMarchand" type="Sprite2D" parent="Paysage"]
-position = Vector2(1779.2, 1770.8)
-texture = ExtResource("grue")
-scale = Vector2(0.36, 0.36)
-offset = Vector2(0, -136.67)
-metadata/emprise = Vector2(23, 22)
-flip_h = true
-
 [node name="BarqueDeLaCrique" type="Sprite2D" parent="Paysage"]
-position = Vector2(2627.2, 2382)
+position = Vector2(2574, 2228)
 texture = ExtResource("bateau_peche")
 scale = Vector2(0.32, 0.32)
 offset = Vector2(0, -195)
 flip_h = true
 z_index = -6
 
-[node name="CaisseDeLaGrue" type="Sprite2D" parent="Paysage"]
-position = Vector2(1734.4, 1754.8)
-texture = ExtResource("Caisses")
-scale = Vector2(0.54, 0.54)
-offset = Vector2(0, -41.85)
-metadata/emprise = Vector2(14, 13)
-
-[node name="CargaisonMarchande" type="Sprite2D" parent="Paysage"]
-position = Vector2(1926.4, 1722.8)
-texture = ExtResource("Caisses")
-scale = Vector2(0.68, 0.68)
-offset = Vector2(0, -43.32)
-metadata/emprise = Vector2(15, 14)
-
-[node name="ReserveDeLaCriée" type="Sprite2D" parent="Paysage"]
-position = Vector2(2931.2, 2094.4)
+[node name="ReserveDeLaCriee" type="Sprite2D" parent="Paysage"]
+position = Vector2(2800, 1911.2)
 texture = ExtResource("Tonneaux")
 scale = Vector2(0.7, 0.7)
 offset = Vector2(0, -17.78)
 metadata/emprise = Vector2(14, 12)
 
-[node name="BornesDuQuaiMarchand01" type="Sprite2D" parent="Paysage"]
-position = Vector2(1664, 1796.4)
+[node name="BornesDuQuai01" type="Sprite2D" parent="Paysage"]
+position = Vector2(787.2, 1586)
 texture = ExtResource("BorneAmarrage")
 scale = Vector2(0.62, 0.62)
 offset = Vector2(0, -18.56)
 metadata/emprise = Vector2(8, 8)
 
-[node name="BornesDuQuaiMarchand02" type="Sprite2D" parent="Paysage"]
-position = Vector2(1824, 1876.4)
-texture = ExtResource("BorneAmarrage")
-scale = Vector2(0.62, 0.62)
-offset = Vector2(0, -18.56)
-metadata/emprise = Vector2(8, 8)
-
-[node name="BornesDuQuaiMarchand03" type="Sprite2D" parent="Paysage"]
-position = Vector2(1990.4, 1959.6)
+[node name="BornesDuQuai02" type="Sprite2D" parent="Paysage"]
+position = Vector2(649.6, 1663)
 texture = ExtResource("BorneAmarrage")
 scale = Vector2(0.62, 0.62)
 offset = Vector2(0, -18.56)
@@ -1497,7 +1171,7 @@ offset = Vector2(0, -29.78)
 metadata/emprise = Vector2(29, 26)
 
 [node name="RochersDeLEscale" type="Sprite2D" parent="Paysage"]
-position = Vector2(1168, 1580.8)
+position = Vector2(1168, 1545.6)
 texture = ExtResource("RochersCotiers")
 scale = Vector2(0.98, 0.98)
 offset = Vector2(0, -26.54)
@@ -1505,18 +1179,12 @@ metadata/emprise = Vector2(27, 26)
 flip_h = true
 
 [node name="RochersDeLaPlage" type="Sprite2D" parent="Paysage"]
-position = Vector2(2892.8, 2228.8)
+position = Vector2(2816, 2150)
 texture = ExtResource("RochersCotiers")
 scale = Vector2(0.92, 0.92)
 offset = Vector2(0, -27.38)
 metadata/emprise = Vector2(26, 25)
 flip_h = true
-
-[node name="FleursDuFret" type="Sprite2D" parent="Paysage"]
-position = Vector2(2419.2, 1440.4)
-texture = ExtResource("Fleurs")
-scale = Vector2(0.64, 0.64)
-offset = Vector2(0, -3.38)
 
 [node name="FleursDuLevant" type="Sprite2D" parent="Paysage"]
 position = Vector2(3040, 1972.8)

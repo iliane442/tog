@@ -4,15 +4,21 @@ extends "res://scripts/world/terrain_alabasta.gd"
 enum Surface { HERBE, PAVE, PLAGE, SENTIER, ROCHE, ARRIERE_PAYS }
 
 const DOMAINE := Rect2i(-8, -11, 42, 47)
-const GRANDE_PLACE := Rect2i(9, 7, 12, 9)
-const HAUTEUR_PLACE := 96
-const HAUTEUR_JARDINS := 168
-const HAUTEUR_PORT := 24
-const HAUTEUR_ENTREPOTS := 54
-const HAUTEUR_QUAI_MARCHAND := 18
-const HAUTEUR_PECHE := 8
-const TERRASSE_ENTREPOTS := Rect2i(12, 17, 11, 6)
-const QUAI_MARCHAND := Rect2i(12, 23, 12, 7)
+const NIVEAU_VILLAGE := 24
+const HAUTEUR_LISIERE := 48
+# Centres des chemins projetés en coordonnées de la scène.
+const CHEMINS := [
+	[75.0, [Vector2(785, 1534), Vector2(1168, 1432), Vector2(1510, 1300),
+		Vector2(1940, 1172), Vector2(2416, 1160), Vector2(2816, 1184),
+		Vector2(3248, 1104), Vector2(3570, 1160), Vector2(3815, 1253)]],
+	[57.0, [Vector2(2416, 1160), Vector2(2180, 1030), Vector2(1932, 874),
+		Vector2(1710, 720), Vector2(1574.4, 651.2)]],
+	[52.0, [Vector2(3248, 1104), Vector2(3380, 975), Vector2(3571.2, 830.4), Vector2(3795.2, 718.4)]],
+	[61.0, [Vector2(2816, 1184), Vector2(2740, 1424), Vector2(2680, 1600),
+		Vector2(2785, 1793), Vector2(2630, 1936), Vector2(2517, 2039)]],
+	[49.0, [Vector2(1510, 1300), Vector2(1680, 1424), Vector2(1930, 1496),
+		Vector2(2230, 1480), Vector2(2740, 1424)]],
+]
 const COULEUR_LISIERE := Color("#587558")
 const PIERRE_COTIERE := preload("res://assets/world/fushia_village/roche_littorale.png")
 const HERBE_LITTORALE := preload("res://assets/world/fushia_village/herbe_littorale.png")
@@ -62,31 +68,16 @@ const LISIERE_DES_TERRES: Array[Vector2i] = [
 	Vector2i(4270, 846), Vector2i(4650, 720), Vector2i(4950, 674), Vector2i(5440, 710),
 ]
 var _coins_littoraux: Dictionary[Vector2i, Vector2] = {}
+var _sentiers: Array[PackedVector2Array] = []
 
 func _init() -> void:
 	origine = Vector2(2496, 368)
 	taille_monde = Vector2(4800, 2560)
-	dallage = DALLAGE
-	maconnerie = MUR_CALCAIRE
-	escaliers = [
-		[Vector2(16, 2.9), HAUTEUR_JARDINS, Vector2(16, 5.8), HAUTEUR_PLACE, 1.22],
-		[Vector2(15, 14.5), HAUTEUR_PLACE, Vector2(15, 18.3), HAUTEUR_ENTREPOTS, 1.60],
-		[Vector2(24, 14.8), HAUTEUR_PLACE, Vector2(24, 17.8), HAUTEUR_PORT, 1.08],
-		[Vector2(14.5, 21.8), HAUTEUR_ENTREPOTS, Vector2(14.5, 24.4), HAUTEUR_QUAI_MARCHAND, 1.15],
-		[Vector2(28.6, 21.3), HAUTEUR_PORT, Vector2(28.6, 24.4), HAUTEUR_PECHE, 0.88],
-	]
-	# Les rampes utilisent aussi l'emprise de navigation des liaisons d'Alabasta.
-	ponts = [
-		[Vector2(6, 14.2), HAUTEUR_PLACE, Vector2(6, 18.6), HAUTEUR_PORT, 1.35],
-		[Vector2(20.7, 21.4), HAUTEUR_ENTREPOTS, Vector2(20.7, 25.0), HAUTEUR_QUAI_MARCHAND, 1.14],
-	]
-	# Les tabliers s'appuient sur la terre à leurs accès. La dernière
-	# liaison franchit l'anse entre le quai marchand et la plage.
+	escaliers = []
+	ponts = []
 	quais = [
-		[Vector2(6, 29.8), HAUTEUR_PORT, Vector2(6, 36.2), 8, 1.42],
-		[Vector2(26.7, 26.4), HAUTEUR_PECHE, Vector2(26.7, 29.3), 3, 0.62],
-		[Vector2(30.7, 27.7), HAUTEUR_PECHE, Vector2(30.7, 31.4), 2, 0.77],
-		[Vector2(22.8, 26.25), HAUTEUR_QUAI_MARCHAND, Vector2(26.55, 26.25), HAUTEUR_PECHE, 0.72],
+		[Vector2(6, 29.5), NIVEAU_VILLAGE, Vector2(6, 36.1), NIVEAU_VILLAGE, 1.24],
+		[Vector2(26.7, 25.9), NIVEAU_VILLAGE, Vector2(26.7, 29.3), NIVEAU_VILLAGE, 0.73],
 	]
 
 func _bord_de_mer(u: int) -> int:
@@ -95,11 +86,12 @@ func _bord_de_mer(u: int) -> int:
 func _preparer_dalles() -> void:
 	if not _carreaux.is_empty():
 		return
+	_preparer_sentiers()
 	var cadre := Rect2(Vector2.ZERO, taille_monde).grow(520.0)
 	for u in range(-37, 49):
 		for v in range(-39, 48):
 			var cellule := Vector2i(u, v)
-			if cadre.has_point(_projeter(cellule, HAUTEUR_JARDINS)):
+			if cadre.has_point(_projeter(cellule, HAUTEUR_LISIERE)):
 				_carreaux_ajouter(cellule)
 	_ordre = _carreaux.keys()
 	_ordre.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
@@ -117,47 +109,47 @@ func _limite_cote(valeur: int, profil: Array[Vector2i]) -> int:
 func _carreaux_ajouter(cellule: Vector2i) -> void:
 	var u := cellule.x
 	var v := cellule.y
-	var dans_le_village := DOMAINE.has_point(cellule) and v <= _bord_de_mer(u) \
-		and v >= _limite_cote(u, COTE_NORD) and u >= _limite_cote(v, COTE_OUEST) and u <= _limite_cote(v, COTE_EST)
+	var dans_le_village := (DOMAINE.has_point(cellule) and v <= _bord_de_mer(u)
+		and v >= _limite_cote(u, COTE_NORD) and u >= _limite_cote(v, COTE_OUEST)
+		and u <= _limite_cote(v, COTE_EST))
 	if not dans_le_village:
 		_ajouter_arriere_pays(cellule)
 		return
 	var surplomb := _relief_du_col(cellule)
 	if surplomb > 0:
-		_carreaux[cellule] = Vector3i(HAUTEUR_JARDINS + surplomb, Surface.ROCHE, Relief.MESA)
+		_carreaux[cellule] = Vector3i(NIVEAU_VILLAGE + surplomb, Surface.ROCHE, Relief.MESA)
 		return
-	var niveau := HAUTEUR_PORT
-	if v <= 3:
-		niveau = HAUTEUR_JARDINS
-	elif v <= 15:
-		niveau = HAUTEUR_PLACE
-	elif TERRASSE_ENTREPOTS.has_point(cellule):
-		niveau = HAUTEUR_ENTREPOTS
-	elif QUAI_MARCHAND.has_point(cellule):
-		niveau = HAUTEUR_QUAI_MARCHAND
-	elif u >= 26 and v >= 23:
-		niveau = HAUTEUR_PECHE
-	var chemin_du_col := absi(u - 16) <= 1 and v >= -5 and v < -1
-	var chemin_du_bois := v >= 11 and v <= 13 and u <= 1
-	var rues := u >= 3 and u <= 25 and v >= 6 and v <= 16
-	var parvis_du_ferry := (u >= 3 and u <= 9 and v >= 24) or (u >= 5 and u <= 8 and v >= 17 and v < 24)
-	var voie_du_port := (u >= 6 and u <= 12 and v >= 18 and v <= 20) or (u >= 23 and u <= 25 and v <= 22 and v >= 17)
-	var zone_du_fret := TERRASSE_ENTREPOTS.has_point(cellule) or QUAI_MARCHAND.has_point(cellule)
-	var plage_des_pecheurs := u >= 26 and v >= 23 and (v >= 25 or u >= 30)
-	var chemin_des_pecheurs := u >= 26 and u <= 30 and v >= 17 and v <= 24
-	var montee := u >= 14 and u <= 17 and v >= -1 and v <= 6
-	var rue_du_bois := v >= 11 and v <= 13 and u <= 4
 	var sol := Surface.HERBE
-	if plage_des_pecheurs or (v >= _bord_de_mer(u) - 1 and (u <= 2 or u >= 26)):
+	if (u >= 26 and v >= 24) or (v >= _bord_de_mer(u) - 1 and (u <= 2 or u >= 25)):
 		sol = Surface.PLAGE
-	elif chemin_du_col or chemin_du_bois or chemin_des_pecheurs:
-		sol = Surface.SENTIER
-	elif rues or montee or rue_du_bois or parvis_du_ferry or voie_du_port or zone_du_fret:
-		sol = Surface.PAVE
-	_carreaux[cellule] = Vector3i(niveau, sol, Relief.VILLE if sol == Surface.PAVE else Relief.SOL)
+	var centre := _projeter(Vector2(cellule), NIVEAU_VILLAGE)
+	for sentier in _sentiers:
+		if Geometry2D.is_point_in_polygon(centre, sentier):
+			sol = Surface.SENTIER
+			break
+	_carreaux[cellule] = Vector3i(NIVEAU_VILLAGE, sol, Relief.SOL)
+
+func _preparer_sentiers() -> void:
+	for chemin in CHEMINS:
+		var points: Array = chemin[1]
+		var courbe := Curve2D.new()
+		courbe.bake_interval = 20.0
+		for i in points.size():
+			var avant: Vector2 = points[maxi(i - 1, 0)]
+			var apres: Vector2 = points[mini(i + 1, points.size() - 1)]
+			var tangente := (apres - avant) * 0.18
+			courbe.add_point(points[i], -tangente, tangente)
+		_sentiers.append_array(Geometry2D.offset_polyline(courbe.get_baked_points(), chemin[0],
+			Geometry2D.JOIN_ROUND, Geometry2D.END_ROUND))
+	var place := PackedVector2Array()
+	for indice in 32:
+		var angle := TAU * indice / 32.0
+		var variation := 1.0 + 0.07 * sin(angle * 3.0) + 0.05 * cos(angle * 5.0)
+		place.append(Vector2(2704, 1146) + Vector2.from_angle(angle) * Vector2(228, 126) * variation)
+	_sentiers.append(place)
 
 func _ajouter_arriere_pays(cellule: Vector2i) -> void:
-	var point := _projeter(cellule, HAUTEUR_JARDINS)
+	var point := _projeter(cellule, HAUTEUR_LISIERE)
 	var rive := _limite_cote(roundi(point.x), LISIERE_DES_TERRES)
 	if point.y > rive:
 		return
@@ -169,7 +161,7 @@ func _altitude_arriere(point: Vector2) -> float:
 	var collines := 0.5 + 0.27 * sin(point.x * 0.007 + point.y * 0.003) \
 		+ 0.19 * cos(point.x * 0.004 - point.y * 0.009)
 	var bord_ouest := 1.0 - smoothstep(200.0, 1650.0, point.x)
-	return HAUTEUR_JARDINS + retrait * collines * 98.0 - bord_ouest * (1.0 - retrait * 0.7) * 51.0
+	return HAUTEUR_LISIERE + retrait * collines * 98.0 - bord_ouest * (1.0 - retrait * 0.7) * 24.0
 
 func _relief_du_col(cellule: Vector2i) -> int:
 	# L'échancrure entre les éperons reste au niveau du chemin jusqu'au seuil.
@@ -196,7 +188,7 @@ func _couleur_dalle(dalle: Vector3i) -> Color:
 		Surface.ARRIERE_PAYS:
 			return COULEUR_LISIERE
 		_:
-			return Color("#e4ba86") if dalle.x <= HAUTEUR_PORT else Color("#ecd0a4")
+			return Color("#e4ba86") if dalle.x <= NIVEAU_VILLAGE else Color("#ecd0a4")
 
 func _est_sol(couleur: Color) -> bool:
 	return couleur != COULEUR_LISIERE and super._est_sol(couleur)
@@ -210,7 +202,7 @@ func _fond_des_terres() -> PackedVector2Array:
 func _peindre_fond_carte(carte: Image) -> void:
 	_peindre_carte(carte, _fond_des_terres(), COULEUR_LISIERE)
 
-func _dessiner_dalle(cellule: Vector2i, dalle: Vector3i, contour: PackedVector2Array) -> void:
+func _dessiner_dalle(_cellule: Vector2i, dalle: Vector3i, contour: PackedVector2Array) -> void:
 	var echelle := 0.68
 	var teinte := Color("#fff3dd")
 	var texture: Texture2D = DALLAGE
@@ -232,11 +224,9 @@ func _dessiner_dalle(cellule: Vector2i, dalle: Vector3i, contour: PackedVector2A
 			teinte = Color("#ede3d4")
 		Surface.ARRIERE_PAYS:
 			texture = HERBE_LITTORALE
-			teinte = Color("#a5bba0").lerp(Color("#728e7d"), clampf((dalle.x - HAUTEUR_JARDINS) / 108.0, 0.0, 1.0))
+			teinte = Color("#a5bba0").lerp(Color("#728e7d"), clampf((dalle.x - HAUTEUR_LISIERE) / 108.0, 0.0, 1.0))
 		_:
-			if GRANDE_PLACE.has_point(cellule):
-				teinte = Color("#fff8ea")
-			elif dalle.x <= HAUTEUR_PORT:
+			if dalle.x <= NIVEAU_VILLAGE:
 				teinte = Color("#eacfab")
 	var uv := PackedVector2Array()
 	var depart := _projeter(Vector2.ZERO, dalle.x)
@@ -298,7 +288,7 @@ func _arc_littoral(cellule: Vector2i, altitude: int, cote: int) -> PackedVector2
 	return arc
 
 func _projeter_la_rive(point: Vector2, altitude: int, courbe: bool) -> Vector2:
-	var hauteur := _altitude_arriere(_projeter(point, HAUTEUR_JARDINS)) if courbe else float(altitude)
+	var hauteur := _altitude_arriere(_projeter(point, HAUTEUR_LISIERE)) if courbe else float(altitude)
 	return _projeter(point, hauteur)
 
 func _contour_surface(cellule: Vector2i, dalle: Vector3i, _contour: PackedVector2Array) -> PackedVector2Array:
@@ -335,12 +325,11 @@ func _draw() -> void:
 		var dalle := _carreaux[cellule]
 		for cote in [1, 2]:
 			_dessiner_rebord(cellule, dalle, cote)
+		if dalle.y == Surface.SENTIER:
+			dalle.y = Surface.HERBE
 		_dessiner_dalle(cellule, dalle, _contour_surface(cellule, dalle, PackedVector2Array()))
-	for escalier in escaliers:
-		_dessiner_escalier(escalier)
-	for rampe in ponts:
-		_dessiner_rampe(rampe)
-	_dessiner_bordure_place()
+	for sentier in _sentiers:
+		_dessiner_dalle(Vector2i.ZERO, Vector3i(NIVEAU_VILLAGE, Surface.SENTIER, Relief.SOL), sentier)
 	for quai in quais:
 		_dessiner_appontement(quai)
 
@@ -411,40 +400,28 @@ func _planter_lisiere() -> void:
 		arbre.modulate = Color("#99ad95").lerp(Color("#78948e"), 1.0 - smoothstep(20.0, 210.0, point.y))
 		bois.add_child(arbre)
 
-func _dessiner_bordure_place() -> void:
-	var coin := Vector2(GRANDE_PLACE.position) - Vector2(0.3, 0.3)
-	var fin := Vector2(GRANDE_PLACE.end) - Vector2(0.7, 0.7)
-	var trace := PackedVector2Array()
-	for point in [coin, Vector2(fin.x, coin.y), fin, Vector2(coin.x, fin.y), coin]:
-		trace.append(_projeter(point, HAUTEUR_PLACE))
-	draw_polyline(trace, Color("#a78464"), 4.0)
-	draw_polyline(trace, Color("#e9c296"), 1.0)
-
 func _dessiner_appontement(quai: Array) -> void:
-	var demi_largeur: float = quai[4] + 0.18
-	var lisiere := _extremites(quai, demi_largeur)
+	var bords := _extremites(quai, quai[4])
+	var profondeur := Vector2(0, 60)
 	for cote in 2:
-		var sommet := lisiere[cote]
-		var pointe := lisiere[cote + 2]
-		var supports := maxi(2, ceili(sommet.distance_to(pointe) / 74.0))
+		var debut := bords[cote]
+		var fin := bords[cote + 2]
+		var supports := maxi(2, ceili(debut.distance_to(fin) / 82.0))
 		for indice in range(1, supports + 1):
-			var poteau := sommet.lerp(pointe, float(indice) / supports)
-			draw_line(poteau, poteau + Vector2(0, 40), Color("#563b30"), 12.0)
-			draw_line(poteau - Vector2(3, 0), poteau + Vector2(-3, 36), Color("#a7794a"), 4.0)
-	_dessiner_liaison(self, [quai[0], quai[1], quai[2], quai[3], true], demi_largeur)
-
-func _dessiner_rampe(liaison: Array) -> void:
-	var contour := _polygone_liaison(liaison)
-	var denivele := Vector2.DOWN * float(liaison[1] - liaison[3])
-	var assise := Vector2(0, 2)
-	_dessiner_paroi(PackedVector2Array([contour[0], contour[3], contour[3] + assise, contour[0] + denivele]), 2, true, liaison[1])
-	_dessiner_paroi(PackedVector2Array([contour[1], contour[2], contour[2] + assise, contour[1] + denivele]), 1, true, liaison[1])
-	var depart: Vector2 = liaison[0]
-	var arrivee: Vector2 = liaison[2]
-	var largeur := Vector2(float(liaison[4]), 0)
-	var uv := PackedVector2Array()
-	for coin in [depart - largeur, depart + largeur, arrivee + largeur, arrivee - largeur]:
-		uv.append((coin + Vector2(0.5, 0.5)) * 0.68)
-	draw_polygon(contour, PackedColorArray([Color("#fae4c4")]), uv, DALLAGE)
-	draw_line(contour[0], contour[3], Color("#9d7952"), 4.0)
-	draw_line(contour[1], contour[2], Color("#e1c7a0"), 4.0)
+			var pied := debut.lerp(fin, float(indice) / supports)
+			draw_line(pied, pied + profondeur, Color("#60412e"), 12.0)
+			draw_line(pied - Vector2(3, 0), pied + profondeur - Vector2(3, 0), Color("#aa7849"), 3.0)
+	var contour := PackedVector2Array([bords[0], bords[1], bords[3], bords[2]])
+	var longueur := maxi(1, roundi(bords[0].distance_to(bords[2]) / 14.0))
+	var epaisseur := Vector2(0, 8)
+	draw_colored_polygon(PackedVector2Array([bords[2], bords[3],
+		bords[3] + epaisseur, bords[2] + epaisseur]), Color("#714a2e"))
+	draw_polygon(contour, PackedColorArray([Color("#e3be8c")]), PackedVector2Array([
+		Vector2.ZERO, Vector2.RIGHT, Vector2(1, longueur), Vector2(0, longueur),
+	]), BOIS)
+	for indice in range(1, longueur):
+		var fraction := float(indice) / longueur
+		draw_line(bords[0].lerp(bords[2], fraction), bords[1].lerp(bords[3], fraction),
+			Color("#925f3d"), 1.4)
+	draw_line(bords[0], bords[2], Color("#805633"), 3.0)
+	draw_line(bords[1], bords[3], Color("#805633"), 3.0)

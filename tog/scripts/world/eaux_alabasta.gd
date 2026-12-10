@@ -9,9 +9,12 @@ const ECUME := [
 	preload(ASSETS + "ecume_droite_128x80.png"),
 ]
 const REFLETS := {
-	"bassin_canal.png": [preload(ASSETS + "reflets_bassin_canal.png"), Vector2(63, 56)],
-	"fontaine.png": [preload(ASSETS + "reflets_fontaine.png"), Vector2(52, 3)],
-	"puits.png": [preload(ASSETS + "reflets_puits.png"), Vector2(97, 230)],
+	"res://assets/world/alabasta/rainbase/bassin_canal.png": [
+		preload(ASSETS + "reflets_bassin_canal.png"), Vector2(63, 56)],
+	"res://assets/world/alabasta/desert/fontaine.png": [
+		preload(ASSETS + "reflets_fontaine.png"), Vector2(52, 3)],
+	"res://assets/world/alabasta/desert/puits.png": [
+		preload(ASSETS + "reflets_puits.png"), Vector2(97, 230)],
 }
 
 static func animer_bassins(paysage: Node2D) -> void:
@@ -20,7 +23,7 @@ static func animer_bassins(paysage: Node2D) -> void:
 		var sprite := decor as Sprite2D
 		if sprite == null or sprite.texture == null:
 			continue
-		var fichier := sprite.texture.resource_path.get_file()
+		var fichier := sprite.texture.resource_path
 		if not REFLETS.has(fichier):
 			continue
 		var effet: Array = REFLETS[fichier]
