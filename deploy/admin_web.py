@@ -28,6 +28,7 @@ from contextlib import closing
 from datetime import datetime
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 PORT = int(os.environ.get("TOG_ADMIN_PORT", "8080"))
 BIND = os.environ.get("TOG_ADMIN_BIND", "0.0.0.0")
@@ -41,7 +42,15 @@ with open(TOKEN_FILE, "r", encoding="utf-8") as f:
     TOKEN = f.read().strip()
 
 # Les nombres d'une sauvegarde JSON sont lus avec la précision d'un double dans Godot.
-BERRY_MAX = 2**53 - 1
+ENTIER_MAX = 2**53 - 1
+NIVEAU_MAX = ENTIER_MAX // 100
+DONNEES_JEU = Path(__file__).resolve().parents[1] / "tog" / "donnees"
+MODIFICATIONS = {
+    "don": "Don d’objet",
+    "niveau": "Changement de niveau",
+    "deplacement": "Déplacement",
+    "json_niveau": "Sauvegarde JSON avec changement de niveau",
+}
 LECTURE_COMPTES = """
     SELECT c.id, c.pseudo, c.admin, c.banni, c.cree_le, p.donnees, p.maj_le
     FROM mmo_comptes c LEFT JOIN mmo_persos p ON p.compte_id = c.id
@@ -69,6 +78,7 @@ MESSAGES = {
     "unban": "Compte débanni.",
     "berry": "Solde de Berry enregistré.",
     "json": "Sauvegarde du personnage enregistrée.",
+    "demande": "Demande envoyée au serveur.",
 }
 
 STYLE = """
@@ -100,7 +110,10 @@ STYLE = """
     background: #f5d47d; color: #102c37; border-radius: .4rem;
     padding: .18rem .48rem; font-size: .9rem;
   }
-  .topbar .logout { color: #fff; font-size: .875rem; padding-block: .55rem; }
+  .topbar a { color: #fff; font-size: .875rem; padding-block: .55rem; }
+  .topbar .wrap, .topbar nav { flex-wrap: wrap; }
+  .topbar nav { display: flex; align-items: center; gap: .3rem 1rem; }
+  .topbar [aria-current] { color: #f5d47d; font-weight: 700; }
   main.wrap { padding-block: clamp(1.75rem, 5vw, 3.25rem) 3rem; }
   .intro { margin-bottom: 1.65rem; }
   .subtle, .hint, .meta { color: var(--muted); }
@@ -154,6 +167,7 @@ STYLE = """
   .admin { color: #314c72; background: #eaf0fe; }
   .back { display: inline-block; margin-bottom: .85rem; font-weight: 650; }
   .intro .badges { margin-top: .85rem; }
+  .profile-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
   .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: 1rem; align-items: start; }
   .stack > * + * { margin-top: .8rem; }
   .notice { margin-bottom: 1rem; padding: .75rem 1rem; border-radius: .45rem; }
@@ -172,6 +186,12 @@ STYLE = """
   details form { margin-top: .8rem; }
   .narrow { max-width: 34rem; margin-inline: auto; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+  .aside { display: grid; gap: 1rem; }
+  .records { list-style: none; margin: .7rem 0 0; padding: 0; }
+  .records li { padding-block: .65rem; overflow-wrap: anywhere; }
+  .records li + li { border-top: 1px solid var(--line); }
+  .records .paired { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; }
+  .records .error-text { color: var(--danger); }
   .empty { text-align: center; padding-block: 2rem; }
   @media (max-width: 42rem) {
     .columns { grid-template-columns: 1fr; }
@@ -209,15 +229,21 @@ def db():
     return conn
 
 
-def page(titre, contenu, connecte=True):
-    sortie = '<a class="logout" href="/logout">Se déconnecter</a>' if connecte else ""
+def page(titre, contenu, connecte=True, section="joueurs"):
+    navigation = ""
+    if connecte:
+        joueurs = ' aria-current="true"' if section == "joueurs" else ""
+        monde = ' aria-current="page"' if section == "monde" else ""
+        navigation = f"""<nav aria-label="Administration">
+<a href="/"{joueurs}>Joueurs</a><a href="/monde"{monde}>Monde</a>
+<a href="/logout">Se déconnecter</a></nav>"""
     return f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(titre)} · Administration ToG</title>
 <style>{STYLE}</style></head>
 <body><header class="topbar"><div class="wrap">
-<span class="brand"><strong>ToG</strong> Administration</span>{sortie}
+<span class="brand"><strong>ToG</strong> Administration</span>{navigation}
 </div></header><main class="wrap">{contenu}</main></body></html>"""
 
 
@@ -289,6 +315,16 @@ def entier(valeur):
     if type(valeur) is float and valeur.is_integer():
         return int(valeur)
     return valeur if type(valeur) is int else None
+
+
+def entier_saisi(texte):
+    texte = texte.strip()
+    if not texte:
+        return -1
+    texte = texte.lstrip("0") or "0"
+    if texte.isascii() and texte.isdecimal() and len(texte) <= len(str(ENTIER_MAX)):
+        return int(texte)
+    return -1
 
 
 def nombre_affiche(valeur):
@@ -369,7 +405,65 @@ def version_perso(compte):
     return hashlib.sha256(contenu.encode()).hexdigest()
 
 
-def page_perso(compte, filtres, message="", erreur="", saisie=None):
+def catalogue():
+    chemin = (DONNEES_JEU / "glo.db").as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(chemin, uri=True)) as conn:
+        conn.row_factory = sqlite3.Row
+        lignes = conn.execute("SELECT id, name, type, is_active FROM items")
+        return {str(ligne["id"]): ligne for ligne in lignes}
+
+
+def destinations():
+    contenu = json.loads((DONNEES_JEU / "destinations_admin.json").read_text(encoding="utf-8"))
+    return dict(sorted(contenu.items(), key=lambda entree: recherche_normalisee(entree[1])))
+
+
+def table_presente(conn, nom):
+    return conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (nom,)
+    ).fetchone() is not None
+
+
+def historique_modifications(compte_id):
+    with closing(db()) as conn:
+        if not table_presente(conn, "mmo_admin_modifications"):
+            return None
+        return conn.execute(
+            """SELECT action, traite_le, message, erreur FROM mmo_admin_modifications
+               WHERE compte_id = ? ORDER BY traite_le IS NOT NULL, rowid DESC LIMIT 10""",
+            (compte_id,),
+        ).fetchall()
+
+
+def panneau_modifications(modifications, lien):
+    if not modifications:
+        return ""
+    lignes = []
+    attente = False
+    for action in modifications:
+        libelle = MODIFICATIONS.get(action["action"], "Modification")
+        if action["traite_le"] is None:
+            etat = "En attente du serveur." if action["action"] == "deplacement" else (
+                "En attente du serveur ou de la déconnexion du joueur."
+            )
+            classe = "meta"
+            attente = True
+        elif action["erreur"]:
+            etat, classe = action["erreur"], "meta error-text"
+        else:
+            etat, classe = action["message"] or "Modification appliquée.", "meta"
+        lignes.append(f'<li><strong>{libelle}</strong><span class="{classe}">{html.escape(etat)}</span></li>')
+    actualiser = f'<a href="{html.escape(lien)}#actions">Actualiser</a>' if attente else ""
+    return f"""<section class="card pad section" id="actions">
+<div class="actions"><h2>Demandes au serveur</h2>{actualiser}</div>
+<ul class="records" role="list">{"".join(lignes)}</ul></section>"""
+
+
+def demande_champs(pseudo, filtres, action):
+    return champs_caches(pseudo=pseudo, **filtres, action=action, demande=secrets.token_urlsafe(24))
+
+
+def page_perso(compte, filtres, message="", erreur="", saisie=None, modifications=None):
     pseudo = compte["pseudo"]
     saisie = saisie or {}
     perso = lire_objet(compte["donnees"])
@@ -383,6 +477,9 @@ def page_perso(compte, filtres, message="", erreur="", saisie=None):
     bouton_acces = "btn" if compte["banni"] else "btn danger"
     lien_acces = html.escape(url("/moderation", action=acces, **params))
     lien_kick = html.escape(url("/moderation", action="kick", **params))
+    outils = ""
+    niveau_form = ""
+    inventaire = ""
     if perso is None:
         resume = "Aucun personnage sauvegardé." if brut is None else "Sauvegarde illisible. Vous pouvez la corriger dans l’éditeur JSON."
         resume = f'<p class="subtle">{resume}</p>'
@@ -394,12 +491,54 @@ def page_perso(compte, filtres, message="", erreur="", saisie=None):
         berry_entier = entier(berry)
         montant_initial = str(berry_entier if berry_entier is not None else berry)
         montant = html.escape(saisie.get("berry", montant_initial))
+        lien_inventaire = html.escape(url("/inventaire", **params))
+        inventaire = f'<a class="btn" href="{lien_inventaire}">Ouvrir l’inventaire</a>'
+        if modifications is not None:
+            scenes = destinations()
+            position = perso.get("position")
+            scene = str(position.get("scene", "")) if isinstance(position, dict) else ""
+            lieu = html.escape(scenes.get(scene, scene or "—"))
+            choix = "".join(
+                f'<option value="{identifiant}">{html.escape(libelle)}</option>'
+                for identifiant, libelle in scenes.items()
+            )
+            outils = f"""
+<section class="card pad stack">
+  <h2>Déplacement</h2>
+  <p class="hint">Dernier lieu sauvegardé · {lieu}</p>
+  <form class="stack" action="/personnage-action" method="post">
+    {demande_champs(pseudo, filtres, "deplacement")}
+    <div><label for="destination">Destination</label>
+      <select id="destination" name="scene" required>
+        <option value="">Choisir un lieu</option>{choix}
+      </select>
+    </div>
+    <p class="hint">Le joueur sera déconnecté s’il est en ligne et arrivera au point d’apparition du lieu à sa reconnexion.</p>
+    <button class="btn">Déplacer le joueur</button>
+  </form>
+</section>"""
+            niveau_initial = entier(perso.get("niveau")) or 1
+            niveau_saisi = html.escape(saisie.get("niveau", str(niveau_initial)))
+            niveau_form = f"""
+<form class="section" action="/personnage-action" method="post">
+  {demande_champs(pseudo, filtres, "niveau")}
+  <div class="fields">
+    <div><label for="niveau">Niveau du personnage</label>
+      <input id="niveau" name="niveau" inputmode="numeric" pattern="[0-9]+" value="{niveau_saisi}" required>
+    </div>
+    <button class="btn">Appliquer le niveau</button>
+  </div>
+  <p class="hint subtle">Le serveur recalcule les points de caractéristiques, même au même niveau.
+    Une baisse réinitialise les points investis s’ils dépassent le nouveau total.</p>
+</form>"""
         resume = f"""
 <dl class="facts">
   <div><dt>Nom</dt><dd>{identite}</dd></div>
   <div><dt>Niveau</dt><dd>{niveau}</dd></div>
   <div><dt>Expérience (XP)</dt><dd>{xp}</dd></div>
+  <div><dt>Points disponibles</dt><dd>{nombre_affiche(perso.get("points_statistique", 0))}</dd></div>
 </dl>
+{niveau_form}
 <form class="section" action="/perso" method="post">
   {caches}<input type="hidden" name="action" value="berry">
   <div class="fields">
@@ -411,32 +550,36 @@ def page_perso(compte, filtres, message="", erreur="", saisie=None):
     texte = json.dumps(perso, indent=2, ensure_ascii=False) if perso is not None else brut or "{}"
     donnees = html.escape(saisie.get("donnees", texte))
     ouvert = " open" if "donnees" in saisie else ""
+    historique = panneau_modifications(modifications, url("/perso", **params))
     return page(pseudo, f"""
 <div class="intro">
   <a class="back" href="{retour}">← Liste des joueurs</a>
-  <h1>{html.escape(pseudo)}</h1>
+  <div class="profile-title"><h1>{html.escape(pseudo)}</h1>{inventaire}</div>
   <p class="subtle">Création du compte · {date_creation}</p>
   {badges(compte)}
 </div>
 {avis(erreur, True)}{avis(message)}
 <div class="columns">
-  <section class="card pad stack">
-    <h2>Modération</h2>
-    <div class="actions">
-      <a class="btn danger" href="{lien_kick}">Expulser</a>
-      <a class="{bouton_acces}" href="{lien_acces}">{MODERATION[acces][0]}</a>
-    </div>
-  </section>
+  <div class="aside">
+    <section class="card pad stack">
+      <h2>Modération</h2>
+      <div class="actions">
+        <a class="btn danger" href="{lien_kick}">Expulser</a>
+        <a class="{bouton_acces}" href="{lien_acces}">{MODERATION[acces][0]}</a>
+      </div>
+    </section>
+    {outils}
+  </div>
   <section class="card pad">
     <h2>Personnage</h2>
     <p class="hint">Dernière sauvegarde · {date_sauvegarde}</p>
-    <p class="hint subtle">Expulsez le joueur s’il est en ligne avant d’enregistrer vos changements.
-      Ils s’appliqueront à sa prochaine connexion.</p>
     {resume}
+    <p class="hint subtle">Le niveau s’applique après la déconnexion du joueur.
+      Pour le solde de Berry et les autres modifications JSON, expulsez d’abord le joueur s’il est en ligne.</p>
     <details class="section"{ouvert}>
       <summary>Éditeur JSON</summary>
       <form class="stack" action="/perso" method="post">
-        {caches}<input type="hidden" name="action" value="json">
+        {caches}{champs_caches(action="json", demande=secrets.token_urlsafe(24))}
         <div><label for="donnees">Sauvegarde complète</label>
         <textarea id="donnees" name="donnees" spellcheck="false" required>
 {donnees}</textarea></div>
@@ -444,7 +587,141 @@ def page_perso(compte, filtres, message="", erreur="", saisie=None):
       </form>
     </details>
   </section>
-</div>""")
+</div>{historique}""")
+
+
+def nom_objet(objets, identifiant):
+    objet = objets.get(str(identifiant))
+    return objet["name"] if objet is not None else f"Objet {identifiant}"
+
+
+def contenu_inventaire(perso, champ, titre, objets):
+    donnees = perso.get(champ, {})
+    if not isinstance(donnees, dict):
+        return f'<h2>{titre}</h2><p class="hint">Données illisibles.</p>'
+    lignes = []
+    if champ == "equipement":
+        entrees = ((nom_objet(objets, identifiant), emplacement.replace("_", " ").capitalize())
+                   for emplacement, identifiant in donnees.items() if identifiant)
+    else:
+        entrees = sorted(
+            ((nom_objet(objets, identifiant), nombre_affiche(quantite))
+             for identifiant, quantite in donnees.items()),
+            key=lambda entree: recherche_normalisee(entree[0]),
+        )
+    for libelle, valeur in entrees:
+        lignes.append(
+            f'<li class="paired"><span>{html.escape(libelle)}</span>'
+            f'<strong>{html.escape(valeur)}</strong></li>'
+        )
+    contenu = f'<ul class="records" role="list">{"".join(lignes)}</ul>' if lignes else '<p class="hint">Vide</p>'
+    return f"<h2>{titre}</h2>{contenu}"
+
+
+def page_inventaire(compte, filtres, message="", erreur="", saisie=None, modifications=None):
+    pseudo = compte["pseudo"]
+    saisie = saisie or {}
+    params = {"pseudo": pseudo, **filtres}
+    retour = html.escape(url("/perso", **params))
+    perso = lire_objet(compte["donnees"])
+    if perso is None:
+        return page("Inventaire", f"""
+<a class="back" href="{retour}">← Fiche du joueur</a>
+<h1>Inventaire de {html.escape(pseudo)}</h1>
+<p class="subtle">Aucun inventaire sauvegardé.</p>""")
+    objets = catalogue()
+    sections_inventaire = (("sac", "Sac"), ("cale_navire", "Cale du navire"), ("equipement", "Équipement porté"))
+    sections = "".join(
+        f'<section class="card pad">{contenu_inventaire(perso, champ, titre, objets)}</section>'
+        for champ, titre in sections_inventaire
+    )
+    don = '<p class="hint">Le serveur doit être à jour pour recevoir les dons.</p>'
+    if modifications is not None:
+        options = "".join(
+            f'<option value="{html.escape(objet["name"])} · #{identifiant}"></option>'
+            for identifiant, objet in objets.items() if objet["is_active"]
+        )
+        don = f"""
+<form class="stack" action="/personnage-action" method="post">
+  {demande_champs(pseudo, filtres, "don")}
+  <div><label for="objet">Objet du catalogue</label>
+    <input id="objet" name="objet" list="catalogue" placeholder="Nom ou identifiant" autocomplete="off"
+      value="{html.escape(saisie.get("objet", ""))}" required>
+    <datalist id="catalogue">{options}</datalist>
+  </div>
+  <div><label for="quantite">Quantité</label>
+    <input id="quantite" name="quantite" inputmode="numeric" pattern="[0-9]+"
+      value="{html.escape(saisie.get("quantite", "1"))}" required>
+  </div>
+  <p class="hint">Le don arrive dans le sac. Si le joueur est en ligne, il sera appliqué après sa déconnexion.</p>
+  <button class="btn primary">Donner au joueur</button>
+</form>"""
+    lien = url("/inventaire", **params)
+    return page("Inventaire", f"""
+<div class="intro"><a class="back" href="{retour}">← Fiche du joueur</a>
+<h1>Inventaire de {html.escape(pseudo)}</h1>
+<p class="subtle">Dernière sauvegarde · {date_affichee(compte["maj_le"])}</p></div>
+{avis(erreur, True)}{avis(message)}
+<div class="columns">
+<section class="card pad stack"><h2>Donner un objet</h2>{don}</section>
+<div class="aside">{sections}</div>
+</div>{panneau_modifications(modifications, lien)}""")
+
+
+def page_monde():
+    objets = catalogue()
+    fruits = {identifiant: objet["name"] for identifiant, objet in objets.items() if objet["type"] == "fruit_demon"}
+    consommateurs = {}
+    with closing(db()) as conn, conn:
+        conn.execute("BEGIN")
+        comptes = conn.execute(LECTURE_COMPTES).fetchall()
+        if table_presente(conn, "mmo_fruits_manges"):
+            lignes = conn.execute(
+                """SELECT f.item_id, f.compte_id, f.personnage, f.mange_le, c.pseudo
+                   FROM mmo_fruits_manges f LEFT JOIN mmo_comptes c ON c.id = f.compte_id"""
+            )
+            for ligne in lignes:
+                identifiant = str(ligne["item_id"])
+                fruits.setdefault(identifiant, f"Fruit #{identifiant}")
+                consommateurs.setdefault(identifiant, {})[ligne["compte_id"]] = (
+                    ligne["personnage"], ligne["pseudo"], ligne["mange_le"]
+                )
+    for compte in comptes:
+        perso = lire_objet(compte["donnees"])
+        if perso is None:
+            continue
+        fruit = perso.get("fruit", "")
+        numero = entier(fruit)
+        identifiant = str(numero if numero is not None else fruit)
+        if identifiant in fruits:
+            consommateurs.setdefault(identifiant, {}).setdefault(
+                compte["id"], (nom_perso(perso), compte["pseudo"], None)
+            )
+    lignes = []
+    ordre = sorted(
+        fruits.items(),
+        key=lambda entree: (entree[0] not in consommateurs, recherche_normalisee(entree[1])),
+    )
+    for identifiant, nom in ordre:
+        joueurs = []
+        for personnage, pseudo, date in consommateurs.get(identifiant, {}).values():
+            nom_joueur = html.escape(personnage or pseudo or "Personnage inconnu")
+            if pseudo:
+                lien = html.escape(url("/perso", pseudo=pseudo))
+                compte = f' · <a href="{lien}">{html.escape(pseudo)}</a>'
+            else:
+                compte = ""
+            quand = f" · {date_affichee(date)}" if date else ""
+            joueurs.append(f'<span class="meta">{nom_joueur}{compte}{quand}</span>')
+        detail = "".join(joueurs) or '<span class="meta">Aucune consommation enregistrée</span>'
+        lignes.append(f'<li><strong>{html.escape(nom)}</strong>{detail}</li>')
+    nombre = len(consommateurs)
+    total = f"{nombre} fruit consommé" if nombre == 1 else f"{nombre} fruits consommés"
+    return page("Monde", f"""
+<div class="intro"><h1>Monde</h1></div>
+<section class="card pad"><h2>Fruits du démon</h2>
+<p class="subtle">{total} sur {len(fruits)}</p>
+<ul class="records" role="list">{"".join(lignes)}</ul></section>""", section="monde")
 
 
 def page_confirmation(compte, action, filtres):
@@ -492,34 +769,91 @@ def correspond_au_jeton(valeur):
     return bool(TOKEN) and secrets.compare_digest(valeur.encode(), TOKEN.encode())
 
 
-def enregistrer_perso(conn, compte, action, saisie):
+def enregistrer_demande(conn, compte_id, action, parametres, demande):
+    if len(demande) != 32 or not demande.isascii() or not all(c.isalnum() or c in "-_" for c in demande):
+        return "Rechargez la fiche avant de renvoyer la demande."
+    if not table_presente(conn, "mmo_admin_modifications"):
+        return "Mettez le serveur de jeu à jour pour appliquer cette modification."
+    conn.execute(
+        """INSERT INTO mmo_admin_modifications (id, compte_id, action, parametres) VALUES (?, ?, ?, ?)
+           ON CONFLICT(id) DO NOTHING""",
+        (demande, compte_id, action, json.dumps(parametres, ensure_ascii=False)),
+    )
+    return ""
+
+
+def parametres_demande(action, champs):
+    if action == "niveau":
+        niveau = entier_saisi(champs.get("niveau", ""))
+        if not 1 <= niveau <= NIVEAU_MAX:
+            return None, "Saisissez un niveau entier supérieur ou égal à 1."
+        return {"niveau": niveau}, ""
+    if action == "deplacement":
+        scene = champs.get("scene", "")
+        if scene not in destinations():
+            return None, "Choisissez une destination dans la liste."
+        return {"scene": scene}, ""
+    texte = champs.get("objet", "").strip()
+    objets = catalogue()
+    identifiant = texte if texte in objets else texte.removeprefix("#")
+    if " · #" in texte:
+        nom, _, identifiant = texte.rpartition(" · #")
+        if recherche_normalisee(nom) != recherche_normalisee(nom_objet(objets, identifiant)):
+            identifiant = ""
+    elif identifiant not in objets:
+        identifiants = [
+            cle for cle, objet in objets.items()
+            if objet["is_active"] and recherche_normalisee(objet["name"]) == recherche_normalisee(texte)
+        ]
+        identifiant = identifiants[0] if len(identifiants) == 1 else ""
+    if identifiant not in objets or not objets[identifiant]["is_active"]:
+        return None, "Choisissez un objet du catalogue ou saisissez son identifiant."
+    quantite = entier_saisi(champs.get("quantite", ""))
+    if not 1 <= quantite <= ENTIER_MAX:
+        return None, "Saisissez une quantité entière positive."
+    return {"objet": int(identifiant), "quantite": quantite}, ""
+
+
+def enregistrer_perso(conn, compte, action, saisie, demande):
     if action == "berry":
-        montant = saisie["berry"].strip()
-        erreur = f"Saisissez un nombre entier entre 0 et {nombre_affiche(BERRY_MAX)} Berry."
-        if not montant.isascii() or not montant.isdecimal():
-            return erreur
-        montant = montant.lstrip("0") or "0"
-        if len(montant) > len(str(BERRY_MAX)) or int(montant) > BERRY_MAX:
-            return erreur
+        montant = entier_saisi(saisie["berry"])
+        if not 0 <= montant <= ENTIER_MAX:
+            return f"Saisissez un nombre entier entre 0 et {nombre_affiche(ENTIER_MAX)} Berry.", None
         perso = lire_objet(compte["donnees"])
         if perso is None:
-            return "Le solde est modifiable après la première sauvegarde valide du personnage."
-        perso["berry"] = int(montant)
+            return "Le solde est modifiable après la première sauvegarde valide du personnage.", None
+        perso["berry"] = montant
     else:
         perso = lire_objet(saisie["donnees"])
         if perso is None:
-            return "Le JSON est invalide. Saisissez un objet JSON entre accolades."
+            return "Le JSON est invalide. Saisissez un objet JSON entre accolades.", None
     try:
         donnees = json.dumps(perso, ensure_ascii=False, allow_nan=False)
         donnees.encode()
     except (ValueError, RecursionError):
-        return "La sauvegarde contient des valeurs incompatibles avec le JSON du jeu."
+        return "La sauvegarde contient des valeurs incompatibles avec le JSON du jeu.", None
+    if action == "json" and "niveau" in perso:
+        valeur = perso["niveau"]
+        niveau = entier_saisi(valeur) if isinstance(valeur, str) else entier(valeur)
+        if niveau is None or not 1 <= niveau <= NIVEAU_MAX:
+            return "Dans le JSON, le niveau doit être un entier positif valide.", None
+        precedent = lire_objet(compte["donnees"])
+        niveau_avant = precedent.get("niveau", 1) if precedent is not None else None
+        if isinstance(niveau_avant, str):
+            niveau_avant = entier_saisi(niveau_avant)
+        if precedent is not None and niveau != niveau_avant:
+            parametres = {
+                "version_json": hashlib.sha256(compte["donnees"].encode()).hexdigest(),
+                "donnees": saisie["donnees"],
+            }
+            erreur = enregistrer_demande(conn, compte["id"], "json_niveau", parametres, demande)
+            return erreur, "demande"
     conn.execute(
         """INSERT INTO mmo_persos (compte_id, donnees, maj_le) VALUES (?, ?, datetime('now'))
            ON CONFLICT(compte_id) DO UPDATE SET donnees=excluded.donnees, maj_le=excluded.maj_le""",
         (compte["id"], saisie["donnees"] if action == "json" else donnees),
     )
-    return ""
+    return "", action
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -573,20 +907,26 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if requete.path == "/":
                 return self._send(dashboard(filtres))
-            if requete.path in ("/perso", "/moderation"):
+            if requete.path == "/monde":
+                return self._send(page_monde())
+            if requete.path in ("/perso", "/inventaire", "/moderation"):
                 pseudo = champs.get("pseudo", "")
                 with closing(db()) as conn:
                     compte = conn.execute(LECTURE_COMPTES + "WHERE c.pseudo = ?", (pseudo,)).fetchone()
                 if compte is None:
                     return self._introuvable(filtres)
-                if requete.path == "/perso":
-                    return self._send(page_perso(compte, filtres, MESSAGES.get(champs.get("avis"), "")))
+                if requete.path in ("/perso", "/inventaire"):
+                    construire = page_perso if requete.path == "/perso" else page_inventaire
+                    return self._send(construire(
+                        compte, filtres, MESSAGES.get(champs.get("avis"), ""),
+                        modifications=historique_modifications(compte["id"]),
+                    ))
                 action = champs.get("action")
                 acces = "unban" if compte["banni"] else "ban"
                 if action not in ("kick", acces):
                     return self._redirect(url("/perso", pseudo=pseudo, **filtres))
                 return self._send(page_confirmation(compte, action, filtres))
-        except sqlite3.Error:
+        except (sqlite3.Error, OSError):
             return self._db_indisponible()
         return self._send(page_erreur("Page introuvable", "Vérifiez l’adresse de cette page."), 404)
 
@@ -606,6 +946,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._moderer(pseudo, action, filtres)
         if self.path == "/perso" and action in ("berry", "json"):
             return self._sauver_perso(pseudo, action, champs, filtres)
+        if self.path == "/personnage-action" and action in ("don", "niveau", "deplacement"):
+            return self._demander_modification(pseudo, action, champs, filtres)
         return self._send(
             page_erreur("Action inconnue", "Revenez à la fiche du joueur pour choisir une action."),
             400,
@@ -644,7 +986,7 @@ class Handler(BaseHTTPRequestHandler):
     def _sauver_perso(self, pseudo, action, champs, filtres):
         champ = "berry" if action == "berry" else "donnees"
         saisie = {champ: champs.get(champ, "")}
-        erreur, code = "", 200
+        erreur, code, message = "", 200, action
         try:
             with closing(db()) as conn, conn:
                 conn.execute("BEGIN IMMEDIATE")
@@ -654,7 +996,7 @@ class Handler(BaseHTTPRequestHandler):
                         erreur = "La sauvegarde a changé depuis l’ouverture de la fiche. Vérifiez la version actuelle avant de réessayer."
                         code = 409
                     else:
-                        erreur = enregistrer_perso(conn, compte, action, saisie)
+                        erreur, message = enregistrer_perso(conn, compte, action, saisie, champs.get("demande", ""))
                         code = 400 if erreur else 200
         except sqlite3.Error:
             return self._db_indisponible()
@@ -662,8 +1004,35 @@ class Handler(BaseHTTPRequestHandler):
             return self._introuvable(filtres)
         if erreur:
             formulaire = saisie if code == 400 else None
-            return self._send(page_perso(compte, filtres, erreur=erreur, saisie=formulaire), code)
-        return self._redirect(url("/perso", pseudo=pseudo, avis=action, **filtres))
+            return self._send(page_perso(
+                compte, filtres, erreur=erreur, saisie=formulaire,
+                modifications=historique_modifications(compte["id"]),
+            ), code)
+        ancre = "#actions" if message == "demande" else ""
+        return self._redirect(url("/perso", pseudo=pseudo, avis=message, **filtres) + ancre)
+
+    def _demander_modification(self, pseudo, action, champs, filtres):
+        chemin = "/inventaire" if action == "don" else "/perso"
+        construire = page_inventaire if action == "don" else page_perso
+        try:
+            parametres, erreur = parametres_demande(action, champs)
+            with closing(db()) as conn, conn:
+                conn.execute("BEGIN IMMEDIATE")
+                compte = conn.execute(LECTURE_COMPTES + "WHERE c.pseudo = ?", (pseudo,)).fetchone()
+                if compte is None:
+                    return self._introuvable(filtres)
+                if lire_objet(compte["donnees"]) is None:
+                    erreur = "Cette action nécessite une première sauvegarde valide."
+                if not erreur:
+                    erreur = enregistrer_demande(conn, compte["id"], action, parametres, champs.get("demande", ""))
+            if erreur:
+                return self._send(construire(
+                    compte, filtres, erreur=erreur, saisie=champs,
+                    modifications=historique_modifications(compte["id"]),
+                ), 400)
+        except (sqlite3.Error, OSError):
+            return self._db_indisponible()
+        return self._redirect(url(chemin, pseudo=pseudo, avis="demande", **filtres) + "#actions")
 
 
 if __name__ == "__main__":

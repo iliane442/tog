@@ -310,10 +310,22 @@ Depuis cette page, on peut :
 - **bannir / débannir** un compte (colonne `banni` de `mmo_comptes`, refusé à la connexion) ;
 - **expulser** un joueur en ligne (action `kick` déposée dans
   `mmo_admin_actions`, exécutée par le serveur sous 2 s) ;
-- **voir et éditer le perso** d'un compte (JSON complet : sac, équipement,
-  Berry, XP...). Attention : la modification est appliquée à la prochaine
-  reconnexion du joueur — s'il est en ligne, expulsez-le d'abord, sinon sa
-  sauvegarde périodique (toutes les 10 min) écrasera vos changements.
+- consulter le **sac, la cale et l’équipement**, puis donner des objets du
+  catalogue sans dupliquer les objets uniques ;
+- **modifier le niveau** et recalculer les points de caractéristiques, y
+  compris en appliquant de nouveau le niveau actuel. En cas de baisse, les
+  points investis sont réinitialisés s’ils dépassent le nouveau budget ;
+- **déplacer** un joueur au point d’apparition d’une zone. Le serveur
+  déconnecte sa session éventuelle avant qu’il reprenne à la destination ;
+- consulter dans **Monde** les fruits du démon consommés et les
+  personnages qui les ont mangés. Les anciennes consommations sont
+  reprises lorsque le fruit figure encore dans une sauvegarde.
+
+Les dons et changements de niveau sont traités par le serveur dès que
+le joueur est hors ligne. La fiche affiche les demandes en attente et
+leur résultat. Pour une modification directe du solde de Berry ou du
+JSON (hors changement de niveau), expulsez d’abord le joueur s’il est
+en ligne afin d’éviter que sa session n’écrase la modification.
 
 L'interface écrit directement dans `mmo.db` (mode WAL, sûr en parallèle du
 serveur). Ne l'expose jamais hors du tailnet.

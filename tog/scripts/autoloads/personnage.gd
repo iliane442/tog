@@ -455,17 +455,20 @@ func nom_classe() -> String:
 # les sorts de base (starting_skills_json) plus ceux débloqués au niveau
 # actuel (table class_skills)
 func sorts_de_classe() -> Array[String]:
+	return sorts_de_classe_au_niveau(classe_id, niveau)
+
+func sorts_de_classe_au_niveau(id_classe: String, niveau_classe: int) -> Array[String]:
 	var ids: Array[String] = []
-	for id_sort in classes.get(classe_id, {}).get("sorts_initiaux", []):
+	for id_sort in classes.get(id_classe, {}).get("sorts_initiaux", []):
 		var id := str(id_sort)
 		if sorts.has(id) and not ids.has(id):
 			ids.append(id)
 	# sorts de classe débloqués par le niveau, du plus tôt au plus tard
-	if BaseDonnees.disponible and classe_id.is_valid_int():
+	if BaseDonnees.disponible and id_classe.is_valid_int():
 		for ligne in BaseDonnees.lire(
 			("SELECT skill_id FROM class_skills"
 			+ " WHERE class_id = %d AND unlock_level <= %d"
-			+ " ORDER BY unlock_level;") % [classe_id.to_int(), niveau]):
+			+ " ORDER BY unlock_level;") % [id_classe.to_int(), niveau_classe]):
 			var sort_debloque := str(ligne["skill_id"])
 			if sorts.has(sort_debloque) and not ids.has(sort_debloque):
 				ids.append(sort_debloque)
@@ -1808,7 +1811,10 @@ func repartir_en_creation() -> void:
 	get_tree().change_scene_to_file.call_deferred(PORT_NAVIRE_DEFAUT)
 
 func xp_prochain_niveau() -> int:
-	return niveau * 100
+	return xp_requis_au_niveau(niveau)
+
+func xp_requis_au_niveau(niveau_courant: int) -> int:
+	return niveau_courant * 100
 
 # --- bonus de caractéristiques au gameplay ---
 

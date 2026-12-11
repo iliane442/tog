@@ -17,6 +17,7 @@ const VISUEL_DEFAUT := "humain_pirate"
 const THEME := preload("res://themes/theme_pirate.tres")
 const GROUPE_UI := preload("res://scripts/ui/groupe_ui.gd")
 const SCRIPT_AVATAR := preload("res://scripts/serveur/joueur_distant.gd")
+const ADMINISTRATION := preload("res://scripts/serveur/administration.gd")
 const SCRIPT_ADVERSAIRE_PVP := preload("res://scripts/combat/adversaire_pvp.gd")
 const POUVOIRS_FRUIT := preload("res://scripts/combat/pouvoirs_fruit.gd")
 const CHEMIN_PREF := "user://serveur.cfg"
@@ -214,6 +215,7 @@ func demarrer_serveur(port := PORT_DEFAUT) -> bool:
 	# ne jamais mélanger avec le fichier du jeu solo de la machine
 	Equipages.basculer_serveur(CHEMIN_DB_MMO)
 	creer_tables_mmo()
+	_reprendre_fruits_manges()
 	_migrer_equipages_noms_personnage()
 	# au premier démarrage de cette version, tous les équipages en
 	# place partent (le marqueur empêche d'y retoucher ensuite) ;
@@ -243,6 +245,7 @@ func _ouvrir_base_mmo() -> void:
 	# coupure de courant, seules les dernières secondes sont perdues.
 	_sql("PRAGMA journal_mode=WAL;")
 	_sql("PRAGMA synchronous=NORMAL;")
+	_sql("PRAGMA busy_timeout=250;")
 
 # exécute une requête SQL sur la base MMO (INSERT/UPDATE/CREATE...)
 func _sql(requete: String) -> bool:
@@ -287,6 +290,14 @@ func creer_tables_mmo() -> void:
 		+ "pseudo TEXT NOT NULL,"
 		+ "cree_le TEXT DEFAULT (datetime('now')));")
 	_sql(
+		"CREATE TABLE IF NOT EXISTS mmo_admin_modifications ("
+		+ "id TEXT PRIMARY KEY NOT NULL, compte_id INTEGER NOT NULL,"
+		+ "action TEXT NOT NULL, parametres TEXT NOT NULL,"
+		+ "cree_le TEXT NOT NULL DEFAULT (datetime('now')),"
+		+ "traite_le TEXT, message TEXT, erreur TEXT);")
+	_sql("CREATE INDEX IF NOT EXISTS mmo_admin_modifications_en_attente"
+		+ " ON mmo_admin_modifications (compte_id) WHERE traite_le IS NULL;")
+	_sql(
 		"CREATE TABLE IF NOT EXISTS mmo_persos ("
 		+ "compte_id INTEGER PRIMARY KEY,"
 		+ "donnees TEXT NOT NULL,"
@@ -316,6 +327,10 @@ func creer_tables_mmo() -> void:
 		+ "item_id INTEGER PRIMARY KEY,"
 		+ "compte_id INTEGER NOT NULL DEFAULT -1,"
 		+ "pris_le TEXT DEFAULT (datetime('now')));")
+	_sql(
+		"CREATE TABLE IF NOT EXISTS mmo_fruits_manges ("
+		+ "item_id INTEGER NOT NULL, compte_id INTEGER NOT NULL, personnage TEXT NOT NULL,"
+		+ "mange_le TEXT, PRIMARY KEY (item_id, compte_id));")
 
 func _hacher_mdp(mdp: String, sel: String) -> String:
 	# itérations de SHA-256 salé : petit mais dissuasif pour un jeu
@@ -359,13 +374,30 @@ func _perso_du_serveur(compte_id: int) -> String:
 	return str(lignes[0]["donnees"])
 
 func _ecrire_perso_serveur(compte_id: int, donnees_json: String) -> bool:
-	var existant := not _lire(
-		"SELECT compte_id FROM mmo_persos WHERE compte_id = %d;" % compte_id).is_empty()
-	if existant:
-		return _sql("UPDATE mmo_persos SET donnees = '%s', maj_le = datetime('now') WHERE compte_id = %d;" % [
-			_echapper_texte(donnees_json), compte_id])
-	return _sql("INSERT INTO mmo_persos (compte_id, donnees) VALUES (%d, '%s');" % [
-		compte_id, _echapper_texte(donnees_json)])
+	return _db_mmo.query_with_bindings(
+		"INSERT INTO mmo_persos (compte_id, donnees) VALUES (?, ?)"
+		+ " ON CONFLICT(compte_id) DO UPDATE SET donnees=excluded.donnees, maj_le=datetime('now');",
+		[compte_id, donnees_json])
+
+func _enregistrer_fruit_mange(compte_id: int, donnees: Dictionary, date_connue: bool) -> bool:
+	var fruit := str(donnees.get("fruit", ""))
+	if not fruit.is_valid_int() or not BaseDonnees.disponible:
+		return true
+	var id := fruit.to_int()
+	if BaseDonnees.lire("SELECT id FROM items WHERE id = %d AND type = 'fruit_demon';" % id).is_empty():
+		return true
+	var date_sql := "datetime('now')" if date_connue else "NULL"
+	return _db_mmo.query_with_bindings(
+		"INSERT OR IGNORE INTO mmo_fruits_manges (item_id, compte_id, personnage, mange_le)"
+		+ " VALUES (?, ?, ?, %s);" % date_sql, [id, compte_id, _nom_personnage(donnees)])
+
+func _reprendre_fruits_manges() -> void:
+	# Les sauvegardes antérieures au registre permettent d’identifier le personnage,
+	# mais ne contiennent pas la date de consommation.
+	for ligne in _lire("SELECT compte_id, donnees FROM mmo_persos;"):
+		var donnees: Variant = JSON.parse_string(str(ligne["donnees"]))
+		if donnees is Dictionary:
+			_enregistrer_fruit_mange(int(ligne["compte_id"]), donnees, false)
 
 func _nom_personnage(donnees: Dictionary) -> String:
 	var valeur: Variant = donnees.get("nom")
@@ -498,7 +530,9 @@ func demande_connexion(nom_pseudo: String, mdp: String) -> void:
 		rpc_id(peer_id, "reponse_authentification", false, "Ce compte a été banni.", "")
 		return
 	var pseudo_final := nom_pseudo.strip_edges()
-	var perso_json := _perso_du_serveur(int(compte["id"]))
+	var compte_id := int(compte["id"])
+	_traiter_modifications_admin(compte_id)
+	var perso_json := _perso_du_serveur(compte_id)
 	_ouvrir_session(peer_id, pseudo_final, perso_json)
 	_sessions[peer_id]["admin"] = bool(compte["admin"])
 	rpc_id(peer_id, "reponse_authentification", true, "Connexion réussie.", perso_json)
@@ -594,7 +628,12 @@ func envoie_sauvegarde_perso(donnees_json: String) -> void:
 	amenagement["modele"] = partie["modele_bateau"]
 	amenagement["finition_pont"] = partie["finition_pont"]
 	donnees["amenagement_navire"] = amenagement
-	if not _ecrire_perso_serveur(int(compte["id"]), JSON.stringify(donnees)):
+	var compte_id := int(compte["id"])
+	if not _sql("BEGIN IMMEDIATE;"):
+		return
+	if not _ecrire_perso_serveur(compte_id, JSON.stringify(donnees)) \
+			or not _enregistrer_fruit_mange(compte_id, donnees, true) or not _sql("COMMIT;"):
+		_sql("ROLLBACK;")
 		return
 	var visuel := _visuel_personnage(donnees)
 	var nom_modifie: bool = partie["nom_personnage"] != nom
@@ -779,13 +818,64 @@ func _serveur_poller_actions_admin(delta: float) -> void:
 		var action := str(ligne["action"])
 		var pseudo := str(ligne["pseudo"])
 		if action == "kick":
-			var peer := _peer_du_pseudo(pseudo)
-			if peer != 0:
-				multiplayer.multiplayer_peer.disconnect_peer(peer)
-				print("Admin : %s expulsé." % pseudo)
-			else:
-				print("Admin : kick de %s ignoré (hors ligne)." % pseudo)
+			_deconnecter_pairs_admin(_pairs_admin(pseudo))
 		_sql("DELETE FROM mmo_admin_actions WHERE id = %d;" % id)
+	_traiter_modifications_admin()
+
+func _pairs_admin(pseudo_cible: String) -> Array:
+	return _sessions.keys().filter(func(pair): return _sessions[pair]["pseudo"] == pseudo_cible)
+
+func _deconnecter_pairs_admin(pairs: Array) -> void:
+	for pair in pairs:
+		_nettoyer_session(int(pair))
+		if _pair_connecte(int(pair)):
+			multiplayer.multiplayer_peer.disconnect_peer(int(pair))
+
+func _traiter_modifications_admin(compte_id := 0) -> void:
+	var requete := "SELECT m.*, c.pseudo FROM mmo_admin_modifications m"
+	requete += " LEFT JOIN mmo_comptes c ON c.id = m.compte_id WHERE m.traite_le IS NULL"
+	if compte_id > 0:
+		requete += " AND m.compte_id = %d" % compte_id
+	for ligne in _lire(requete + " ORDER BY m.rowid;"):
+		var pairs := _pairs_admin(str(ligne["pseudo"]))
+		var deplacement: bool = ligne["action"] == "deplacement"
+		if not pairs.is_empty() and not deplacement:
+			continue
+		if _appliquer_modification_admin(ligne) and deplacement:
+			_deconnecter_pairs_admin(pairs)
+
+func _appliquer_modification_admin(ligne: Dictionary) -> bool:
+	if not _sql("BEGIN IMMEDIATE;"):
+		return false
+	var compte_id := int(ligne["compte_id"])
+	var sauvegarde := _perso_du_serveur(compte_id)
+	var perso: Variant = JSON.parse_string(sauvegarde) if not sauvegarde.is_empty() else null
+	var params: Variant = JSON.parse_string(str(ligne["parametres"]))
+	var action := str(ligne["action"])
+	var resultat: Dictionary
+	if ligne["pseudo"] == null or not perso is Dictionary:
+		resultat = {"erreur": "Le personnage n’a plus de sauvegarde valide."}
+	elif not params is Dictionary:
+		resultat = {"erreur": "Les paramètres de la demande sont illisibles."}
+	elif action == "json_niveau":
+		resultat = ADMINISTRATION.remplacer_json(params, perso, sauvegarde)
+	else:
+		resultat = ADMINISTRATION.appliquer(action, params, perso, _uniques_attribues)
+	var erreur := str(resultat.get("erreur", ""))
+	var ok := true
+	if erreur.is_empty():
+		if resultat.has("unique"):
+			ok = _db_mmo.query_with_bindings(
+				"INSERT INTO mmo_uniques (item_id, compte_id) VALUES (?, ?);",
+				[resultat["unique"], compte_id])
+		ok = ok and _ecrire_perso_serveur(compte_id, JSON.stringify(perso, "", false, true)) \
+			and _enregistrer_fruit_mange(compte_id, perso, false)
+	if ok and _db_mmo.query_with_bindings(
+			"UPDATE mmo_admin_modifications SET traite_le=datetime('now'), message=?, erreur=? WHERE id=?;",
+			[str(resultat.get("message", "")), erreur, ligne["id"]]) and _sql("COMMIT;"):
+		return erreur.is_empty()
+	_sql("ROLLBACK;")
+	return false
 
 func _serveur_purger_rencontres(delta: float) -> void:
 	_temps_nettoyage_rencontres += delta
@@ -921,10 +1011,17 @@ func _uniques_attribues() -> Dictionary:
 				if sac is Dictionary:
 					for id in sac:
 						attribues[str(id)] = true
+			var equipement: Variant = donnees.get("equipement")
+			if equipement is Dictionary:
+				for id in equipement.values():
+					if id != null and str(id) != "":
+						attribues[str(id)] = true
 			var fruit := str(donnees.get("fruit", ""))
 			if fruit != "":
 				attribues[fruit] = true
 	for ligne in _lire("SELECT item_id FROM mmo_uniques;"):
+		attribues[str(ligne["item_id"])] = true
+	for ligne in _lire("SELECT item_id FROM mmo_fruits_manges UNION SELECT item_id FROM mmo_hdventes;"):
 		attribues[str(ligne["item_id"])] = true
 	return attribues
 
