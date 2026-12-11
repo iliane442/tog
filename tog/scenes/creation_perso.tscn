@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/choix_direct.gd" id="choix_direct"]
+
 [ext_resource type="Script" path="res://scripts/ui/creation_perso.gd" id="1_creation"]
 [ext_resource type="Theme" path="res://themes/theme_interface_pirate.tres" id="2_theme"]
 
@@ -152,9 +154,11 @@ theme_override_constants/separation = 8
 layout_mode = 2
 text = "Sexe :"
 
-[node name="OptionSexe" type="OptionButton" parent="Panneau/VBoxContainer/ZoneBas/LigneSexe"]
+[node name="OptionSexe" type="VBoxContainer" parent="Panneau/VBoxContainer/ZoneBas/LigneSexe"]
 layout_mode = 2
 size_flags_horizontal = 3
+script = ExtResource("choix_direct")
+boutons = true
 
 [node name="LigneApparence" type="HBoxContainer" parent="Panneau/VBoxContainer/ZoneBas/LigneSexe"]
 visible = false
@@ -167,9 +171,11 @@ theme_override_constants/separation = 8
 layout_mode = 2
 text = "Apparence"
 
-[node name="OptionApparence" type="OptionButton" parent="Panneau/VBoxContainer/ZoneBas/LigneSexe/LigneApparence"]
+[node name="OptionApparence" type="VBoxContainer" parent="Panneau/VBoxContainer/ZoneBas/LigneSexe/LigneApparence"]
 layout_mode = 2
 size_flags_horizontal = 3
+script = ExtResource("choix_direct")
+boutons = true
 
 [node name="LabelResume" type="Label" parent="Panneau/VBoxContainer/ZoneBas"]
 layout_mode = 2

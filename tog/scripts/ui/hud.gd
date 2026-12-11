@@ -15,6 +15,7 @@ const ICONES_SORTS := preload("res://scripts/ui/icones_sorts.gd")
 @onready var label_nom: Label = $PanneauStats/Colonne/Nom
 @onready var label_vie: Label = $PanneauStats/Colonne/LigneVie/VieTexte
 @onready var label_xp: Label = $PanneauStats/Colonne/LigneXP/XPTexte
+@onready var label_cap_niveau: Label = $PanneauStats/Colonne/CapNiveau
 @onready var ligne_combat: HBoxContainer = $PanneauStats/Colonne/LigneCombat
 @onready var label_pa: Label = $PanneauStats/Colonne/LigneCombat/PA
 @onready var label_pm: Label = $PanneauStats/Colonne/LigneCombat/PM
@@ -151,6 +152,8 @@ func maj() -> void:
 	label_nom.text = "%s [%s] - Niv. %d" % [Personnage.nom, Reputation.titre_equipe, Personnage.niveau]
 	label_vie.text = "%d / %d" % [Personnage.vie, Personnage.vie_max]
 	label_xp.text = "%d / %d XP" % [Personnage.xp, Personnage.xp_prochain_niveau()]
+	label_cap_niveau.text = "Progression sans plafond"
+	label_cap_niveau.tooltip_text = "Les niveaux ne sont pas plafonnés."
 	var prime_txt := ""
 	if Reputation.prime > 0:
 		prime_txt = " | Prime: %s" % _formater_nombre(Reputation.prime)
@@ -361,6 +364,7 @@ func _maj_bouton_fin_tour(combattant: Node2D) -> void:
 
 func _on_placement_commence() -> void:
 	_animer_visibilite_sorts(false)
+	maj_barre_objets()
 	_synchroniser_etats_joueur()
 	_afficher_stats_combat(true)
 	bouton_fin_tour.text = "Placement OK"
@@ -412,16 +416,16 @@ func maj_etats_joueur(texte: String) -> void:
 	if not is_node_ready():
 		call_deferred("maj_etats_joueur", texte)
 		return
-	label_etats_joueur.text = "ETATS : Aucun" if texte == "Aucun" else "ETATS SUBIS\n" + texte
-	var nombre_lignes: int = 1
-	if texte != "Aucun":
-		nombre_lignes = 1
+	var sans_etat := texte == "Aucun" or texte == "Aucun effet actif"
+	label_etats_joueur.text = "ÉTATS ACTIFS\nAucun effet" if sans_etat else "ÉTATS ACTIFS\n" + texte
+	var nombre_lignes := 2
+	if not sans_etat:
 		for ligne_etat: String in texte.split("\n"):
-			nombre_lignes += maxi(int(ceilf(float(ligne_etat.length()) / 30.0)), 1)
-	var hauteur_etats: float = maxf(54.0, float(nombre_lignes * 20))
+			nombre_lignes += maxi(int(ceilf(float(ligne_etat.length()) / 38.0)), 1)
+	var hauteur_etats: float = maxf(42.0, float(nombre_lignes * 18))
 	label_etats_joueur.custom_minimum_size.y = hauteur_etats
 	if _gestionnaire_combat != null and _gestionnaire_combat.en_combat:
-		panneau_stats.offset_top = -234.0 - hauteur_etats
+		panneau_stats.offset_top = -184.0 - hauteur_etats
 
 func _synchroniser_etats_joueur() -> void:
 	if _gestionnaire_combat != null and _gestionnaire_combat.has_method("etats_joueur_texte"):
@@ -432,7 +436,74 @@ func _afficher_stats_combat(actif: bool) -> void:
 	label_etats_joueur.visible = actif
 	boutons_combat.visible = actif
 	ligne_xp.visible = not actif
-	panneau_stats.offset_top = -234.0 - label_etats_joueur.custom_minimum_size.y if actif else -190.0
+	label_cap_niveau.visible = not actif
+	panneau_stats.offset_left = -344.0
+	panneau_stats.offset_top = -184.0 - label_etats_joueur.custom_minimum_size.y if actif else -190.0
+	_styliser_stats_combat(actif)
+
+func _styliser_stats_combat(actif: bool) -> void:
+	var fond_lecture := panneau_stats.get_node("FondLecture") as Panel
+	if not actif:
+		panneau_stats.remove_theme_stylebox_override("panel")
+		fond_lecture.remove_theme_stylebox_override("panel")
+		for etiquette in [label_nom, label_vie, label_pa, label_pm, label_temps_tour, label_etats_joueur]:
+			etiquette.remove_theme_color_override("font_color")
+			etiquette.remove_theme_constant_override("outline_size")
+			etiquette.remove_theme_color_override("font_outline_color")
+			etiquette.remove_theme_font_size_override("font_size")
+		for etiquette in [label_pa, label_pm, label_temps_tour, label_etats_joueur]:
+			etiquette.remove_theme_stylebox_override("normal")
+		label_etats_joueur.custom_minimum_size.y = 42.0
+		label_etats_joueur.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		label_etats_joueur.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		return
+	var panneau := StyleBoxFlat.new()
+	panneau.bg_color = Color("#101923")
+	panneau.border_color = Color("#d6aa54")
+	panneau.set_border_width_all(2)
+	panneau.set_corner_radius_all(8)
+	panneau.content_margin_left = 10.0
+	panneau.content_margin_right = 10.0
+	panneau.content_margin_top = 8.0
+	panneau.content_margin_bottom = 8.0
+	panneau_stats.add_theme_stylebox_override("panel", panneau)
+	var voile := StyleBoxFlat.new()
+	voile.bg_color = Color("#172431")
+	voile.set_corner_radius_all(5)
+	fond_lecture.add_theme_stylebox_override("panel", voile)
+	for etiquette in [label_nom, label_vie, label_pa, label_pm, label_temps_tour, label_etats_joueur]:
+		etiquette.add_theme_color_override("font_color", Color("#fff4df"))
+		etiquette.add_theme_color_override("font_outline_color", Color("#090e13"))
+		etiquette.add_theme_constant_override("outline_size", 2)
+	label_nom.add_theme_color_override("font_color", Color("#ffd978"))
+	label_nom.add_theme_font_size_override("font_size", 20)
+	label_vie.add_theme_font_size_override("font_size", 18)
+	label_pa.add_theme_font_size_override("font_size", 19)
+	label_pm.add_theme_font_size_override("font_size", 19)
+	label_temps_tour.add_theme_font_size_override("font_size", 20)
+	label_etats_joueur.add_theme_font_size_override("font_size", 15)
+	label_etats_joueur.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label_etats_joueur.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	var style_pa := _style_pastille_combat(Color("#14334a"), Color("#63b7e5"))
+	var style_pm := _style_pastille_combat(Color("#183a2b"), Color("#72d39a"))
+	var style_temps := _style_pastille_combat(Color("#382d17"), Color("#d6aa54"))
+	var style_etats := _style_pastille_combat(Color("#202d39"), Color("#647d91"))
+	label_pa.add_theme_stylebox_override("normal", style_pa)
+	label_pm.add_theme_stylebox_override("normal", style_pm)
+	label_temps_tour.add_theme_stylebox_override("normal", style_temps)
+	label_etats_joueur.add_theme_stylebox_override("normal", style_etats)
+
+func _style_pastille_combat(fond: Color, bordure: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fond
+	style.border_color = bordure
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(5)
+	style.content_margin_left = 6.0
+	style.content_margin_right = 6.0
+	style.content_margin_top = 3.0
+	style.content_margin_bottom = 3.0
+	return style
 
 func _actualiser_visibilite_menu() -> void:
 	if _menu.get_node("Fenetre").visible:
@@ -618,8 +689,11 @@ func maj_barre_objets() -> void:
 			bouton.disabled = false
 			var quantite := int(Inventaire.objets[id])
 			var texte_quantite := " (x%d)" % quantite if quantite > 1 else ""
-			bouton.tooltip_text = "%s%s\nClic : consommer — Maj+clic : retirer de la barre\nTouche %s" % [
-				Inventaire.nom_objet(id), texte_quantite, _raccourci(index)]
+			var avertissement := ""
+			if _gestionnaire_combat != null and _gestionnaire_combat.en_combat:
+				avertissement = "\nIndisponible pendant le combat."
+			bouton.tooltip_text = "%s%s\nClic : consommer — Maj+clic : retirer de la barre\nTouche %s%s" % [
+				Inventaire.nom_objet(id), texte_quantite, _raccourci(index), avertissement]
 		else:
 			bouton.icon = null
 			bouton.disabled = true
@@ -655,6 +729,9 @@ func _on_emplacement_objet_clique(index: int) -> void:
 	if _gestionnaire_combat != null and _gestionnaire_combat.en_combat \
 			and _gestionnaire_combat.en_placement:
 		afficher_message_sort("Valide d'abord ton placement.")
+		return
+	if _gestionnaire_combat != null and _gestionnaire_combat.en_combat:
+		afficher_message_sort("Les consommables sont indisponibles pendant le combat.")
 		return
 	var message := Personnage.utiliser_objet(id)
 	if message != "":

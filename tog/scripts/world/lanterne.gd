@@ -1,5 +1,7 @@
 extends "res://scripts/map.gd"
 
+const ChoixDirect := preload("res://scripts/ui/choix_direct.gd")
+
 const TERRAIN := preload("res://scripts/world/terrain_lanterne.gd")
 const ECHELLE := TERRAIN.ECHELLE
 const PORTEE := 72.0
@@ -275,7 +277,8 @@ func _ajouter_choix_finition(parent: Control) -> void:
 	var rang := HBoxContainer.new()
 	var titre := Label.new()
 	titre.text = "Finition du pont"
-	var choix := OptionButton.new()
+	var choix := ChoixDirect.new()
+	choix.boutons = true
 	choix.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(rang)
 	rang.add_child(titre)

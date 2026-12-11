@@ -29,6 +29,8 @@ Touches="*res://scripts/autoloads/touches.gd"
 Reseau="*res://scripts/autoloads/reseau.gd"
 Navires="*res://scripts/autoloads/navires.gd"
 Reputation="*res://scripts/autoloads/reputation.gd"
+Ombres="*res://scripts/world/ombres_auto.gd"
+DeveloperTools="*res://scripts/autoloads/developer_tools.gd"
 
 [display]
 

@@ -2,6 +2,7 @@
 extends Node
 
 const CHEMIN_QUETES := "user://quetes.cfg"
+var chemin_quetes_actif: String = CHEMIN_QUETES
 const QUETES_REVOLUTION := preload("res://scripts/world/quetes_revolution.gd")
 const ILES_QUETES := preload("res://scripts/world/iles_quetes.gd")
 
@@ -242,7 +243,7 @@ func abandonner_quete(id: String) -> void:
 func reinitialiser() -> void:
 	quetes_actives.clear()
 	quetes_terminees.clear()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(CHEMIN_QUETES))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(chemin_quetes_actif))
 
 # rend la quête au PNJ : ne fonctionne que si toutes les étapes sont faites
 func valider_quete(id: String) -> void:
@@ -257,11 +258,11 @@ func sauvegarder_quetes() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("quetes", "actives", quetes_actives)
 	cfg.set_value("quetes", "terminees", quetes_terminees.keys())
-	cfg.save(CHEMIN_QUETES)
+	cfg.save(chemin_quetes_actif)
 
 func charger_quetes() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(CHEMIN_QUETES) != OK:
+	if cfg.load(chemin_quetes_actif) != OK:
 		return
 	var actives = cfg.get_value("quetes", "actives", {})
 	if actives is Dictionary:

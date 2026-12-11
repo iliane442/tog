@@ -19,10 +19,12 @@ signal inventaire_modifie
 
 # items déjà rencontrés par le joueur (id -> true) — alimente le wiki d'objets
 const CHEMIN_CONNUS := "user://items_connus.cfg"
+var chemin_connus_actif: String = CHEMIN_CONNUS
 var items_connus: Dictionary = {}
 
 # sauvegarde du contenu de l'inventaire (id -> quantité)
 const CHEMIN_SAUVEGARDE := "user://inventaire.cfg"
+var chemin_sauvegarde_actif: String = CHEMIN_SAUVEGARDE
 
 func _ready() -> void:
 	_charger_connus()
@@ -33,7 +35,7 @@ func _ready() -> void:
 
 func _charger_connus() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(CHEMIN_CONNUS) != OK:
+	if cfg.load(chemin_connus_actif) != OK:
 		return
 	for id in cfg.get_value("connus", "ids", PackedStringArray([])):
 		_marquer_connu_sans_sauver(str(id))
@@ -42,7 +44,7 @@ func _sauver_connus() -> void:
 	var cfg := ConfigFile.new()
 	var ids := PackedStringArray(items_connus.keys())
 	cfg.set_value("connus", "ids", ids)
-	cfg.save(CHEMIN_CONNUS)
+	cfg.save(chemin_connus_actif)
 
 # tout objet qui entre dans l'inventaire est désormais connu du joueur
 func _marquer_connu(id: String) -> void:
@@ -72,7 +74,7 @@ func _ajouter_objets_depart() -> void:
 # charge l'inventaire sauvegardé ; faux si aucune sauvegarde exploitable
 func _charger_objets() -> bool:
 	var cfg := ConfigFile.new()
-	if cfg.load(CHEMIN_SAUVEGARDE) != OK:
+	if cfg.load(chemin_sauvegarde_actif) != OK:
 		return false
 	objets = cfg.get_value("inventaire", "objets", {}).duplicate()
 	var cales: Variant = cfg.get_value("inventaire", "cales_navire", {})
@@ -87,11 +89,13 @@ func _sauver_objets() -> Error:
 	var cfg := ConfigFile.new()
 	cfg.set_value("inventaire", "objets", objets)
 	cfg.set_value("inventaire", "cales_navire", _cales_navire)
-	var temporaire := CHEMIN_SAUVEGARDE + ".tmp"
-	var erreur := cfg.save(temporaire)
+	var chemin_temporaire := chemin_sauvegarde_actif + ".tmp"
+	var temporaire := ProjectSettings.globalize_path(chemin_temporaire)
+	var destination := ProjectSettings.globalize_path(chemin_sauvegarde_actif)
+	var erreur := cfg.save(chemin_temporaire)
 	if erreur != OK:
 		return erreur
-	return DirAccess.rename_absolute(temporaire, CHEMIN_SAUVEGARDE)
+	return DirAccess.rename_absolute(temporaire, destination)
 
 func basculer_en_ligne(sac: Variant, cale: Variant) -> void:
 	if not _en_ligne:
@@ -156,7 +160,7 @@ func reinitialiser() -> void:
 	items_connus.clear()
 	_sauver_connus()
 	if not _en_ligne:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(CHEMIN_SAUVEGARDE))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(chemin_sauvegarde_actif))
 	inventaire_modifie.emit()
 	_ajouter_objets_depart()
 
