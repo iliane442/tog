@@ -88,6 +88,7 @@ var _dernieres_stats_defensives := {}
 # récapitulatif à la fin, pas une par ennemi vaincu
 var _caps_victoire: Dictionary = {}
 var _recompenses := {"vaincus": 0, "xp": 0, "berry": 0, "objets": {}}
+var _prime_avant_combat := 0
 var _pouvoirs_fruit_utiles: Dictionary = {}
 # roster des combattants : menu dépliant des stats + tour actif
 var _panneau_roster: PanelContainer
@@ -2052,6 +2053,7 @@ func terminer_combat(victoire: bool, fuite := false) -> void:
 # remet à zéro les récompenses cumulées (début de combat)
 func _raz_recompenses() -> void:
 	_recompenses = {"vaincus": 0, "xp": 0, "berry": 0, "objets": {}}
+	_prime_avant_combat = Reputation.prime
 	_pouvoirs_fruit_utiles.clear()
 
 func enregistrer_pouvoir_fruit(id_sort: String) -> void:
@@ -2084,6 +2086,9 @@ func _afficher_recompenses_combat() -> void:
 	if scene == null:
 		return
 	var lignes := ["+%d XP" % int(_recompenses["xp"]), "+%d Berry" % int(_recompenses["berry"])]
+	var prime_gagnee := Reputation.prime - _prime_avant_combat
+	if prime_gagnee > 0:
+		lignes.append("+%d prime" % prime_gagnee)
 	var xp_fruit := int(_recompenses.get("xp_fruit", 0))
 	if xp_fruit > 0:
 		lignes.append("+%d XP de maîtrise du fruit" % xp_fruit)

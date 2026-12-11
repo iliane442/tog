@@ -44,6 +44,7 @@ signal titre_equipe_change(titre: String)
 signal ile_possedee(ile: String)
 signal ile_perdue(ile: String)
 signal soulevement(ile: String)
+signal loyaute_changee(ile: String, valeur: int)
 
 func _ready() -> void:
 	charger()
@@ -126,6 +127,7 @@ func loyaute_de(ile: String) -> int:
 func ajouter_loyaute(ile: String, montant: int) -> void:
 	var val: int = clampi(loyaute_de(ile) + montant, -100, 100)
 	loyaute_iles[ile] = val
+	loyaute_changee.emit(ile, val)
 	sauvegarder()
 
 # seuil de loyauté pour posséder une île

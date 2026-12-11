@@ -641,6 +641,28 @@ func recompenser_victoire() -> void:
 	# résume tout à la fin du combat
 	if _combat_manager != null and _combat_manager.has_method("cumuler_recompense"):
 		_combat_manager.cumuler_recompense(Personnage.xp_effectif(xp), berry, objets_gagnes)
+	_appliquer_prime_victoire()
+
+# toute victoire augmente un peu la prime ; tuer un marine rapporte
+# beaucoup plus et fait monter l'hostilité Marine
+func _appliquer_prime_victoire() -> void:
+	Reputation.ajouter_prime(1000)
+	if est_marine():
+		var niveau_marine: int = maxi(niveau_personnalise, 1)
+		# 50 000 à 500 000 selon le rang (niveau) du marine
+		var prime_marine := clampi(50000 + (niveau_marine - 1) * 75000, 50000, 500000)
+		Reputation.ajouter_prime(prime_marine)
+		Reputation.ajouter_hostilite_marine(30)
+
+# vrai si ce mob appartient à la famille "marine" dans la base
+func est_marine() -> bool:
+	if mob_id <= 0 or not BaseDonnees.disponible:
+		return false
+	var lignes := BaseDonnees.lire(
+		"SELECT family FROM mobs WHERE id = %d AND is_active = 1;" % mob_id)
+	if lignes.is_empty():
+		return false
+	return str(lignes[0].get("family", "")) == "marine"
 
 func _calculer_chemin(sol: TileMapLayer, depart: Vector2i, cible: Vector2i) -> Array[Vector2i]:
 	var file: Array[Vector2i] = [depart]

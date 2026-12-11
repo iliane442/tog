@@ -119,7 +119,7 @@ func progresser(id: String, source: String = "") -> void:
 	if not quetes_actives.has(id):
 		return
 	var entry: Variant = quetes_actives[id]
-	if entry.is_empty() and quetes_actives[id] is int:
+	if entry is int:
 		# migration à la volée depuis l'ancien format
 		entry = {"etape": 0, "progression": int(quetes_actives[id]), "sources": []}
 		quetes_actives[id] = entry

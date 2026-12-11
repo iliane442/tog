@@ -105,7 +105,7 @@ func _scenario_coequipier() -> void:
 	var ennemi_b := _creer_ennemi("EnnemiB")
 	var hors_combat := _creer_ennemi("EnnemiC")
 	QuestManager.quetes["quete_test"] = {"titre": "Quête de test", "description": "test", "objectif": 10}
-	QuestManager.quetes_actives["quete_test"] = 0
+	QuestManager.quetes_actives["quete_test"] = {"etape": 0, "progression": 0, "sources": []}
 	var quetes_kill: Array[String] = ["quete_test"]
 	ennemi_a.set("quetes_a_progresser", quetes_kill)
 	ennemi_b.set("quetes_a_progresser", quetes_kill)
@@ -131,7 +131,7 @@ func _scenario_coequipier() -> void:
 	var berry_gagne := int(Personnage.berry) - berry_avant
 	_verifier(berry_gagne >= 20 and berry_gagne <= 50,
 		"coéquipier : les Berry du kill lui sont versés (attendu 20-50, obtenu %d)" % berry_gagne)
-	var progression := int(QuestManager.quetes_actives.get("quete_test", -1))
+	var progression := QuestManager.progression_etape("quete_test")
 	_verifier(progression == 1,
 		"coéquipier : sa quête de chasse progresse (attendu 1, obtenu %d)" % progression)
 	_verifier(not is_instance_valid(ennemi_a),

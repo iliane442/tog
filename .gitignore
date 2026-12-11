@@ -7,3 +7,18 @@
 /temporaire
 /maquettes
 /ia
+
+# Tests locaux (non versionnés)
+/tog/tests/verifier_tout.sh
+/tog/tests/lancer_test_combat.sh
+/tog/tests/lancer_test_navigation.sh
+/tog/tests/lancer_test_cartes_tresor.sh
+/tog/tests/lancer_test_hotel_ventes.sh
+/tog/tests/lancer_test_touches.sh
+/tog/tests/lancer_test_fonctionnalites.sh
+/tog/tests/test_combat.*
+/tog/tests/test_navigation.*
+/tog/tests/test_cartes_tresor.*
+/tog/tests/test_hotel_ventes.*
+/tog/tests/test_touches.*
+/tog/tests/test_fonctionnalites.*

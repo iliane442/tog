@@ -451,7 +451,8 @@ func _construire_section_reputation() -> void:
 	panneau.name = "ContenuReputation"
 	panneau.add_theme_stylebox_override("panel", FICHE_MENU)
 	panneau.visible = false
-	panneau.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panneau.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panneau.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	corps.add_child(panneau)
 	corps.move_child(panneau, corps.get_child_count() - 1)
 	contenus["reputation"] = panneau
@@ -463,10 +464,13 @@ func _construire_section_reputation() -> void:
 	onglets.add_child(bouton)
 
 	var defilement := ScrollContainer.new()
-	defilement.set_anchors_preset(Control.PRESET_FULL_RECT)
+	defilement.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	defilement.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panneau.add_child(defilement)
 	var colonne := VBoxContainer.new()
 	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colonne.add_theme_constant_override("separation", 8)
 	defilement.add_child(colonne)
 
 	_rep_labels["prime"] = _ajouter_ligne_reputation(colonne, "Prime")
@@ -479,6 +483,7 @@ func _construire_section_reputation() -> void:
 	var titre_titres := Label.new()
 	titre_titres.text = "Titres débloqués"
 	titre_titres.add_theme_font_size_override("font_size", 24)
+	titre_titres.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	colonne.add_child(titre_titres)
 	_rep_labels["titres"] = _ajouter_ligne_reputation(colonne, "")
 
@@ -486,8 +491,17 @@ func _construire_section_reputation() -> void:
 	var titre_iles := Label.new()
 	titre_iles.text = "Îles possédées"
 	titre_iles.add_theme_font_size_override("font_size", 24)
+	titre_iles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	colonne.add_child(titre_iles)
 	_rep_labels["iles"] = _ajouter_ligne_reputation(colonne, "")
+
+	# loyauté de toutes les îles (même à 0)
+	var titre_loyaute := Label.new()
+	titre_loyaute.text = "Loyauté des îles"
+	titre_loyaute.add_theme_font_size_override("font_size", 24)
+	titre_loyaute.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colonne.add_child(titre_loyaute)
+	_rep_labels["loyaute"] = _ajouter_ligne_reputation(colonne, "")
 
 	Reputation.prime_changee.connect(_maj_reputation)
 	Reputation.titre_debloque.connect(_maj_reputation)
@@ -495,11 +509,14 @@ func _construire_section_reputation() -> void:
 	Reputation.hostilite_changee.connect(_maj_reputation)
 	Reputation.ile_possedee.connect(_maj_reputation)
 	Reputation.ile_perdue.connect(_maj_reputation)
+	Reputation.loyaute_changee.connect(_maj_reputation)
 
 func _ajouter_ligne_reputation(parent: VBoxContainer, libelle: String) -> Label:
 	var label := Label.new()
 	label.text = "%s :" % libelle if libelle != "" else ""
 	label.add_theme_font_size_override("font_size", 20)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(label)
 	return label
 
@@ -521,6 +538,14 @@ func _maj_reputation(_arg := 0) -> void:
 		var capital := " (capitale)" if ile == Reputation.capitale else ""
 		lignes_iles.append("%s%s — loyauté %d" % [ile, capital, loyaute])
 	_rep_labels["iles"].text = "\n".join(lignes_iles) if not lignes_iles.is_empty() else "Aucune île possédée"
+	# loyauté de toutes les îles connues, même à 0
+	var lignes_loyaute: Array = []
+	for port in MARITIME.PORTS.values():
+		var nom_ile: String = port["nom"]
+		var loyaute_ile: int = Reputation.loyaute_de(nom_ile)
+		var possedee := " (possédée)" if nom_ile in Reputation.iles_possedees else ""
+		lignes_loyaute.append("%s%s — %d" % [nom_ile, possedee, loyaute_ile])
+	_rep_labels["loyaute"].text = "\n".join(lignes_loyaute)
 
 func _process(_delta: float) -> void:
 	# referme la fenêtre si un dialogue met le jeu en pause
