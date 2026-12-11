@@ -1,0 +1,53 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/tuiles/paves.png" id="Paves"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/tuiles/terre.png" id="Terre"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/tuiles/herbe.png" id="Herbe"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/tuiles/calcaire.png" id="Calcaire"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/tuiles/bois.png" id="Bois"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/tuiles/mer.png" id="Mer"]
+
+[sub_resource type="TileSetAtlasSource" id="Paves"]
+resource_name = "Pavés de la place"
+texture = ExtResource("Paves")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="Terre"]
+resource_name = "Terre des sentiers"
+texture = ExtResource("Terre")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="Herbe"]
+resource_name = "Herbe côtière"
+texture = ExtResource("Herbe")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="Calcaire"]
+resource_name = "Calcaire des falaises"
+texture = ExtResource("Calcaire")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="Bois"]
+resource_name = "Planches du ponton"
+texture = ExtResource("Bois")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="Mer"]
+resource_name = "Mer d’Orange Town"
+texture = ExtResource("Mer")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+
+[resource]
+tile_size = Vector2i(128, 128)
+sources/0 = SubResource("Paves")
+sources/1 = SubResource("Terre")
+sources/2 = SubResource("Herbe")
+sources/3 = SubResource("Calcaire")
+sources/4 = SubResource("Bois")
+sources/5 = SubResource("Mer")

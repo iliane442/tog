@@ -2,27 +2,28 @@ extends CharacterBody2D
 
 @export var speed: float = 300.0
 @export var rayon_placement: int = 2
-@export var pa_max: int = 6
+@export var pa_base: int = 6
 @export var pm_max: int = 3
+# un PA supplémentaire tous les 100 niveaux du personnage :
+# niveau 100 -> 7 PA, niveau 200 -> 8 PA, etc.
+const NIVEAUX_PAR_PA := 100
+
+var pa_max: int:
+	get:
+		return pa_base + Personnage.niveau / NIVEAUX_PAR_PA
 # limite de temps d'un tour du joueur, en secondes (0 = pas de limite)
 @export var temps_tour: float = 30.0
 
-const LIGNES := {"sud": 0, "ouest": 1, "est": 2, "nord": 3}
-const FRAMES_REPOS := 4
-const FRAMES_MARCHE := 6
-const FPS_REPOS := 6.0
-const FPS_MARCHE := 10.0
 const RACE_DEFAUT := "human"
-const VISUEL_DEFAUT := "humain_pirate"
+const VISUEL_JOUEUR := preload("res://scripts/visuel_joueur.gd")
 const SORT_BOULE_DE_FEU := preload("res://scripts/combat/sort.gd")
+const SORTS_CLASSE := preload("res://scripts/combat/sorts_classe.gd")
+const POUVOIRS_FRUIT := preload("res://scripts/combat/pouvoirs_fruit.gd")
 
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var _animation := VISUEL_JOUEUR.new(sprite)
 
 var target := Vector2.ZERO
-var _ligne := 0
-var _colonne := 0.0
-var _texture_repos: Texture2D
-var _texture_marche: Texture2D
 var _visuel_charge := ""
 var _en_deplacement := false
 var _occupe := false
@@ -32,20 +33,14 @@ var _temps_tour_restant := 0.0
 var _derniere_seconde_tour := -1
 var _sort_selectionne := false
 var _sort_selectionne_id := "boule_de_feu"
+# sort survolé dans la barre du HUD : sa figure s'aperçoit en orange
+# avant même de l'armer (voir _apercu_zone_sort)
+var _sort_survole_id := ""
 var _sort_preselectionne_combat := ""
 var _recharges_sorts: Dictionary = {}  # id_sort -> tours de recharge restants
 # sorts qui posent un bouclier d'absorption : id -> part des PV max
 const SORTS_BOUCLIER := {"247": 0.30}
-# la Room du Bistouri (110) : salle d'opération autour du chirurgien,
-# gratuite en recharge mais payée en sang ; rayon en losange de 2
-# cases (13 cases d'une case à l'autre du plancher)
-const SORT_ROOM_CLE := "110"
-const ROOM_RAYON := 2
-const ROOM_COUT_PV := 0.20
-# la salle dressée : ses cases restent au sol et visibles tant que
-# la Room vit ; le décompte suit les états posés (3 tours)
-var _room_cases: Array[Vector2i] = []
-var _room_tours_restants := 0
+const SORT_ROOM_CLE := POUVOIRS_FRUIT.ROOM
 # la Greffe de Vie (250) : pouvoir du bistouri hors combat — la moitié
 # des PV max rendue au chirurgien ou à un compagnon de groupe/équipage
 # juste à côté (le clic désigne le patient)
@@ -74,9 +69,20 @@ const GAMMA_PROPORTIONS := [0.30, 0.20, 0.10]
 const SORT_KROOM := "150"
 const KROOM_SEUIL_EXECUTION := 0.15
 const KROOM_PROPORTION := 0.40
-const GREFFE_FRACTION := 0.5
-const GREFFE_RAYON := 96.0
 var _greffe_armee := false
+# --- Fruit du Séisme (Gura Gura no Mi) : ses pouvoirs frappent
+# alliés comme ennemis — le séisme ne fait pas de quartier — et ne
+# tirent pas leur force de l'arme : chaque sort porte sa part de
+# Force (degats de la fiche + ratio x Force)
+const SORT_FRACAS_SISMIQUE := "122"
+const SORT_SECOUSSE_TELLURIQUE := "166"
+const SORT_VAGUE_RELACHEE := "167"
+const SORT_FRAPPE_MONDE := "168"
+const SORTS_GURA := [SORT_FRACAS_SISMIQUE, SORT_SECOUSSE_TELLURIQUE,
+	SORT_VAGUE_RELACHEE, SORT_FRAPPE_MONDE]
+const GURA_VAGUE_PORTEE := 3
+const GURA_VAGUE_DECROISSANCE := 0.25
+const GURA_FRACAS_RAYON := 2
 # tours restants au bouclier posé par une Égide (0 : aucun)
 var _tours_bouclier_restants := 0
 var _pa := 0
@@ -92,6 +98,9 @@ var _combat_manager
 var _navigation := AStarGrid2D.new()
 var _chemin_exploration: Array[Vector2i] = []
 var _action_arrivee: Callable
+var position_depuis_case: Callable
+var sol_depuis_clic: Callable
+var case_depuis_position: Callable
 
 func _ready() -> void:
 	add_to_group("player")
@@ -130,7 +139,7 @@ func _connecter_combat() -> void:
 	_combat_manager.placement_valide.connect(_valider_placement)
 
 func _prefixe_visuel_race() -> String:
-	return Personnage.prefixe_visuel(Personnage.race_id, Personnage.sexe, Personnage.apparence_humaine)
+	return Personnage.prefixe_visuel(Personnage.race_id, Personnage.sexe, Personnage.apparence)
 
 func utiliser_sort_hors_combat(id_sort: String) -> void:
 	if _combat_manager != null and _combat_manager.en_combat:
@@ -145,6 +154,11 @@ func utiliser_sort_hors_combat(id_sort: String) -> void:
 		_greffer_vie_hors_combat(interface_hud)
 		return
 	if str(sort.get("type", "")) == "heal":
+		if Personnage.sort_est_du_fruit(id_sort):
+			_sort_preselectionne_combat = id_sort
+			if interface_hud != null:
+				interface_hud.afficher_message_sort("%s prêt pour le prochain combat." % str(sort["nom"]))
+			return
 		var soin := absi(int(sort.get("degats", 0)))
 		if soin <= 0:
 			if interface_hud != null:
@@ -164,6 +178,8 @@ func utiliser_sort_hors_combat(id_sort: String) -> void:
 # arme le ciblage : le prochain clic gauche désigne le patient — le
 # chirurgien lui-même ou un compagnon de groupe/équipage à côté de lui
 func _greffer_vie_hors_combat(interface_hud: Node) -> void:
+	if not Personnage.pouvoirs_fruit_menu().has(SORT_GREFFE_VIE):
+		return
 	var repos := Personnage.recharge_restante_pouvoir_fruit(SORT_GREFFE_VIE)
 	if repos > 0:
 		if interface_hud != null:
@@ -179,27 +195,37 @@ func _greffer_vie_hors_combat(interface_hud: Node) -> void:
 # chirurgien et ses compagnons proches, se fait recoudre
 func _resoudre_greffe() -> void:
 	_greffe_armee = false
+	if (_combat_manager != null and _combat_manager.en_combat) \
+			or not Personnage.pouvoirs_fruit_menu().has(SORT_GREFFE_VIE) \
+			or Personnage.recharge_restante_pouvoir_fruit(SORT_GREFFE_VIE) > 0:
+		return
 	var point := get_global_mouse_position()
 	var interface_hud := get_tree().current_scene.find_child("HUD", true, false) if get_tree().current_scene != null else null
 	var cible := ""
 	var distance_cible := INF
-	for compagnon in Reseau.compagnons_proches(point, GREFFE_RAYON):
+	for compagnon in Reseau.compagnons_proches(point, POUVOIRS_FRUIT.GREFFE_RAYON):
 		var position_compagnon: Vector2 = compagnon["position"]
+		if global_position.distance_to(position_compagnon) > POUVOIRS_FRUIT.GREFFE_RAYON:
+			continue
 		if position_compagnon.distance_to(point) < distance_cible:
 			distance_cible = position_compagnon.distance_to(point)
 			cible = str(compagnon["nom"])
 	var distance_soi := global_position.distance_to(point)
-	if (cible == "" or distance_soi < distance_cible) and distance_soi <= GREFFE_RAYON:
-		var soin := maxi(roundi(float(Personnage.vie_max) * GREFFE_FRACTION), 1)
-		Personnage.soigner(soin)
+	if (cible == "" or distance_soi < distance_cible) and distance_soi <= POUVOIRS_FRUIT.GREFFE_RAYON:
+		var soin := mini(maxi(roundi(float(Personnage.vie_max) * POUVOIRS_FRUIT.GREFFE_FRACTION), 1), Personnage.vie_max - Personnage.vie)
+		if soin <= 0:
+			if interface_hud != null:
+				interface_hud.afficher_message_sort("Tes PV sont déjà au maximum.")
+			return
 		Personnage.amorcer_recharge_pouvoir_fruit(SORT_GREFFE_VIE)
+		Personnage.soigner(soin)
 		_maj_affichage()
 		if interface_hud != null:
 			interface_hud.afficher_message_sort("Greffe de Vie : +%d PV" % soin)
 		return
 	if cible != "":
 		Personnage.amorcer_recharge_pouvoir_fruit(SORT_GREFFE_VIE)
-		Reseau.envoie_soin_groupe(cible, GREFFE_FRACTION)
+		Reseau.envoie_soin_groupe(cible)
 		return
 	if interface_hud != null:
 		interface_hud.afficher_message_sort("Personne à opérer par ici.")
@@ -227,17 +253,7 @@ func _id_technique_race() -> String:
 	return str(Personnage.races.get(Personnage.race_id, {}).get("id_technique", RACE_DEFAUT))
 
 func _maj_visuels_race(visuel: String) -> void:
-	var prefixe := visuel
-	var repos := "res://assets/sprites/%s/%s_idle.png" % [prefixe, prefixe]
-	var marche := "res://assets/sprites/%s/%s_walk.png" % [prefixe, prefixe]
-	if not (ResourceLoader.exists(repos) and ResourceLoader.exists(marche)):
-		prefixe = VISUEL_DEFAUT
-		repos = "res://assets/sprites/%s/%s_idle.png" % [prefixe, prefixe]
-		marche = "res://assets/sprites/%s/%s_walk.png" % [prefixe, prefixe]
-	_texture_repos = load(repos)
-	_texture_marche = load(marche)
-	sprite.texture = _texture_marche
-	sprite.hframes = FRAMES_MARCHE
+	_animation.charger(visuel)
 	_visuel_charge = visuel
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -250,7 +266,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _greffe_armee:
 		_resoudre_greffe()
 		return
-	_aller_vers(get_global_mouse_position())
+	var destination := get_global_mouse_position()
+	if sol_depuis_clic.is_valid():
+		destination = sol_depuis_clic.call(destination)
+	_aller_vers(destination)
 
 func _preparer_navigation() -> void:
 	if _sol == null:
@@ -272,6 +291,9 @@ func rejoindre_interaction(destination: Vector2, action: Callable) -> void:
 	_aller_vers(destination)
 	if _en_deplacement:
 		_action_arrivee = action
+
+func interaction_en_cours(action: Callable) -> bool:
+	return _en_deplacement and _action_arrivee == action
 
 func _aller_vers(destination: Vector2) -> void:
 	_arreter_exploration()
@@ -295,8 +317,13 @@ func _aller_vers(destination: Vector2) -> void:
 	if _chemin_exploration.is_empty():
 		return
 	# Se recentrer dans la grille avant de longer les obstacles.
-	target = _sol.to_global(_sol.map_to_local(_chemin_exploration.pop_front()))
+	target = _centre_exploration(_chemin_exploration.pop_front())
 	_en_deplacement = true
+
+func _centre_exploration(cellule: Vector2i) -> Vector2:
+	if position_depuis_case.is_valid():
+		return position_depuis_case.call(cellule)
+	return _sol.to_global(_sol.map_to_local(cellule))
 
 func _arreter_exploration() -> void:
 	_en_deplacement = false
@@ -311,7 +338,7 @@ func _physics_process(delta: float) -> void:
 	if _combat_manager != null and _combat_manager.en_combat:
 		velocity = Vector2.ZERO
 		move_and_slide()
-		_animer(_deplacement_combat != null, delta)
+		_animation.animer(_deplacement_combat != null, delta)
 		_decompter_tour(delta)
 		return
 	var direction := target - global_position
@@ -322,43 +349,32 @@ func _physics_process(delta: float) -> void:
 			if action.is_valid():
 				action.call()
 		else:
-			target = _sol.to_global(_sol.map_to_local(_chemin_exploration.pop_front()))
+			target = _centre_exploration(_chemin_exploration.pop_front())
 			direction = target - global_position
 	var en_mouvement := _en_deplacement and direction.length() > 4.0
 	if en_mouvement:
 		# hors combat, le navire porte son capitaine : ses pièces
 		# installées donnent un regain d'allant à l'exploration
-		var vitesse := speed
-		if _combat_manager == null or not _combat_manager.en_combat:
-			vitesse *= 1.0 + Personnage.bonus_vitesse_navire()
+		var vitesse := speed * (1.0 + Personnage.bonus_vitesse_exploration() + Personnage.bonus_vitesse_navire())
 		velocity = direction.normalized() * minf(vitesse, direction.length() / delta)
-		_ligne = _ligne_cardinale(direction)
 	else:
 		velocity = Vector2.ZERO
 		_en_deplacement = false
 	move_and_slide()
-	_animer(en_mouvement, delta)
-
-func _animer(en_mouvement: bool, delta: float) -> void:
-	var feuille := _texture_marche if en_mouvement else _texture_repos
-	var colonnes := FRAMES_MARCHE if en_mouvement else FRAMES_REPOS
-	_colonne = fmod(_colonne + delta * (FPS_MARCHE if en_mouvement else FPS_REPOS), float(colonnes))
-	if sprite.texture != feuille:
-		sprite.texture = feuille
-		sprite.hframes = colonnes
-	sprite.frame = _ligne * colonnes + int(_colonne)
-
-func _ligne_cardinale(direction: Vector2) -> int:
-	if absf(direction.x) > absf(direction.y):
-		return LIGNES["est"] if direction.x > 0.0 else LIGNES["ouest"]
-	return LIGNES["nord"] if direction.y < 0.0 else LIGNES["sud"]
+	var pas := get_position_delta()
+	var avance := en_mouvement and pas.length_squared() > 0.01
+	if avance:
+		_animation.orienter(pas)
+	_animation.animer(avance, delta)
 
 func _gerer_clic_combat() -> void:
 	if _sol == null or _combat_manager == null or _combat_manager.conclusion_en_cours:
 		return
 	var case_cliquee := _case_combat_sous_souris()
 	if _combat_manager.en_placement:
-		if _cases_placement.has(case_cliquee):
+		# la case rechange au moment du clic : un miroir de coéquipier a
+		# pu se placer sur une case de l'overlay depuis son calcul
+		if _cases_placement.has(case_cliquee) and _case_libre(case_cliquee):
 			global_position = _sol.to_global(_sol.map_to_local(case_cliquee))
 			_faire_face_a_la_cible()
 		return
@@ -371,7 +387,13 @@ func _gerer_clic_combat() -> void:
 		if _sort_selectionne_id == SORT_GAMMA:
 			_gerer_clic_gamma(case_cliquee)
 			return
+		if SORTS_GURA.has(_sort_selectionne_id):
+			_gerer_clic_gura(_sort_selectionne_id, case_cliquee)
+			return
 		var sort: Dictionary = Personnage.sorts.get(_sort_selectionne_id, {})
+		if sort.has("forme"):
+			_lancer_sort_classe(sort, case_cliquee)
+			return
 		var cible: Node2D = self
 		if _sort_selectionne_id != "boule_de_feu" and _combat_manager.est_allie(sort):
 			pass
@@ -386,16 +408,27 @@ func _gerer_clic_combat() -> void:
 			else:
 				_lancer_sort_etat(_sort_selectionne_id, sort, cible)
 			return
-		# sorts de zone : une case vide se vise aussi, la sienne
-		# comprise — la figure posée autour de soi frappe les voisins,
-		# jamais le chirurgien qui l'opère
-		if _est_sort_zone(_sort_selectionne_id) \
-				and _sol.get_cell_source_id(case_cliquee) != -1:
+		# tout sort d'attaque se pose sur une case aimée, vide ou non :
+		# la figure centrée sur le clic frappe chacun de ses occupants
+		# (le centre seul pour un sort de cible unique — un pavé nu le
+		# consume sans victime) ; les sorts de zone gardent le droit de
+		# se centrer sur soi (portée nulle admise)
+		if not _combat_manager.est_allie(sort) and _sol.get_cell_source_id(case_cliquee) != -1:
 			var depart := ma_case()
-			var portee_zone: int = int(sort.get("portee", 1))
+			var portee_visee: int = int(sort.get("portee", 1))
+			var sort_vise := sort
+			if _sort_selectionne_id == "boule_de_feu":
+				portee_visee = int(_sort_boule_de_feu.portee_max)
+				sort_vise = {"nom": "Boule de feu",
+					"cout_pa": int(_sort_boule_de_feu.cout_pa),
+					"portee": int(_sort_boule_de_feu.portee_max),
+					"degats": int(_sort_boule_de_feu.degats),
+					"type": "attack"}
+			var portee_min_visee := 0 if _est_sort_zone(_sort_selectionne_id) else 1
 			var distance := absi(depart.x - case_cliquee.x) + absi(depart.y - case_cliquee.y)
-			if distance <= portee_zone and _combat_manager.ligne_de_vue_libre(depart, case_cliquee):
-				_lancer_sort_zone(_sort_selectionne_id, sort, case_cliquee)
+			if distance >= portee_min_visee and distance <= portee_visee \
+					and _combat_manager.ligne_de_vue_libre(depart, case_cliquee):
+				_lancer_sort_zone(_sort_selectionne_id, sort_vise, case_cliquee)
 				return
 		var portee_deplacement := _calculer_portee()
 		if case_cliquee != ma_case() and portee_deplacement.has(case_cliquee):
@@ -407,11 +440,12 @@ func _gerer_clic_combat() -> void:
 		_deplacer_case_par_case(case_cliquee, int(portee[case_cliquee]))
 
 func _case_combat_sous_souris() -> Vector2i:
-	# les sorts qui se visent en cases (Shambles, Gamma Scalpel)
+	# les sorts qui se visent en cases
 	# suivent le sol nu : aucun accrochage au sprite d'un ennemi, la
 	# souris désigne exactement la case qu'elle couvre
 	if _sort_selectionne and (_sort_selectionne_id == SORT_SHAMBLES
-			or _sort_selectionne_id == SORT_GAMMA):
+			or _sort_selectionne_id == SORT_GAMMA
+			or Personnage.sorts.get(_sort_selectionne_id, {}).has("forme")):
 		return _combat_manager.case_sous_point(get_global_mouse_position(), false)
 	var viser_ennemi: bool = _sort_selectionne and (_sort_selectionne_id == "boule_de_feu"
 		or not _combat_manager.est_allie(Personnage.sorts.get(_sort_selectionne_id, {})))
@@ -470,7 +504,7 @@ func _lancer_shambles(sort: Dictionary, case_a: Vector2i, case_b: Vector2i) -> v
 	if _combat_manager.pvp_actif or _combat_manager.groupe_actif:
 		_emettre_action_duel({"t": "echange",
 			"cases": [[case_a.x, case_a.y], [case_b.x, case_b.y]]})
-	_scruter_fruit(SORT_SHAMBLES)
+	_combat_manager.enregistrer_pouvoir_fruit(SORT_SHAMBLES)
 	_shambles_premier = false
 	_sort_selectionne = false
 	if _overlay != null:
@@ -481,7 +515,7 @@ func _lancer_shambles(sort: Dictionary, case_a: Vector2i, case_b: Vector2i) -> v
 # l'axe cardinal visé par le Gamma Scalpel : ramené de la case cliquée
 # à sa composante dominante (diagonale tranchée vers l'axe le plus
 # marqué) ; sa propre case ne désigne aucune direction
-func _direction_gamma(case_visee: Vector2i) -> Vector2i:
+func _direction_depuis_case(case_visee: Vector2i) -> Vector2i:
 	var delta := case_visee - ma_case()
 	if delta == Vector2i.ZERO:
 		return Vector2i.ZERO
@@ -492,7 +526,7 @@ func _direction_gamma(case_visee: Vector2i) -> Vector2i:
 # un clic pendant que le Gamma Scalpel est armé : la case désigne la
 # direction, la lame part aussitôt ; cliquer sa propre case désarme
 func _gerer_clic_gamma(case_cliquee: Vector2i) -> void:
-	var direction := _direction_gamma(case_cliquee)
+	var direction := _direction_depuis_case(case_cliquee)
 	if direction == Vector2i.ZERO:
 		_sort_selectionne = false
 		_combat_manager.afficher_message("Gamma Scalpel désarmé.")
@@ -534,11 +568,12 @@ func _lancer_gamma(sort: Dictionary, direction: Vector2i) -> void:
 			* float(GAMMA_PROPORTIONS[min(touches, GAMMA_PROPORTIONS.size() - 1)])), 1)
 		var evenement := _evenement_sort(SORT_GAMMA, occupant, "sort")
 		evenement["nom"] = str(sort.get("nom", "Sort"))
+		_combat_manager.enregistrer_pouvoir_fruit(SORT_GAMMA)
 		var impact_annonce := _annoncer_impact_final(evenement, occupant, degats)
 		occupant.recevoir_degats(degats)
 		var etats_appliques: Array = []
 		if _combat_manager.en_combat:
-			etats_appliques = _combat_manager.appliquer_effets_sort(occupant, sort)
+			etats_appliques = _combat_manager.appliquer_effets_sort(occupant, sort, self)
 		if not impact_annonce and (_combat_manager.pvp_actif or _combat_manager.groupe_actif):
 			evenement["degats"] = degats
 			evenement["etats"] = etats_appliques
@@ -550,7 +585,6 @@ func _lancer_gamma(sort: Dictionary, direction: Vector2i) -> void:
 		_combat_manager.afficher_message("Gamma Scalpel : %d cible(s) perforée(s)." % touches)
 	else:
 		_combat_manager.afficher_message("Gamma Scalpel lancé dans le vide.")
-	_scruter_fruit(SORT_GAMMA)
 	_sort_selectionne = false
 	if _overlay != null:
 		_overlay.effacer()
@@ -561,6 +595,8 @@ func ma_case() -> Vector2i:
 	return _case_de(global_position)
 
 func _case_de(position_globale: Vector2) -> Vector2i:
+	if case_depuis_position.is_valid():
+		return case_depuis_position.call(position_globale)
 	return _sol.local_to_map(_sol.to_local(position_globale))
 
 func _case_libre(case: Vector2i) -> bool:
@@ -569,6 +605,14 @@ func _case_libre(case: Vector2i) -> bool:
 	# aucune case occupée par un ennemi engagé dans le combat n'est libre
 	for ennemi in _combat_manager.ennemis_actifs():
 		if case == _case_de((ennemi as Node2D).global_position):
+			return false
+	# pas plus par un autre combattant (le miroir d'un coéquipier en
+	# combat de groupe) : on ne traverse personne et deux joueurs ne
+	# partagent pas une case ; la nôtre reste valide (le placement
+	# peut s'y arrêter)
+	if _combat_manager != null and _combat_manager.has_method("occupant_case"):
+		var occupant: Node2D = _combat_manager.occupant_case(case)
+		if occupant != null and occupant != self:
 			return false
 	return true
 
@@ -631,18 +675,12 @@ func _valider_placement() -> void:
 	# l'embarquement (il ne fraude pas de rencontre en rencontre)
 	Personnage.perdre_bouclier()
 	_tours_bouclier_restants = 0
-	_room_cases.clear()
-	_room_tours_restants = 0
-	if _overlay != null and _overlay.has_method("effacer_salle"):
-		_overlay.call("effacer_salle")
-	if _combat_manager.has_method("effacer_salle"):
-		_combat_manager.effacer_salle()
 	_combat_manager.valider_placement()
 
 func _faire_face_a_la_cible() -> void:
 	var cible: Node2D = _combat_manager.cible_courante()
 	if is_instance_valid(cible):
-		_ligne = _ligne_cardinale(cible.global_position - global_position)
+		_animation.orienter(cible.global_position - global_position)
 
 func _on_combat_commence() -> void:
 	# un combat neuf repart sans recharges
@@ -675,6 +713,16 @@ func _on_combat_commence() -> void:
 			_combat_manager.definir_combattant_actif(_combat_manager.adversaire_duel())
 			_attendre_tour_adverse_pvp()
 		return
+	if _combat_manager.groupe_actif:
+		# combat de groupe synchronisé : l'ordre des tours arrive de
+		# l'arbitre (initiative) après que TOUS les alliés ont validé
+		# leur placement (barrière du serveur) — pas de jet
+		# d'initiative local, pas d'ouverture automatique : le pilote
+		# seul donne la main, un combattant à la fois
+		_recharges_sorts.clear()
+		_maj_affichage()
+		_combat_manager.afficher_message("Placement validé : les tours démarrent quand tous les alliés ont validé.")
+		return
 	if randf() >= Personnage.chance_initiative():
 		# initiative perdue (Vitesse) : les ennemis ouvrent le combat
 		_combat_manager.afficher_message("L’ennemi prend l’initiative !")
@@ -702,13 +750,6 @@ func _on_combat_termine(_victoire: bool) -> void:
 	_arreter_chrono_tour()
 	_sort_selectionne = false
 	_shambles_premier = false
-	# plus de combat : plus de salle d'opération au sol
-	_room_cases.clear()
-	_room_tours_restants = 0
-	if _overlay != null and _overlay.has_method("effacer_salle"):
-		_overlay.call("effacer_salle")
-	if _combat_manager != null and _combat_manager.has_method("effacer_salle"):
-		_combat_manager.effacer_salle()
 	# combat gagné : la bénédiction de la tablette des Flots Calmes
 	# s'est consommée (en cas de fuite elle attend le prochain combat)
 	if _victoire and Personnage.prochain_combat_double:
@@ -737,6 +778,9 @@ func _afficher_cases() -> void:
 		var portee_min := 1
 		if _sort_selectionne_id != "boule_de_feu":
 			var sort: Dictionary = Personnage.sorts.get(_sort_selectionne_id, {})
+			if sort.has("forme"):
+				_overlay.afficher_sort(_cases_visees_classe(sort))
+				return
 			portee = int(sort.get("portee", 1))
 			if _combat_manager.est_allie(sort) or _est_sort_zone(_sort_selectionne_id):
 				portee_min = 0
@@ -744,6 +788,12 @@ func _afficher_cases() -> void:
 			# le Shambles vise toute case à portée : dalles comme murs,
 			# sa propre case comprise
 			_overlay.afficher_sort(_combat_manager.cases_permutables(self, portee))
+		elif _sort_selectionne_id == SORT_FRACAS_SISMIQUE:
+			_overlay.afficher_sort(_cases_gura_fracas())
+		elif _sort_selectionne_id == SORT_SECOUSSE_TELLURIQUE:
+			_overlay.afficher_sort(_cases_gura_secousse())
+		elif _sort_selectionne_id == SORT_VAGUE_RELACHEE:
+			_overlay.afficher_sort(_cases_du_sort(GURA_VAGUE_PORTEE, 1))
 		else:
 			_overlay.afficher_sort(_cases_du_sort(portee, portee_min))
 
@@ -765,9 +815,36 @@ func previsualiser_sort(id_sort: String) -> void:
 		return
 	if not _combat_manager.en_combat or _combat_manager.en_placement or _sort_selectionne:
 		return
+	# la figure du sort survolé s'aperçoit en orange dès le survol,
+	# avant même de l'armer (voir _apercu_zone_sort)
+	_sort_survole_id = id_sort
+	# pouvoirs du Séisme : la zone réelle du sort se dessine, pas le
+	# simple rayon de portée (Fracas et Secousse se déclenchent sur
+	# soi, la Vague garde son losange de portée le temps de viser)
+	if id_sort == SORT_FRACAS_SISMIQUE:
+		_overlay.afficher_sort(_cases_gura_fracas())
+		return
+	if id_sort == SORT_SECOUSSE_TELLURIQUE:
+		_overlay.afficher_sort(_cases_gura_secousse())
+		return
+	if id_sort == SORT_VAGUE_RELACHEE:
+		_overlay.afficher_sort(_cases_du_sort(GURA_VAGUE_PORTEE, 1))
+		return
 	if id_sort == SORT_SHAMBLES and Personnage.sorts.has(SORT_SHAMBLES):
 		var portee_shambles: int = int(Personnage.sorts[SORT_SHAMBLES].get("portee", 3))
 		_overlay.afficher_sort(_combat_manager.cases_permutables(self, portee_shambles))
+		return
+	# la Room se survole par sa vraie salle : le losange de 13 cases
+	# autour du chirurgien, pas une vulgaire portée circulaire
+	if id_sort == SORT_ROOM_CLE and Personnage.sorts.has(SORT_ROOM_CLE):
+		_overlay.afficher_sort(_combat_manager.cases_room(ma_case()))
+		return
+	# la lame du Gamma Scalpel se survole en direct : elle suit la
+	# direction de la souris, comme si le sort était armé
+	if id_sort == SORT_GAMMA and Personnage.sorts.has(SORT_GAMMA):
+		var cases_lame: Array[Vector2i] = _combat_manager.cases_ligne(ma_case(),
+			_direction_depuis_case(_case_combat_sous_souris()), GAMMA_PROFONDEUR)
+		_overlay.afficher_sort(cases_lame)
 		return
 	var portee := 1
 	var portee_min := 1
@@ -775,6 +852,9 @@ func previsualiser_sort(id_sort: String) -> void:
 		portee = int(_sort_boule_de_feu.portee_max)
 	elif Personnage.sorts.has(id_sort):
 		var sort: Dictionary = Personnage.sorts[id_sort]
+		if sort.has("forme"):
+			_overlay.afficher_sort(_cases_visees_classe(sort))
+			return
 		portee = int(sort.get("portee", 1))
 		if _combat_manager.est_allie(sort) or _est_sort_zone(id_sort):
 			portee_min = 0
@@ -788,10 +868,11 @@ func previsualiser_sort(id_sort: String) -> void:
 func effacer_previsualisation() -> void:
 	if _overlay == null:
 		return
+	_sort_survole_id = ""
 	if _sort_selectionne:
 		_afficher_cases()
 	else:
-		_overlay.afficher_sort([])
+		_overlay.afficher_sort([] as Array[Vector2i])
 
 func _selectionner_sort(id_sort: String) -> void:
 	if _combat_manager == null or not _combat_manager.en_combat or not _tour_joueur:
@@ -817,6 +898,9 @@ func _selectionner_sort(id_sort: String) -> void:
 	var portee: int = int(_sort_boule_de_feu.portee_max) if id_sort == "boule_de_feu" else int(sort.get("portee", 1))
 	if _pa < cout:
 		_combat_manager.afficher_message("Pas assez de PA pour lancer le sort.")
+		return
+	if sort.has("forme"):
+		_selectionner_sort_classe(id_sort, sort)
 		return
 	# le Shambles ne vise pas une cible : il s'arme en deux clics, un
 	# par case à échanger — soi, un allié, un ennemi, un mur ou une
@@ -852,6 +936,27 @@ func _selectionner_sort(id_sort: String) -> void:
 		_afficher_cases()
 		_combat_manager.afficher_message("Gamma Scalpel : clique dans une direction — la lame perce 3 cases (30 %, puis 20 %, puis 10 % des PV max des cibles traversées).")
 		return
+	# les pouvoirs du Séisme ne visent pas l'ennemi le plus proche :
+	# Fracas et Secousse frappent autour du lanceur, la Vague part
+	# dans une direction choisie au clic — une seconde pression sur
+	# un pouvoir déjà armé le désarme
+	var gura_zone := id_sort == SORT_FRACAS_SISMIQUE or id_sort == SORT_SECOUSSE_TELLURIQUE or id_sort == SORT_VAGUE_RELACHEE
+	if gura_zone and _sort_selectionne and _sort_selectionne_id == id_sort:
+		_sort_selectionne = false
+		_combat_manager.afficher_message("%s désarmé." % str(sort.get("nom", "Sort")))
+		if _overlay != null:
+			_overlay.effacer()
+		_afficher_cases()
+		return
+	if gura_zone:
+		_sort_selectionne_id = id_sort
+		_sort_selectionne = true
+		_afficher_cases()
+		if id_sort == SORT_VAGUE_RELACHEE:
+			_combat_manager.afficher_message("Vague Relâchée : clique dans une direction — le poing frappe 1 case puis 3 puis 5 (%d + 150%% Force, -25%% par case d’éloignement)." % int(sort.get("degats", 0)))
+		else:
+			_combat_manager.afficher_message("%s : clique n’importe où pour déclencher le séisme (alliés comme ennemis dans la zone)." % str(sort.get("nom", "Sort")))
+		return
 	_sort_selectionne_id = id_sort
 	_sort_selectionne = true
 	var cible: Node2D = self if id_sort != "boule_de_feu" and _combat_manager.est_allie(sort) else _combat_manager.cible_courante()
@@ -875,10 +980,54 @@ func _selectionner_sort(id_sort: String) -> void:
 		else:
 			_lancer_sort_etat(id_sort, sort, cible)
 	else:
-		var consigne := "l’ennemi"
-		if _est_sort_zone(id_sort):
-			consigne = "l’ennemi ou une case à portée"
+		var consigne := "une case à portée, vide ou occupée par l’ennemi"
 		_combat_manager.afficher_message("Sort sélectionné : clique sur %s pour le lancer." % ("toi-même" if cible == self else consigne))
+
+func _cases_visees_classe(sort: Dictionary) -> Array[Vector2i]:
+	var origine := ma_case()
+	return _cases_du_sort(int(sort["portee"]), 0).filter(func(case: Vector2i) -> bool:
+		return SORTS_CLASSE.case_visable(_combat_manager, origine, case, sort))
+
+func _selectionner_sort_classe(id_sort: String, sort: Dictionary) -> void:
+	var deja_selectionne := _sort_selectionne and _sort_selectionne_id == id_sort
+	_sort_selectionne = not deja_selectionne
+	_sort_selectionne_id = id_sort
+	_afficher_cases()
+	if deja_selectionne:
+		_combat_manager.effacer_message()
+		return
+	if int(sort["portee"]) == 0:
+		_combat_manager.afficher_message("Clique sur ta case pour lancer %s." % sort["nom"])
+	elif str(sort["forme"]) == "cible":
+		_combat_manager.afficher_message("Clique sur toi-même ou sur un allié à portée.")
+	else:
+		var cible: Node2D = _combat_manager.cible_verrouillee() if not _combat_manager.est_allie(sort) else null
+		if is_instance_valid(cible) and SORTS_CLASSE.case_visable(
+				_combat_manager, ma_case(), _case_de(cible.global_position), sort):
+			_lancer_sort_classe(sort, _case_de(cible.global_position))
+			return
+		_combat_manager.afficher_message("Clique sur une case à portée pour lancer %s." % sort["nom"])
+
+func _lancer_sort_classe(sort: Dictionary, visee: Vector2i) -> void:
+	var origine := ma_case()
+	if not SORTS_CLASSE.case_visable(_combat_manager, origine, visee, sort):
+		_combat_manager.afficher_message("Choisis une case surlignée pour lancer ce sort.")
+		return
+	var id_sort := str(sort["id"])
+	var cout := int(sort["cout_pa"])
+	if _pa < cout or recharge_restante_sort(id_sort) > 0 or not _combat_manager.sort_autorise(self):
+		_combat_manager.afficher_message("Ce sort ne peut pas être lancé pour le moment.")
+		return
+	var cases := SORTS_CLASSE.cases_touchees(_combat_manager, origine, visee, sort)
+	_pa -= cout
+	_demarrer_recharge_sort(id_sort, sort)
+	_sort_selectionne = false
+	if visee != origine:
+		_animation.orienter(_sol.to_global(_sol.map_to_local(visee)) - global_position)
+		_animation.animer(false, 0.0)
+	_combat_manager.resoudre_sort_classe(sort, visee, cases)
+	_maj_affichage()
+	_afficher_cases()
 
 func _lancer_sort_etat(_id_sort: String, sort: Dictionary, cible: Node2D) -> bool:
 	var cout: int = int(sort.get("cout_pa", 2))
@@ -900,7 +1049,19 @@ func _lancer_sort_etat(_id_sort: String, sort: Dictionary, cible: Node2D) -> boo
 	# l'agonie, 40 % des PV max sinon
 	if _id_sort == SORT_KROOM:
 		return _lancer_kroom(_id_sort, sort, cible)
-	if not _combat_manager.precision_reussie(self):
+	var arrivee_bond := ma_case()
+	if bool(sort.get("bond", false)) and distance > 1:
+		var case_ennemi := _case_de(cible.global_position)
+		for direction in SORTS_CLASSE.VOISINS:
+			var case := arrivee_bond + direction
+			var ecart := case_ennemi - case
+			if absi(ecart.x) + absi(ecart.y) == 1 and _case_libre(case):
+				arrivee_bond = case
+				break
+		if arrivee_bond == ma_case():
+			_combat_manager.afficher_message("Aucune case libre pour le bond.")
+			return false
+	if not _combat_manager.est_allie(sort) and not _combat_manager.precision_reussie(self, cible):
 		_jouer_effet_sort(_id_sort, cible, false)
 		_pa -= cout
 		_demarrer_recharge_sort(_id_sort, sort)
@@ -910,21 +1071,36 @@ func _lancer_sort_etat(_id_sort: String, sort: Dictionary, cible: Node2D) -> boo
 		var evenement := _evenement_sort(_id_sort, cible, "sort")
 		evenement["nom"] = str(sort.get("nom", "Sort"))
 		_jouer_effet_sort(_id_sort, cible)
+		if arrivee_bond != ma_case():
+			global_position = _sol.to_global(_sol.map_to_local(arrivee_bond))
+			evenement["bond"] = [arrivee_bond.x, arrivee_bond.y]
+		var purge: Array = sort.get("purge", [])
+		if not purge.is_empty() and _combat_manager.dissiper_etats(cible, purge):
+			_combat_manager.enregistrer_pouvoir_fruit(_id_sort)
+			evenement["purge"] = purge
 		var soin := absi(int(sort.get("degats", 0))) if str(sort.get("type", "")) == "heal" else 0
 		if soin > 0:
 			soin += roundi(Personnage.bonus_soin_sort())
+			if Personnage.vie < Personnage.vie_max:
+				_combat_manager.enregistrer_pouvoir_fruit(_id_sort)
 			Personnage.soigner(soin)
 			_maj_affichage()
 		var degats := 0
 		var impact_annonce := false
 		if soin <= 0 and int(sort.get("degats", 0)) > 0:
-			degats = _combat_manager.calculer_degats(self, cible, int(sort.get("degats", 0)), str(sort.get("type", "")), int(sort.get("portee", 1)))
+			degats = _combat_manager.calculer_degats(self, cible, int(sort.get("degats", 0)),
+				str(sort.get("type", "")), int(sort.get("portee", 1)), 1.0, cout)
+			if degats > 0:
+				_combat_manager.enregistrer_pouvoir_fruit(_id_sort)
 			impact_annonce = _annoncer_impact_final(evenement, cible, degats)
 			cible.recevoir_degats(degats)
-			_degats_zone(_id_sort, cible, degats, sort)
+			_degats_zone(_id_sort, cible, sort)
 		var etats_appliques: Array = []
 		if _combat_manager.en_combat:
-			etats_appliques = _combat_manager.appliquer_effets_sort(cible, sort)
+			var position_cible := cible.global_position
+			etats_appliques = _combat_manager.appliquer_effets_sort(cible, sort, self)
+			if _combat_manager.effet_sort_utile(etats_appliques, cible.global_position != position_cible):
+				_combat_manager.enregistrer_pouvoir_fruit(_id_sort)
 		# l'Égide des anciens couvre son capitaine d'un bouclier
 		# d'absorption proportionnel à ses PV, valable deux tours
 		if SORTS_BOUCLIER.has(_id_sort):
@@ -939,12 +1115,6 @@ func _lancer_sort_etat(_id_sort: String, sort: Dictionary, cible: Node2D) -> boo
 		_pa -= cout
 		_demarrer_recharge_sort(_id_sort, sort)
 		_combat_manager.afficher_message("%s lancé." % str(sort.get("nom", "Sort")))
-		# le fruit mangé progresse à chaque pouvoir utilisé : ses sorts
-		# se débloquent par son niveau (voir Personnage.fruit_xp)
-		if Personnage.fruit_id != "":
-			for id_debloque in Personnage.utiliser_pouvoir_fruit(_id_sort):
-				var nom_nouveau: String = str(Personnage.sorts.get(id_debloque, {}).get("nom", "Nouveau pouvoir"))
-				_combat_manager.afficher_message("Ton fruit s'élève : %s débloqué !" % nom_nouveau)
 	_sort_selectionne = false
 	_maj_affichage()
 	_afficher_cases()
@@ -961,8 +1131,8 @@ const SORTS_ZONE_BARRE := ["21"]
 func _est_sort_zone(id_sort: String) -> bool:
 	return SORTS_ZONE_CROIX.has(id_sort) or SORTS_ZONE_BARRE.has(id_sort)
 
-func _degats_zone(id_sort: String, cible_principale: Node2D, degats: int, sort: Dictionary) -> void:
-	if degats <= 0 or cible_principale == null or not is_instance_valid(cible_principale) or _combat_manager == null:
+func _degats_zone(id_sort: String, cible_principale: Node2D, sort: Dictionary) -> void:
+	if not is_instance_valid(cible_principale):
 		return
 	var cases := _cases_zone_sort(id_sort, _case_de(cible_principale.global_position))
 	if cases.is_empty():
@@ -971,11 +1141,7 @@ func _degats_zone(id_sort: String, cible_principale: Node2D, degats: int, sort: 
 	for ennemi in _combat_manager.ennemis_actifs():
 		if ennemi == cible_principale:
 			continue
-		if cases.has(_case_de(ennemi.global_position)):
-			ennemi.recevoir_degats(degats)
-			# la barre de givre geôle aussi les témoins : les états du
-			# sort (gel) s'appliquent à toute la zone
-			_combat_manager.appliquer_effets_sort(ennemi, sort)
+		if cases.has(_case_de(ennemi.global_position)) and _resoudre_impact_zone(id_sort, sort, ennemi):
 			touches += 1
 	if touches > 0:
 		_combat_manager.afficher_message("La zone du sort touche %d ennemi(s) de plus." % touches)
@@ -997,6 +1163,24 @@ func _cases_zone_sort(id_sort: String, case_centre: Vector2i) -> Array[Vector2i]
 		var lateral := Vector2i(0, 1) if absi(direction.x) >= absi(direction.y) else Vector2i(1, 0)
 		cases = [case_centre + lateral, case_centre - lateral]
 	return cases
+
+func _resoudre_impact_zone(id_sort: String, sort: Dictionary, cible: Node2D) -> bool:
+	if _combat_manager.a_etat(cible, 10):
+		return false
+	var evenement := _evenement_sort(id_sort, cible, "sort")
+	evenement["nom"] = str(sort.get("nom", "Sort"))
+	var degats: int = _combat_manager.calculer_degats(self, cible, int(sort.get("degats", 0)),
+		str(sort.get("type", "")), int(sort.get("portee", 1)), 1.0, int(sort.get("cout_pa", 2)))
+	var impact_annonce := _annoncer_impact_final(evenement, cible, degats)
+	cible.recevoir_degats(degats)
+	var etats_appliques: Array = []
+	if _combat_manager.en_combat:
+		etats_appliques = _combat_manager.appliquer_effets_sort(cible, sort, self)
+	if not impact_annonce and (_combat_manager.pvp_actif or _combat_manager.groupe_actif):
+		evenement["etats"] = etats_appliques
+		evenement["degats"] = degats
+		_emettre_action_duel(evenement)
+	return true
 
 # lancement d'un sort de zone sur une case vide : le sort se pose
 # exactement là où le clic est tombé — aucun ennemi au centre, donc
@@ -1025,32 +1209,23 @@ func _lancer_sort_zone(id_sort: String, sort: Dictionary, case_centre: Vector2i)
 			ancre.queue_free())
 	var cases := _cases_zone_sort(id_sort, case_centre)
 	cases.append(case_centre)
-	var degats_base := int(sort.get("degats", 0))
 	var touches := 0
 	for ennemi in _combat_manager.ennemis_actifs():
-		if not cases.has(_case_de((ennemi as Node2D).global_position)):
-			continue
-		touches += 1
-		var evenement := _evenement_sort(id_sort, ennemi, "sort")
-		evenement["nom"] = str(sort.get("nom", "Sort"))
-		var degats: int = _combat_manager.calculer_degats(self, ennemi, degats_base,
-			str(sort.get("type", "")), portee)
-		var impact_annonce := _annoncer_impact_final(evenement, ennemi, degats)
-		ennemi.recevoir_degats(degats)
-		var etats_appliques: Array = []
-		if _combat_manager.en_combat:
-			etats_appliques = _combat_manager.appliquer_effets_sort(ennemi, sort)
-		if not impact_annonce and (_combat_manager.pvp_actif or _combat_manager.groupe_actif):
-			evenement["etats"] = etats_appliques
-			evenement["degats"] = degats
-			_emettre_action_duel(evenement)
+		if cases.has(_case_de((ennemi as Node2D).global_position)) and _resoudre_impact_zone(id_sort, sort, ennemi):
+			touches += 1
+	# réseau : un sort sans victime part aussi — sans cet événement,
+	# l'adversaire ne voyait strictement rien du lancer sur case vide
+	# (aucun impact n'annonçait l'animation à sa place)
+	if touches == 0 and (_combat_manager.pvp_actif or _combat_manager.groupe_actif):
+		_emettre_action_duel({"t": "sort_case", "id": id_sort,
+			"case": [case_centre.x, case_centre.y],
+			"nom": str(sort.get("nom", "un sort"))})
 	_pa -= cout
 	_demarrer_recharge_sort(id_sort, sort)
 	if touches > 0:
 		_combat_manager.afficher_message("La zone du sort touche %d ennemi(s)." % touches)
 	else:
 		_combat_manager.afficher_message("%s lancé : aucun ennemi dans la zone." % str(sort.get("nom", "Sort")))
-	_scruter_fruit(id_sort)
 	_sort_selectionne = false
 	if _overlay != null:
 		_overlay.effacer()
@@ -1058,77 +1233,294 @@ func _lancer_sort_zone(id_sort: String, sort: Dictionary, case_centre: Vector2i)
 	_afficher_cases()
 	return true
 
-# aperçu de la figure autour de l'ennemi survolé (case de la cible
-# comprise) : ce que le sort touchera si on le lance maintenant
+# ============================================================
+#  FRUIT DU SÉISME (GURA GURA NO MI)
+# ============================================================
+
+# dégâts propres à un pouvoir du Séisme : la fiche (base) + sa part
+# de Force — ni l'arme ni l'attaque n'y entrent, le fruit frappe avec
+# la force brute du personnage
+func _degats_gura(id_sort: String) -> int:
+	var sort: Dictionary = Personnage.sorts.get(id_sort, {})
+	var base := int(sort.get("degats", 0))
+	var ratio := float(POUVOIRS_FRUIT.RATIO_FORCE_SEISME.get(id_sort.to_int(), 0.0))
+	return maxi(base + roundi(float(int(Personnage.caracteristiques.get("force", 0))) * ratio), 0)
+
+# Fracas Sismique : tout occupant à 2 cases du lanceur (sa case
+# exceptée)
+func _cases_gura_fracas() -> Array[Vector2i]:
+	var cases: Array[Vector2i] = []
+	if _sol == null:
+		return cases
+	var depart := ma_case()
+	for candidate in POUVOIRS_FRUIT.cases_losange(depart, GURA_FRACAS_RAYON):
+		if candidate != depart and _sol.get_cell_source_id(candidate) != -1:
+			cases.append(candidate)
+	return cases
+
+# Secousse Tellurique : les 8 cases autour du lanceur plus 3 cases
+# dans chacune des quatre directions
+func _cases_gura_secousse() -> Array[Vector2i]:
+	var cases: Array[Vector2i] = []
+	if _sol == null:
+		return cases
+	var depart := ma_case()
+	for dx in [-1, 0, 1]:
+		for dy in [-1, 0, 1]:
+			var candidate := depart + Vector2i(dx, dy)
+			if candidate != depart and _sol.get_cell_source_id(candidate) != -1:
+				cases.append(candidate)
+	for direction: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		for portee in range(2, 4):
+			var candidate := depart + direction * portee
+			if _sol.get_cell_source_id(candidate) != -1:
+				cases.append(candidate)
+	return cases
+
+# Vague Relâchée : le cône du coup d'air — 1 case à distance 1,
+# 3 à distance 2, 5 à distance 3 dans la direction visée
+func _cases_gura_vague(direction: Vector2i) -> Array[Vector2i]:
+	var cases: Array[Vector2i] = []
+	if _sol == null or direction == Vector2i.ZERO:
+		return cases
+	var depart := ma_case()
+	var lateral := Vector2i(-direction.y, direction.x)
+	for distance in range(1, GURA_VAGUE_PORTEE + 1):
+		var demi := distance - 1
+		for ecart in range(-demi, demi + 1):
+			var candidate := depart + direction * distance + lateral * ecart
+			if _sol.get_cell_source_id(candidate) != -1:
+				cases.append(candidate)
+	return cases
+
+# un pouvoir du Séisme est armé : le clic le déclenche (zone autour
+# du lanceur, direction pour la Vague, cible au contact pour la
+# Frappe du Monde)
+func _gerer_clic_gura(id_sort: String, case_cliquee: Vector2i) -> void:
+	var sort: Dictionary = Personnage.sorts.get(id_sort, {})
+	if id_sort == SORT_FRAPPE_MONDE:
+		var cible = _combat_manager.ennemi_sur_case(case_cliquee)
+		if cible == null:
+			cible = _combat_manager.cible_courante()
+		if cible == null or not is_instance_valid(cible):
+			return
+		if case_cliquee != _case_de((cible as Node2D).global_position) or _distance_depuis(cible) > 1:
+			_combat_manager.afficher_message("La Frappe du Monde ne touche qu’une cible au contact.")
+			return
+		_lancer_gura_frappe(sort, cible as Node2D)
+		return
+	if id_sort == SORT_VAGUE_RELACHEE:
+		var direction := _direction_depuis_case(case_cliquee)
+		if direction == Vector2i.ZERO:
+			_combat_manager.afficher_message("Choisis une direction pour la Vague Relâchée.")
+			return
+		var cases_vague := _cases_gura_vague(direction)
+		var degats_pleins := _degats_gura(id_sort)
+		var degats_vague := {}
+		var depart := ma_case()
+		# chaque anneau d'éloignement encaisse 25 % de moins que le
+		# précédent : 100 %, 75 %, 50 % de la pleine puissance
+		for case in cases_vague:
+			var delta := case - depart
+			var distance := delta.x * direction.x + delta.y * direction.y
+			var facteur := 1.0 - GURA_VAGUE_DECROISSANCE * float(distance - 1)
+			degats_vague[case] = maxi(roundi(float(degats_pleins) * facteur), 1)
+		_lancer_gura_zone(id_sort, sort, cases_vague, degats_vague)
+		return
+	if id_sort == SORT_FRACAS_SISMIQUE:
+		_lancer_gura_zone(id_sort, sort, _cases_gura_fracas())
+	else:
+		_lancer_gura_zone(id_sort, sort, _cases_gura_secousse())
+
+# Fracas Sismique, Secousse Tellurique et Vague Relâchée : chaque
+# occupant de la zone encaisse — alliés compris, le séisme ne fait
+# pas de quartier ; le Fracas repousse en plus les ennemis de
+# 2 cases ; la Vague décroît de 25 % par case d'éloignement
+# (degats_par_case vide : dégâts pleins partout)
+func _lancer_gura_zone(id_sort: String, sort: Dictionary, cases: Array[Vector2i],
+		degats_par_case := {}) -> bool:
+	var cout: int = int(sort.get("cout_pa", 3))
+	if _pa < cout:
+		_combat_manager.afficher_message("Pas assez de PA pour lancer le sort.")
+		return false
+	if cases.is_empty():
+		return false
+	var degats_base := _degats_gura(id_sort)
+	# une ancre invisible porte l'animation de l'onde sur le lanceur
+	var ancre := Node2D.new()
+	get_tree().current_scene.add_child(ancre)
+	ancre.global_position = global_position
+	_jouer_effet_sort(id_sort, ancre)
+	get_tree().create_timer(3.0).timeout.connect(func():
+		if is_instance_valid(ancre):
+			ancre.queue_free())
+	var touches := 0
+	for ennemi in _combat_manager.ennemis_actifs():
+		var victime := ennemi as Node2D
+		if not is_instance_valid(victime) or not cases.has(_case_de(victime.global_position)):
+			continue
+		var case_victime := _case_de(victime.global_position)
+		var degats := int(degats_par_case.get(case_victime, degats_base))
+		touches += 1
+		if degats > 0:
+			_combat_manager.enregistrer_pouvoir_fruit(id_sort)
+		var evenement := _evenement_sort(id_sort, victime, "sort")
+		evenement["nom"] = str(sort.get("nom", "Sort"))
+		var impact := _annoncer_impact_final(evenement, victime, degats)
+		victime.recevoir_degats(degats)
+		var etats_appliques: Array = _combat_manager.appliquer_effets_sort(victime, sort, self)
+		if not impact and (_combat_manager.pvp_actif or _combat_manager.groupe_actif):
+			evenement["etats"] = etats_appliques
+			evenement["degats"] = degats
+			_emettre_action_duel(evenement)
+	# le séisme frappe aussi les alliés présents dans la zone : leur
+	# miroir encaisse ici, les vrais PV partent chez leur propriétaire
+	for miroir in _combat_manager.miroirs_groupe():
+		var allie := miroir as Node2D
+		if not is_instance_valid(allie) or not cases.has(_case_de(allie.global_position)):
+			continue
+		var case_allie := _case_de(allie.global_position)
+		var degats_allie := int(degats_par_case.get(case_allie, degats_base))
+		touches += 1
+		allie.recevoir_degats(degats_allie)
+		_combat_manager.afficher_message("%s encaisse le séisme de plein fouet !" % str(allie.get("nom")))
+		if _combat_manager.groupe_actif:
+			_emettre_action_duel({"t": "gura_allie", "id": id_sort,
+				"degats": degats_allie,
+				"cible": "p:%d" % _combat_manager.peer_du_miroir(allie)})
+	_pa -= cout
+	_demarrer_recharge_sort(id_sort, sort)
+	if touches > 0:
+		_combat_manager.afficher_message("%s ! %d occupant(s) touché(s)." % [str(sort.get("nom", "Sort")), touches])
+	else:
+		_combat_manager.afficher_message("%s lancé : la zone est vide." % str(sort.get("nom", "Sort")))
+	_sort_selectionne = false
+	if _overlay != null:
+		_overlay.effacer()
+	_maj_affichage()
+	_afficher_cases()
+	return true
+
+# Frappe du Monde (éveil) : coup unique au contact, la Force entière
+# passe dans le poing
+func _lancer_gura_frappe(sort: Dictionary, cible: Node2D) -> void:
+	var id_sort := SORT_FRAPPE_MONDE
+	var cout: int = int(sort.get("cout_pa", 3))
+	if _pa < cout:
+		_combat_manager.afficher_message("Pas assez de PA pour lancer le sort.")
+		return
+	_sort_selectionne = false
+	if _overlay != null:
+		_overlay.effacer()
+	if not _combat_manager.precision_reussie(self, cible):
+		_jouer_effet_sort(id_sort, cible, false)
+		_pa -= cout
+		_demarrer_recharge_sort(id_sort, sort)
+		_combat_manager.afficher_message("La Frappe du Monde rate sa cible.")
+		_emettre_action_duel(_evenement_sort(id_sort, cible, "manque"))
+		_maj_affichage()
+		_afficher_cases()
+		return
+	var degats := _degats_gura(id_sort)
+	if degats > 0:
+		_combat_manager.enregistrer_pouvoir_fruit(id_sort)
+	var evenement := _evenement_sort(id_sort, cible, "sort")
+	evenement["nom"] = str(sort.get("nom", "Sort"))
+	_jouer_effet_sort(id_sort, cible)
+	var impact := _annoncer_impact_final(evenement, cible, degats)
+	cible.recevoir_degats(degats)
+	var etats_appliques: Array = _combat_manager.appliquer_effets_sort(cible, sort, self)
+	if not impact and (_combat_manager.pvp_actif or _combat_manager.groupe_actif):
+		evenement["etats"] = etats_appliques
+		evenement["degats"] = degats
+		_emettre_action_duel(evenement)
+	_pa -= cout
+	_demarrer_recharge_sort(id_sort, sort)
+	_combat_manager.afficher_message("Frappe du Monde : %d dégâts !" % degats)
+	_maj_affichage()
+	_afficher_cases()
+
+# aperçu de ce que le sort touchera s'il partait maintenant : figure
+# de zone (croix, barre) centrée sur la case survolée, ennemi dessus
+# ou pavé de plancher nu ; le centre seul pour un sort de cible
+# unique. Le sort armé passe devant la prévisualisation du HUD
 func _apercu_zone_sort() -> Array[Vector2i]:
 	var vides: Array[Vector2i] = []
-	if _sol == null or _combat_manager == null or not _combat_manager.en_combat or not _sort_selectionne:
+	if _sol == null or _combat_manager == null or not _combat_manager.en_combat:
+		return vides
+	var id_vise := _sort_selectionne_id if _sort_selectionne else _sort_survole_id
+	if id_vise == "":
 		return vides
 	var curseur := _case_combat_sous_souris()
 	# la Room se dessine autour de son chirurgien dès la sélection,
 	# sans attendre le survol d'une cible
-	if _sort_selectionne_id == SORT_ROOM_CLE:
-		return _cases_room(ma_case())
+	if id_vise == SORT_ROOM_CLE:
+		return _combat_manager.cases_room(ma_case())
 	# le Gamma Scalpel suit la direction survolée : la lame dorée
 	# montre les cases qu'elle traverserait, murs exceptés
-	if _sort_selectionne_id == SORT_GAMMA:
-		return _combat_manager.cases_ligne(ma_case(), _direction_gamma(curseur), GAMMA_PROFONDEUR)
-	if not SORTS_ZONE_CROIX.has(_sort_selectionne_id) and not SORTS_ZONE_BARRE.has(_sort_selectionne_id):
+	if id_vise == SORT_GAMMA and _sort_selectionne:
+		return _combat_manager.cases_ligne(ma_case(), _direction_depuis_case(curseur), GAMMA_PROFONDEUR)
+	# le Shambles marque sa première case retenue : le chirurgien voit
+	# ce qu'il tient déjà avant de choisir l'autre
+	if id_vise == SORT_SHAMBLES and _sort_selectionne and _shambles_premier:
+		return [_shambles_case]
+	if id_vise == SORT_VAGUE_RELACHEE:
+		return _cases_gura_vague(_direction_depuis_case(curseur))
+	# Fracas et Secousse affichent leur zone fixe dès la sélection.
+	if SORTS_GURA.has(id_vise):
 		return vides
-	var sort: Dictionary = Personnage.sorts.get(_sort_selectionne_id, {})
-	var portee := int(sort.get("portee", 1))
-	for ennemi in _combat_manager.ennemis_actifs():
-		var case_ennemi := _case_de(ennemi.global_position)
-		if case_ennemi == curseur and _distance_depuis(ennemi) <= portee and _combat_manager.ligne_de_vue_libre(ma_case(), case_ennemi):
-			var cases := _cases_zone_sort(_sort_selectionne_id, case_ennemi)
-			cases.append(case_ennemi)
-			return cases
-	# la figure suit aussi une case vide, la sienne comprise : le sort
-	# de zone se pose là où le joueur clique, ennemi au centre ou pavé
-	# de plancher nu — centré sur soi, il ne compte que ses voisins
+	var sort: Dictionary = {}
+	var portee := 1
+	var portee_min := 1
+	if id_vise == "boule_de_feu":
+		portee = int(_sort_boule_de_feu.portee_max)
+		portee_min = maxi(int(_sort_boule_de_feu.portee_min), 1)
+	elif Personnage.sorts.has(id_vise):
+		sort = Personnage.sorts[id_vise]
+		portee = int(sort.get("portee", 1))
+		if sort.has("forme"):
+			var origine := ma_case()
+			var visee := origine if portee == 0 else curseur
+			if SORTS_CLASSE.case_visable(_combat_manager, origine, visee, sort):
+				return SORTS_CLASSE.cases_touchees(_combat_manager, origine, visee, sort)
+			return vides
+		if _combat_manager.est_allie(sort):
+			# un sort allié ne touche que son lanceur
+			return [ma_case()]
+		if _est_sort_zone(id_vise):
+			portee_min = 0
+	else:
+		return vides
 	var depart := ma_case()
 	var distance_curseur := absi(depart.x - curseur.x) + absi(depart.y - curseur.y)
-	if distance_curseur <= portee \
-			and _sol.get_cell_source_id(curseur) != -1 \
-			and _combat_manager.ligne_de_vue_libre(depart, curseur):
-		var cases_vides := _cases_zone_sort(_sort_selectionne_id, curseur)
-		cases_vides.append(curseur)
-		return cases_vides
-	return vides
+	if distance_curseur < portee_min or distance_curseur > portee \
+			or _sol.get_cell_source_id(curseur) == -1 \
+			or not _combat_manager.ligne_de_vue_libre(depart, curseur):
+		return vides
+	var cases := _cases_zone_sort(id_vise, curseur)
+	cases.append(curseur)
+	return cases
 
-# la Room se dresse autour de son chirurgien : chaque allié de la
-# salle (les états du sort — +25 % d'attaque et de défense, 3 tours)
-# est opéré, et le prix du scalpel est versé en sang — 20 % des PV
-# max ; jamais assez pour tuer, la salle refuse le sacrifice fatal
 func _lancer_room(sort: Dictionary) -> bool:
-	var cout_pa := int(sort.get("cout_pa", 1))
+	var cout_pa := int(sort["cout_pa"])
 	if _pa < cout_pa:
 		_combat_manager.afficher_message("Pas assez de PA pour lancer le sort.")
 		return false
-	var paiement := maxi(roundi(float(Personnage.vie_max) * ROOM_COUT_PV), 1)
+	var paiement := maxi(roundi(float(Personnage.vie_max) * POUVOIRS_FRUIT.ROOM_COUT_PV), 1)
 	if Personnage.vie <= paiement:
 		_combat_manager.afficher_message("La Room exige plus de sang que tu n'en as.")
 		return false
+	var centre := ma_case()
 	_jouer_effet_sort(SORT_ROOM_CLE, self)
-	var touches := _room_couvrir_allies()
-	Personnage.blesser(paiement)
+	Personnage.vie -= paiement
+	Personnage.caracteristiques_modifiees.emit()
 	_pa -= cout_pa
-	# la salle reste au sol, visible tant que la Room vit : sa
-	# durée est celle des états posés (les plus longs du sort)
-	var duree := 0
-	for effet in sort.get("effets", []):
-		if int(effet.get("duree", 0)) > duree:
-			duree = int(effet.get("duree", 0))
-	_room_cases = _cases_room(ma_case())
-	_room_tours_restants = maxi(duree, 1)
-	if _overlay != null and _overlay.has_method("afficher_salle"):
-		_overlay.call("afficher_salle", _room_cases)
-	# la salle vit aussi dans le gestionnaire : le renfort suit la
-	# position à chaque coup, il ne vaut que dans la zone
-	if _combat_manager.has_method("definir_salle"):
-		_combat_manager.call("definir_salle", _room_cases)
-	_combat_manager.afficher_message("Room dressée : %d allié(s) dans la salle (+25 %%, 3 tours) — %d PV versés." % [touches, paiement])
-	_scruter_fruit(SORT_ROOM_CLE)
+	_demarrer_recharge_sort(SORT_ROOM_CLE, sort)
+	_combat_manager.definir_salle(self, centre)
+	if _combat_manager.pvp_actif or _combat_manager.groupe_actif:
+		_emettre_action_duel({"t": "room", "case": [centre.x, centre.y], "pv": Personnage.vie})
+	_combat_manager.afficher_message("Room dressée pour %d tours · %d PV versés." % [POUVOIRS_FRUIT.ROOM_TOURS, paiement])
+	_combat_manager.enregistrer_pouvoir_fruit(SORT_ROOM_CLE)
 	_sort_selectionne = false
 	_maj_affichage()
 	_afficher_cases()
@@ -1136,12 +1528,11 @@ func _lancer_room(sort: Dictionary) -> bool:
 
 # l'Amputation : la coupe retranche 35 % des PV max de la victime —
 # pas de dégâts d'attaque, l'arme et l'armure n'y entrent pas — et
-# recoud le chirurgien pour 30 % de ses PV max, gain purement local
-# (les PV du lanceur ne se relaient pas) ; le coup garde son jet de
+# recoud le chirurgien pour 30 % de ses PV max. Le coup garde son jet de
 # précision et, comme tout sort, sa recharge
 func _lancer_amputation(id_sort: String, sort: Dictionary, cible: Node2D) -> bool:
 	var cout: int = int(sort.get("cout_pa", 2))
-	if not _combat_manager.precision_reussie(self):
+	if not _combat_manager.precision_reussie(self, cible):
 		_jouer_effet_sort(id_sort, cible, false)
 		_pa -= cout
 		_demarrer_recharge_sort(id_sort, sort)
@@ -1153,10 +1544,13 @@ func _lancer_amputation(id_sort: String, sort: Dictionary, cible: Node2D) -> boo
 		_jouer_effet_sort(id_sort, cible)
 		var pv_max_victime := maxi(int(cible.get("pv_max")), 1)
 		var degats := maxi(roundi(float(pv_max_victime) * AMPUTATION_PV_CIBLE), 1)
+		_combat_manager.enregistrer_pouvoir_fruit(id_sort)
+		var soin := mini(maxi(roundi(float(Personnage.vie_max) * AMPUTATION_PV_SOIN), 1),
+			Personnage.vie_max - Personnage.vie)
+		Personnage.soigner(soin)
+		evenement["soin_lanceur"] = soin
 		var impact_annonce := _annoncer_impact_final(evenement, cible, degats)
 		cible.recevoir_degats(degats)
-		var soin := maxi(roundi(float(Personnage.vie_max) * AMPUTATION_PV_SOIN), 1)
-		Personnage.soigner(soin)
 		_maj_affichage()
 		if not impact_annonce and (_combat_manager.pvp_actif or _combat_manager.groupe_actif):
 			evenement["degats"] = degats
@@ -1164,7 +1558,6 @@ func _lancer_amputation(id_sort: String, sort: Dictionary, cible: Node2D) -> boo
 		_pa -= cout
 		_demarrer_recharge_sort(id_sort, sort)
 		_combat_manager.afficher_message("Amputation : la cible perd %d PV, le chirurgien en regagne %d." % [degats, soin])
-	_scruter_fruit(id_sort)
 	_sort_selectionne = false
 	_maj_affichage()
 	_afficher_cases()
@@ -1177,7 +1570,7 @@ func _lancer_amputation(id_sort: String, sort: Dictionary, cible: Node2D) -> boo
 # s'appliquent à un survivant
 func _lancer_kroom(id_sort: String, sort: Dictionary, cible: Node2D) -> bool:
 	var cout: int = int(sort.get("cout_pa", 2))
-	if not _combat_manager.precision_reussie(self):
+	if not _combat_manager.precision_reussie(self, cible):
 		_jouer_effet_sort(id_sort, cible, false)
 		_pa -= cout
 		_demarrer_recharge_sort(id_sort, sort)
@@ -1194,11 +1587,12 @@ func _lancer_kroom(id_sort: String, sort: Dictionary, cible: Node2D) -> bool:
 		# hauteur exacte des PV restants
 		var degats := maxi(roundi(float(pv_max_victime) * KROOM_PROPORTION), 1) \
 			if not execution else maxi(pv_victime, 1)
+		_combat_manager.enregistrer_pouvoir_fruit(id_sort)
 		var impact_annonce := _annoncer_impact_final(evenement, cible, degats)
 		cible.recevoir_degats(degats)
 		var etats_appliques: Array = []
 		if int(cible.get("pv")) > 0 and _combat_manager.en_combat:
-			etats_appliques = _combat_manager.appliquer_effets_sort(cible, sort)
+			etats_appliques = _combat_manager.appliquer_effets_sort(cible, sort, self)
 		if not impact_annonce and (_combat_manager.pvp_actif or _combat_manager.groupe_actif):
 			evenement["degats"] = degats
 			evenement["etats"] = etats_appliques
@@ -1209,49 +1603,10 @@ func _lancer_kroom(id_sort: String, sort: Dictionary, cible: Node2D) -> bool:
 			_combat_manager.afficher_message("K-Room Fatal : la salle traverse une cible à l'agonie — exécution !")
 		else:
 			_combat_manager.afficher_message("K-Room Fatal : la cible perd %d PV de ses %d max." % [degats, pv_max_victime])
-	_scruter_fruit(id_sort)
 	_sort_selectionne = false
 	_maj_affichage()
 	_afficher_cases()
 	return true
-
-# les alliés pris dans le losange de la salle d'opération (le joueur
-# lui-même comme les miroirs du groupe) : plus aucun état posé, le
-# renfort compte la position à chaque coup (voir CombatManager)
-func _room_couvrir_allies() -> int:
-	var centre := ma_case()
-	if not _combat_manager.has_method("allies_actifs"):
-		return 1
-	var touches := 0
-	for allie in _combat_manager.allies_actifs():
-		var noeud := allie as Node2D
-		if noeud == null or not is_instance_valid(noeud):
-			continue
-		var case_allie := centre if noeud == self else _case_de(noeud.global_position)
-		var distance := absi(case_allie.x - centre.x) + absi(case_allie.y - centre.y)
-		if distance > ROOM_RAYON:
-			continue
-		touches += 1
-	return touches
-
-# les cases de la salle d'opération : le losange de ROOM_RAYON autour
-# d'un centre (13 cases d'un bout à l'autre du plancher)
-func _cases_room(centre: Vector2i) -> Array[Vector2i]:
-	var cases: Array[Vector2i] = []
-	for dx in range(-ROOM_RAYON, ROOM_RAYON + 1):
-		for dy in range(-ROOM_RAYON, ROOM_RAYON + 1):
-			if absi(dx) + absi(dy) <= ROOM_RAYON:
-				cases.append(centre + Vector2i(dx, dy))
-	return cases
-
-# le fruit mangé progresse à chaque pouvoir utilisé : ses sorts se
-# débloquent par son niveau (voir Personnage.fruit_xp)
-func _scruter_fruit(id_sort: String) -> void:
-	if Personnage.fruit_id == "":
-		return
-	for id_debloque in Personnage.utiliser_pouvoir_fruit(id_sort):
-		var nom_nouveau: String = str(Personnage.sorts.get(id_debloque, {}).get("nom", "Nouveau pouvoir"))
-		_combat_manager.afficher_message("Ton fruit s'élève : %s débloqué !" % nom_nouveau)
 
 # le sort consommé part en recharge : base_cooldown tours séparent
 # deux lancements (1 = jouable à chaque tour, la recharge est
@@ -1286,8 +1641,8 @@ func _jouer_effet_sort(id_sort: String, cible: Node2D, touche := true) -> void:
 	if not is_instance_valid(cible):
 		return
 	if cible != self:
-		_ligne = _ligne_cardinale(cible.global_position - global_position)
-		_animer(false, 0.0)
+		_animation.orienter(cible.global_position - global_position)
+		_animation.animer(false, 0.0)
 	_combat_manager.jouer_animation_sort(id_sort, self, cible, touche)
 
 func _evenement_sort(id_sort: String, cible: Node2D, type: String) -> Dictionary:
@@ -1326,11 +1681,12 @@ func _lancer_boule_de_feu(cible_visée: Node2D = null) -> bool:
 		_combat_manager.afficher_message("La ligne de vue vers l’ennemi est bloquée.")
 		return false
 	_pa -= _sort_boule_de_feu.cout_pa
-	if _combat_manager.precision_reussie(self):
+	if _combat_manager.precision_reussie(self, cible):
 		var evenement := _evenement_sort("boule_de_feu", cible, "sort")
 		evenement["nom"] = "Boule de feu"
 		_jouer_effet_sort("boule_de_feu", cible)
-		var degats: int = _combat_manager.calculer_degats(self, cible, int(_sort_boule_de_feu.degats), "attack", int(_sort_boule_de_feu.portee_max))
+		var degats: int = _combat_manager.calculer_degats(self, cible, int(_sort_boule_de_feu.degats),
+			"attack", int(_sort_boule_de_feu.portee_max), 1.0, int(_sort_boule_de_feu.cout_pa))
 		var impact_annonce := _annoncer_impact_final(evenement, cible, degats)
 		cible.recevoir_degats(degats)
 		if not impact_annonce:
@@ -1389,7 +1745,7 @@ func _deplacer_case_par_case(destination: Vector2i, cout: int) -> void:
 	for etape in trajet:
 		var position_etape := _sol.to_global(_sol.map_to_local(etape))
 		_deplacement_combat.tween_callback(func():
-			_ligne = _ligne_cardinale(position_etape - global_position))
+			_animation.orienter(position_etape - global_position))
 		_deplacement_combat.tween_property(self, "global_position", position_etape, 0.12)
 	_deplacement_combat.finished.connect(_fin_deplacement_combat)
 
@@ -1462,9 +1818,18 @@ func _fin_du_tour() -> void:
 	if _overlay != null:
 		_overlay.effacer()
 	_combat_manager.terminer_tour(self)
-	# duel/groupe : notre tour fini part aux autres avant d'attendre le leur
+	# duel/groupe : notre tour fini part aux autres avant d'attendre le
+	# leur — nos pv réels voyagent avec : le miroir distant se resyn-
+	# chronise (régénérations, brûlures, absorptions : tout y passe)
 	if _combat_manager.pvp_actif or _combat_manager.groupe_actif:
-		_emettre_action_duel({"t": "fin_tour"})
+		_emettre_action_duel({"t": "fin_tour",
+			"pv": int(Personnage.vie), "pv_max": int(Personnage.vie_max)})
+	if _combat_manager.combat_groupe_synchro():
+		# synchronisé : le pilote du combat_manager passe au tour
+		# suivant de l'ordre — les ennemis ne se résolvent plus
+		# localement, seul l'arbitre du combat les joue
+		_combat_manager.fin_de_mon_tour_groupe()
+		return
 	# suivi des tours : on sait toujours qui joue
 	if _combat_manager.pvp_actif:
 		_combat_manager.afficher_message("Au tour de %s…" % _combat_manager._nom_adversaire())
@@ -1520,14 +1885,17 @@ func _commencer_mon_tour(numero: int) -> void:
 		return
 	if _combat_manager.conclusion_en_cours:
 		return
+	var vie_avant_tour := int(Personnage.vie)
 	var tour_bloque: bool = _combat_manager.preparer_tour(self)
-	if tour_bloque:
-		_combat_manager.terminer_tour(self)
-		_combat_manager.afficher_message("Tu es immobilisé et perds ton tour.")
-		_tour_joueur = true
-		await get_tree().create_timer(0.3).timeout
-		if _combat_manager.en_combat and numero == _combat_manager.numero_combat:
-			_fin_du_tour()
+	# les régénérations et brûlures de début de tour partent au
+	# réseau : le miroir distant vit les mêmes variations de pv que
+	# nous, au même moment — un soin d'état ne restaure jamais ses pv
+	# en silence
+	if (_combat_manager.pvp_actif or _combat_manager.groupe_actif) \
+			and int(Personnage.vie) != vie_avant_tour:
+		_emettre_action_duel({"t": "etats_tour",
+			"delta": int(Personnage.vie) - vie_avant_tour})
+	if Personnage.vie <= 0 or not _combat_manager.en_combat or _combat_manager.conclusion_en_cours:
 		return
 	# chaque reprise de notre tour fait descendre les recharges d'un cran
 	for id_recharge in _recharges_sorts.keys():
@@ -1538,17 +1906,14 @@ func _commencer_mon_tour(numero: int) -> void:
 		if _tours_bouclier_restants == 0 and Personnage.bouclier > 0:
 			Personnage.perdre_bouclier()
 			_combat_manager.afficher_message("Ton bouclier se dissipe.")
-	# la salle d'opération se décompte pareil : quand son dernier tour
-	# passe, le dôme verdâtre quitte le sol
-	if _room_tours_restants > 0:
-		_room_tours_restants -= 1
-		if _room_tours_restants == 0 and not _room_cases.is_empty():
-			_room_cases.clear()
-			if _overlay != null and _overlay.has_method("effacer_salle"):
-				_overlay.call("effacer_salle")
-			if _combat_manager != null and _combat_manager.has_method("effacer_salle"):
-				_combat_manager.effacer_salle()
-			_combat_manager.afficher_message("La Room se dissipe.")
+	if tour_bloque:
+		_tour_joueur = false
+		_combat_manager.afficher_message("Tu es immobilisé et perds ton tour.")
+		await get_tree().create_timer(0.3).timeout
+		if _combat_manager.en_combat and not _combat_manager.conclusion_en_cours and numero == _combat_manager.numero_combat:
+			_tour_joueur = true
+			_fin_du_tour()
+		return
 	_tour_joueur = true
 	_pa = pa_max
 	_pm = _combat_manager.points_mouvement(self, pm_max)

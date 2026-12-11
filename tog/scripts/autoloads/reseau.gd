@@ -18,6 +18,7 @@ const THEME := preload("res://themes/theme_pirate.tres")
 const GROUPE_UI := preload("res://scripts/ui/groupe_ui.gd")
 const SCRIPT_AVATAR := preload("res://scripts/serveur/joueur_distant.gd")
 const SCRIPT_ADVERSAIRE_PVP := preload("res://scripts/combat/adversaire_pvp.gd")
+const POUVOIRS_FRUIT := preload("res://scripts/combat/pouvoirs_fruit.gd")
 const CHEMIN_PREF := "user://serveur.cfg"
 const CHEMIN_ACCUEIL := "res://scenes/accueil.tscn"
 const DELAI_CONNEXION := 9.0
@@ -26,7 +27,7 @@ const DELAI_CONNEXION := 9.0
 # écraserait les comptes du serveur
 const CHEMIN_DB_MMO := "user://mmo.db"
 const FREQUENCE_POSITION := 0.1
-const INTERVALLE_SAUVEGARDE := 30.0
+const INTERVALLE_SAUVEGARDE := 600.0
 # mémorisation de la position d'exploration (jamais la position
 # d'arène) : le joueur reprend sa place au prochain lancement
 const INTERVALLE_MEMOIRE_POSITION := 10.0
@@ -56,6 +57,8 @@ var pseudo := ""
 var _derniere_position_envoyee := Vector2(INF, INF)
 var _temps_position := 0.0
 var _temps_sauvegarde := 0.0
+var _bourse_equipage_en_attente := false
+var _effacement_perso_en_attente := false
 
 # --- client : authentification ---
 var adresse_preferee := "127.0.0.1:%d" % PORT_DEFAUT
@@ -85,6 +88,10 @@ var etat_rencontres_recu: Array = []
 var combat_groupe_local := ""
 # invitation en attente : [chef, groupe]
 var invitation_en_attente: Array = []
+# pair qui a lancé le combat proposé par l'invitation (0 : inconnu) ;
+# l'acceptation se valide par lui : le serveur refuse si son combat a
+# démarré entre-temps
+var invitation_chef_id := 0
 # notre groupe de joueurs (distinct des équipages) :
 # [{peer: int, pseudo: String, chef: bool}, ...]
 var groupe_local: Array = []
@@ -106,6 +113,13 @@ var _combats_actifs := {}           # peer_id -> {pseudo, position, annonce}
 var _positions_a_relais := {}  # peer_id -> Vector2
 # membres d'un combat de groupe en cours : "scene|groupe" -> {peer_id: true}
 var _membres_groupe := {}
+# combats de groupe démarrés (placement validé) : "scene|groupe|partie" ->
+# true — interdits aux retardataires tant qu'un membre les combat
+var _combats_lances := {}
+# membres qui ont validé leur placement, par combat de groupe : "clé" ->
+# {peer_id: true} ; quand tous les membres du combat y figurent, le
+# serveur annonce le feu vert : les tours commencent, chacun à son tour
+var _prets_combat := {}
 var _temps_relais := 0.0
 var _limiteurs := {}          # peer_id -> {position: ms, chat: ms}
 # duels en cours : peer_id -> peer_id de l'adversaire
@@ -136,6 +150,10 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connecte_au_serveur)
 	multiplayer.connection_failed.connect(_on_echec_connexion)
 	multiplayer.server_disconnected.connect(_on_serveur_perdu)
+	# la croix de la fenêtre éteint aussi le serveur dédié amorcé par
+	# ce jeu (get_tree().quit() passe par NOTIFICATION_PREDELETE, la
+	# croix n'y mène pas toujours : le signal la prend en charge)
+	get_tree().root.close_requested.connect(_couper_serveur_local)
 	charger_preferences()
 	_construire_chat()
 	_chat.hide()
@@ -152,6 +170,7 @@ func _process(delta: float) -> void:
 	elif mode == Mode.SERVEUR:
 		_serveur_diffuser_positions(delta)
 		_serveur_purger_rencontres(delta)
+		_serveur_poller_actions_admin(delta)
 	else:
 		# solo : la position suit le fichier de préférences de la machine
 		_memoriser_position_periodique(delta)
@@ -159,6 +178,26 @@ func _process(delta: float) -> void:
 # ============================================================
 #  SERVEUR
 # ============================================================
+
+# pid du serveur dédié amorcé depuis ce jeu (0 : aucun) : il ne lui
+# survit pas — fermer le jeu éteint aussi le serveur
+var pid_serveur_local := 0
+
+# tue le serveur dédié démarré par ce client (bouton « Serveur » de
+# l'accueil) ; sans ce nettoyage il restait en tâche de fond après la
+# fermeture du jeu
+func _couper_serveur_local() -> void:
+	if pid_serveur_local <= 0:
+		return
+	OS.kill(pid_serveur_local)
+	pid_serveur_local = 0
+
+func _notification(quoi: int) -> void:
+	# destruction de l'autoload (get_tree().quit(), fermeture finale) :
+	# le serveur s'éteint avec le jeu — la croix de la fenêtre se
+	# prend en compte par le signal close_requested branché dans _ready
+	if quoi == NOTIFICATION_PREDELETE:
+		_couper_serveur_local()
 
 # démarre le serveur (appelé par la scène serveur_monde.tscn)
 func demarrer_serveur(port := PORT_DEFAUT) -> bool:
@@ -173,9 +212,22 @@ func demarrer_serveur(port := PORT_DEFAUT) -> bool:
 	_ouvrir_base_mmo()
 	# les équipages en ligne vivent dans une base serveur dédiée pour
 	# ne jamais mélanger avec le fichier du jeu solo de la machine
-	Equipages.basculer_serveur()
+	Equipages.basculer_serveur(CHEMIN_DB_MMO)
 	creer_tables_mmo()
 	_migrer_equipages_noms_personnage()
+	# au premier démarrage de cette version, tous les équipages en
+	# place partent (le marqueur empêche d'y retoucher ensuite) ;
+	# à chaque démarrage, un équipage dont plus aucun personnage ne
+	# vit est réparé ou dissous — un équipage vide ne peut plus
+	# exister durablement
+	var purges := Equipages.effacer_tous_les_equipages()
+	if purges > 0:
+		print("Équipages : %d équipages existants supprimés." % purges)
+	elif purges < 0:
+		push_warning("Équipages : impossible de vider la base des équipages.")
+	var dissous := Equipages.purger_equipages_sans_joueurs()
+	if dissous > 0:
+		print("Équipages : %d équipages sans joueurs dissous." % dissous)
 	print("Serveur en écoute sur le port %d (%d joueurs max)." % [port, JOUEURS_MAX])
 	return true
 
@@ -186,6 +238,11 @@ func _ouvrir_base_mmo() -> void:
 	_db_mmo = SQLite.new()
 	_db_mmo.path = CHEMIN_DB_MMO
 	_db_mmo.open_db()
+	# WAL + synchronous=NORMAL : les commits deviennent des appends sans
+	# fsync à chaque écriture, indispensable sur carte SD. En cas de
+	# coupure de courant, seules les dernières secondes sont perdues.
+	_sql("PRAGMA journal_mode=WAL;")
+	_sql("PRAGMA synchronous=NORMAL;")
 
 # exécute une requête SQL sur la base MMO (INSERT/UPDATE/CREATE...)
 func _sql(requete: String) -> bool:
@@ -209,6 +266,25 @@ func creer_tables_mmo() -> void:
 		+ "sel TEXT NOT NULL,"
 		+ "hash TEXT NOT NULL,"
 		+ "iterations INTEGER NOT NULL,"
+		+ "admin INTEGER NOT NULL DEFAULT 0,"
+		+ "banni INTEGER NOT NULL DEFAULT 0,"
+		+ "cree_le TEXT DEFAULT (datetime('now')));")
+	# migration des bases existantes : ajoute admin/banni si absents
+	var colonnes := _lire("PRAGMA table_info(mmo_comptes);")
+	var noms_colonnes: Array = []
+	for ligne in colonnes:
+		noms_colonnes.append(str(ligne["name"]))
+	if not noms_colonnes.has("admin"):
+		_sql("ALTER TABLE mmo_comptes ADD COLUMN admin INTEGER NOT NULL DEFAULT 0;")
+	if not noms_colonnes.has("banni"):
+		_sql("ALTER TABLE mmo_comptes ADD COLUMN banni INTEGER NOT NULL DEFAULT 0;")
+	# actions déposées hors jeu par l'interface web d'administration
+	# (ex. kick) : le serveur les dépouille et les exécute
+	_sql(
+		"CREATE TABLE IF NOT EXISTS mmo_admin_actions ("
+		+ "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+		+ "action TEXT NOT NULL,"
+		+ "pseudo TEXT NOT NULL,"
 		+ "cree_le TEXT DEFAULT (datetime('now')));")
 	_sql(
 		"CREATE TABLE IF NOT EXISTS mmo_persos ("
@@ -231,6 +307,15 @@ func creer_tables_mmo() -> void:
 		+ "quantite INTEGER NOT NULL DEFAULT 1,"
 		+ "prix_unite INTEGER NOT NULL DEFAULT 1,"
 		+ "cree_le TEXT DEFAULT (datetime('now')));")
+	# objets uniques (fruits du démon, lames mythiques) sortis des coffres
+	# du monde : la prise est enregistrée dès sa confirmation serveur,
+	# sans attendre la sauvegarde du perso qui la détient — le tirage
+	# des coffres les exclut, il n'existe qu'un exemplaire par monde
+	_sql(
+		"CREATE TABLE IF NOT EXISTS mmo_uniques ("
+		+ "item_id INTEGER PRIMARY KEY,"
+		+ "compte_id INTEGER NOT NULL DEFAULT -1,"
+		+ "pris_le TEXT DEFAULT (datetime('now')));")
 
 func _hacher_mdp(mdp: String, sel: String) -> String:
 	# itérations de SHA-256 salé : petit mais dissuasif pour un jeu
@@ -255,7 +340,7 @@ func _echapper_texte(texte: String) -> String:
 
 func _compte(nom_pseudo: String) -> Dictionary:
 	var lignes := _lire(
-		"SELECT id, sel, hash, iterations FROM mmo_comptes WHERE pseudo = '%s';" % _echapper_texte(nom_pseudo))
+		"SELECT id, sel, hash, iterations, admin, banni FROM mmo_comptes WHERE pseudo = '%s';" % _echapper_texte(nom_pseudo))
 	if lignes.is_empty():
 		return {}
 	return {
@@ -263,6 +348,8 @@ func _compte(nom_pseudo: String) -> Dictionary:
 		"sel": str(lignes[0]["sel"]),
 		"hash": str(lignes[0]["hash"]),
 		"iterations": int(lignes[0]["iterations"]),
+		"admin": int(lignes[0]["admin"]) != 0,
+		"banni": int(lignes[0]["banni"]) != 0,
 	}
 
 func _perso_du_serveur(compte_id: int) -> String:
@@ -288,13 +375,16 @@ func _nom_personnage(donnees: Dictionary) -> String:
 func _visuel_personnage(donnees: Dictionary) -> String:
 	return Personnage.prefixe_visuel(
 		str(donnees.get("race", "1")), str(donnees.get("sexe", "M")),
-		str(donnees.get("apparence_humaine", Personnage.APPARENCE_HUMAINE_DEFAUT)))
+		str(donnees.get(Personnage.CHAMP_APPARENCE, "")))
 
 func _ouvrir_session(peer_id: int, nom_pseudo: String, perso_json := "") -> void:
 	var donnees: Variant = JSON.parse_string(perso_json) if not perso_json.is_empty() else null
+	var amenagement: Dictionary = donnees.get("amenagement_navire", {}) if donnees is Dictionary else {}
 	_sessions[peer_id] = {
 		"pseudo": nom_pseudo,
 		"nom_personnage": _nom_personnage(donnees) if donnees is Dictionary else "",
+		"modele_bateau": Personnage.NAVIRES.personnel(str(amenagement.get("modele", ""))),
+		"finition_pont": Personnage.FINITIONS_PONT.normaliser(str(amenagement.get("finition_pont", ""))),
 		"position": Vector2(INF, INF),
 		"annonce": false,
 		"embarque": false,
@@ -303,6 +393,7 @@ func _ouvrir_session(peer_id: int, nom_pseudo: String, perso_json := "") -> void
 		"combat_groupe": "",
 		"scene": "",
 		"visuel": _visuel_personnage(donnees) if donnees is Dictionary else VISUEL_DEFAUT,
+		"admin": false,
 	}
 	_limiteurs[peer_id] = {"position": 0, "chat": 0}
 	print("Connexion : %s (id %d, %d joueur(s) en ligne)" % [nom_pseudo, peer_id, _sessions.size()])
@@ -403,9 +494,13 @@ func demande_connexion(nom_pseudo: String, mdp: String) -> void:
 	if compte.is_empty() or _hacher_mdp(mdp, str(compte["sel"])) != str(compte["hash"]):
 		rpc_id(peer_id, "reponse_authentification", false, "Pseudo ou mot de passe incorrect.", "")
 		return
+	if bool(compte["banni"]):
+		rpc_id(peer_id, "reponse_authentification", false, "Ce compte a été banni.", "")
+		return
 	var pseudo_final := nom_pseudo.strip_edges()
 	var perso_json := _perso_du_serveur(int(compte["id"]))
 	_ouvrir_session(peer_id, pseudo_final, perso_json)
+	_sessions[peer_id]["admin"] = bool(compte["admin"])
 	rpc_id(peer_id, "reponse_authentification", true, "Connexion réussie.", perso_json)
 	rpc_id(peer_id, "maj_equipage", _snapshot_equipage(str(_sessions[peer_id].get("nom_personnage", ""))))
 	rpc_id(peer_id, "maj_hdventes", _snapshot_hdventes())
@@ -428,6 +523,44 @@ func _valider_identifiants(nom_pseudo: String, mdp: String) -> String:
 	for caractere in nom_pseudo:
 		if not CARACTERES_PSEUDO.contains(caractere):
 			return "Pseudo : lettres, chiffres, - _ et espaces seulement."
+	return ""
+
+@rpc("any_peer", "call_remote", "reliable")
+func demande_effacement_perso() -> void:
+	if mode != Mode.SERVEUR or not multiplayer.is_server():
+		return
+	var session := _pair_authentifie()
+	if session.is_empty():
+		return
+	var peer_id := int(session["peer_id"])
+	var erreur := _effacer_personnage_serveur(peer_id)
+	rpc_id(peer_id, "resultat_effacement_perso", erreur)
+	if erreur.is_empty():
+		_diffuser_annuaire_equipages()
+		Navires.equipage_modifie()
+
+func _effacer_personnage_serveur(peer_id: int) -> String:
+	var session: Dictionary = _sessions[peer_id]
+	var nom_pseudo := str(session["pseudo"])
+	var compte := _compte(nom_pseudo)
+	if compte.is_empty():
+		return "Compte introuvable."
+	var profil := _perso_json_serveur(compte)
+	var ancien_nom := _nom_personnage(profil) if not profil.is_empty() else str(session["nom_personnage"])
+	if not Equipages.effacer_personnage(ancien_nom, int(compte["id"])):
+		return "Impossible d’effacer le personnage sur le serveur."
+
+	for cible in _invites_equipage.keys():
+		if str(_invites_equipage[cible].get("demandeur", "")) == ancien_nom:
+			_invites_equipage.erase(cible)
+	# Une autre connexion du même compte pourrait sinon renvoyer l’ancien profil.
+	for autre: int in _sessions.keys():
+		if autre != peer_id and _sessions[autre]["pseudo"] == nom_pseudo:
+			_nettoyer_session(autre)
+			if _pair_connecte(autre):
+				multiplayer.multiplayer_peer.disconnect_peer(autre)
+	_nettoyer_session(peer_id)
+	_ouvrir_session(peer_id, nom_pseudo)
 	return ""
 
 # RPC serveur : sauvegarde périodique du perso d'un joueur
@@ -453,7 +586,15 @@ func envoie_sauvegarde_perso(donnees_json: String) -> void:
 		rpc_id(peer_id, "recoit_message_chat", "Serveur",
 			"Le nom de personnage « %s » est déjà pris — recrée ton perso avec un autre nom." % nom)
 		return
-	if not _ecrire_perso_serveur(int(compte["id"]), donnees_json):
+	var premier_perso := str(partie["nom_personnage"]).is_empty()
+	if premier_perso and not Equipages.effacer_personnage(nom):
+		rpc_id(peer_id, "recoit_message_chat", "Serveur", "Impossible d’enregistrer le nouveau personnage.")
+		return
+	var amenagement: Dictionary = donnees.get("amenagement_navire", {})
+	amenagement["modele"] = partie["modele_bateau"]
+	amenagement["finition_pont"] = partie["finition_pont"]
+	donnees["amenagement_navire"] = amenagement
+	if not _ecrire_perso_serveur(int(compte["id"]), JSON.stringify(donnees)):
 		return
 	var visuel := _visuel_personnage(donnees)
 	var nom_modifie: bool = partie["nom_personnage"] != nom
@@ -462,6 +603,8 @@ func envoie_sauvegarde_perso(donnees_json: String) -> void:
 	partie["visuel"] = visuel
 	if (nom_modifie or visuel_modifie) and bool(partie["annonce"]):
 		_annoncer_avatar(peer_id, partie)
+	if premier_perso:
+		_diffuser_annuaire_equipages()
 	if nom_modifie:
 		var groupe := _trouver_groupe(peer_id)
 		if not groupe.is_empty():
@@ -544,15 +687,17 @@ func _cles_vaincues(nom_scene: String) -> Array:
 
 # RPC serveur : le client annonce la map sur laquelle il joue
 @rpc("any_peer", "call_remote", "reliable")
-func envoie_scene(nom_scene: String, x: float = INF, y: float = INF) -> void:
+func envoie_scene(nom_scene: String, x: float = INF, y: float = INF, carte := "") -> void:
 	if not multiplayer.is_server():
 		return
 	var peer_id := multiplayer.get_remote_sender_id()
 	if not _sessions.has(peer_id):
 		return
 	nom_scene = nom_scene.strip_edges().substr(0, 64)
-	if nom_scene == "Lanterne" or nom_scene.begins_with("Lanterne:"):
-		nom_scene = "Lanterne:%d" % peer_id
+	if carte.length() > 48 or (carte != "" and not carte.is_valid_identifier()):
+		return
+	var fichier := "res://scenes/%s.tscn" % carte if not carte.is_empty() else ""
+	nom_scene = Navires.scene_serveur(peer_id, nom_scene, fichier)
 	var session: Dictionary = _sessions[peer_id]
 	var ancienne_scene: String = session["scene"]
 	if nom_scene == "" or nom_scene == ancienne_scene or str(session["nom_personnage"]).is_empty():
@@ -573,6 +718,7 @@ func envoie_scene(nom_scene: String, x: float = INF, y: float = INF) -> void:
 	# ressources partagées de cette map : les coffres du monde (les
 	# croix au trésor sont personnelles, elles suivent chaque perso)
 	rpc_id(peer_id, "etat_coffres", _json_coffres_scene(nom_scene))
+	Navires.changement_scene(peer_id, fichier)
 
 # RPC serveur : le client annonce l'apparence de son perso (préfixe de
 # planche de sprites, ex. humain_pirate, mink_pirate)
@@ -602,13 +748,45 @@ func envoie_rencontre_vaincue(cle: String) -> void:
 	var vaincues: Dictionary = _rencontres_vaincues.get(nom_scene, {})
 	vaincues[cle] = Time.get_ticks_msec() + int(RESPAWN_RENCONTRES_S * 1000.0)
 	_rencontres_vaincues[nom_scene] = vaincues
+	# les membres du combat de groupe du tueur partagent les
+	# récompenses : chacun reçoit le montant complet (le tueur les
+	# touche déjà localement, l'écho vers lui est sans effet)
+	var coequipiers := {}
+	var groupe_combat := str(_sessions[peer_id].get("combat_groupe", ""))
+	if groupe_combat != "":
+		var membres_combat: Dictionary = _membres_groupe.get(
+			_cle_combat_groupe(peer_id, nom_scene, groupe_combat), {})
+		for membre in membres_combat:
+			coequipiers[int(membre)] = true
 	# masquee pour tous les joueurs de la meme map (l'echo vers le
 	# tueur est sans effet : son ennemi est deja libere localement)
 	for autre in _pairs_sur_scene(nom_scene):
-		rpc_id(int(autre), "rencontre_vaincue", cle)
+		rpc_id(int(autre), "rencontre_vaincue", cle, coequipiers.has(int(autre)))
 
 # purge periodique : une rencontre vaincue depuis trop longtemps
 # reapparait pour les joueurs presents sur la map
+# dépouille les actions déposées hors jeu (interface web d'administration,
+# table mmo_admin_actions) : pour l'instant « kick <pseudo> »
+var _temps_actions_admin := 0.0
+func _serveur_poller_actions_admin(delta: float) -> void:
+	_temps_actions_admin += delta
+	if _temps_actions_admin < 2.0:
+		return
+	_temps_actions_admin = 0.0
+	var actions := _lire("SELECT id, action, pseudo FROM mmo_admin_actions ORDER BY id;")
+	for ligne in actions:
+		var id := int(ligne["id"])
+		var action := str(ligne["action"])
+		var pseudo := str(ligne["pseudo"])
+		if action == "kick":
+			var peer := _peer_du_pseudo(pseudo)
+			if peer != 0:
+				multiplayer.multiplayer_peer.disconnect_peer(peer)
+				print("Admin : %s expulsé." % pseudo)
+			else:
+				print("Admin : kick de %s ignoré (hors ligne)." % pseudo)
+		_sql("DELETE FROM mmo_admin_actions WHERE id = %d;" % id)
+
 func _serveur_purger_rencontres(delta: float) -> void:
 	_temps_nettoyage_rencontres += delta
 	if _temps_nettoyage_rencontres < 5.0:
@@ -659,8 +837,9 @@ func envoie_ouvrir_coffre(coffre_id: String, rarete: int) -> void:
 	var cle := _cle_coffre(nom_scene, coffre_id)
 	var contenu: Variant = _contenu_coffre_monde(cle)
 	if contenu == null or not contenu is Array:
-		# première ouverture : tirage serveur, une seule fois
-		contenu = Coffres.tirage_de_coffre(clampi(int(rarete), 1, 4))
+		# première ouverture : tirage serveur, une seule fois — les
+		# objets uniques déjà attribués dans le monde en ligne sont exclus
+		contenu = Coffres.tirage_de_coffre(clampi(int(rarete), 1, 4), _uniques_attribues())
 		_sql("INSERT OR REPLACE INTO mmo_coffres (cle, contenu) VALUES ('%s', '%s');" % [
 			_echapper_texte(cle), _echapper_texte(JSON.stringify(contenu))])
 	var contenu_json := JSON.stringify(contenu)
@@ -690,6 +869,8 @@ func envoie_prendre_objet_coffre(coffre_id: String, index: int) -> void:
 	(contenu as Array).remove_at(index)
 	_sql("UPDATE mmo_coffres SET contenu = '%s' WHERE cle = '%s';" % [
 		_echapper_texte(JSON.stringify(contenu)), _echapper_texte(cle)])
+	# un objet unique qui quitte un coffre du monde est attribué pour de bon
+	_marquer_uniques([prise], peer_id)
 	rpc_id(peer_id, "coffre_prise", JSON.stringify(prise))
 	var contenu_json := JSON.stringify(contenu)
 	for autre in _pairs_sur_scene(nom_scene):
@@ -710,10 +891,106 @@ func envoie_vider_coffre(coffre_id: String) -> void:
 	var contenu: Variant = _contenu_coffre_monde(cle)
 	if contenu == null or not contenu is Array:
 		return
+	# les objets uniques du coffre sont attribués pour de bon au vidant
+	_marquer_uniques(contenu as Array, peer_id)
 	_sql("UPDATE mmo_coffres SET contenu = '[]' WHERE cle = '%s';" % _echapper_texte(cle))
 	rpc_id(peer_id, "coffre_prise", JSON.stringify(contenu))
 	for autre in _pairs_sur_scene(nom_scene):
 		rpc_id(int(autre), "coffre_etat", coffre_id, "[]")
+
+# ids des objets uniques déjà attribués dans le monde en ligne :
+# enfermés dans un coffre du monde (toutes scènes), détenus par un
+# joueur (sac ou cale sauvegardés, fruit mangé) ou pris récemment
+# (mmo_uniques couvre l'attente de la première sauvegarde du perso).
+# Le tirage des coffres les exclut : un seul exemplaire par monde.
+func _uniques_attribues() -> Dictionary:
+	var attribues := {}
+	for ligne in _lire("SELECT contenu FROM mmo_coffres;"):
+		var contenu: Variant = JSON.parse_string(str(ligne["contenu"]))
+		if contenu is Array:
+			for prise in contenu:
+				if prise is Dictionary:
+					var id := str(prise.get("id", ""))
+					if id != "":
+						attribues[id] = true
+	for ligne in _lire("SELECT donnees FROM mmo_persos;"):
+		var donnees: Variant = JSON.parse_string(str(ligne["donnees"]))
+		if donnees is Dictionary:
+			for champ in ["sac", "cale_navire"]:
+				var sac: Variant = donnees.get(champ)
+				if sac is Dictionary:
+					for id in sac:
+						attribues[str(id)] = true
+			var fruit := str(donnees.get("fruit", ""))
+			if fruit != "":
+				attribues[fruit] = true
+	for ligne in _lire("SELECT item_id FROM mmo_uniques;"):
+		attribues[str(ligne["item_id"])] = true
+	return attribues
+
+# les objets uniques qui quittent un coffre du monde sont attribués pour
+# de bon : le registre serveur les exclut des tirages suivants sans
+# attendre la sauvegarde du perso qui les a pris
+func _marquer_uniques(prises: Array, peer_id: int) -> void:
+	if not BaseDonnees.disponible:
+		return
+	var compte := _compte(str(_sessions[peer_id].get("pseudo", "")))
+	var compte_id := int(compte["id"]) if not compte.is_empty() else -1
+	for prise in prises:
+		if not (prise is Dictionary):
+			continue
+		var id := str(prise.get("id", ""))
+		if not id.is_valid_int():
+			continue
+		if BaseDonnees.lire(
+			"SELECT item_id FROM unique_items WHERE item_id = %d;" % id.to_int()).is_empty():
+			continue
+		_sql("INSERT OR IGNORE INTO mmo_uniques (item_id, compte_id)"
+			+ " VALUES (%d, %d);" % [id.to_int(), compte_id])
+
+# RPC serveur : un joueur mange un fruit du démon — le registre du
+# serveur l'exclut définitivement des tirages du monde en ligne
+@rpc("any_peer", "call_remote", "reliable")
+func envoie_manger_fruit(id_fruit: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var peer_id := multiplayer.get_remote_sender_id()
+	if not _sessions.has(peer_id):
+		return
+	id_fruit = id_fruit.strip_edges().substr(0, 16)
+	if not BaseDonnees.disponible or not id_fruit.is_valid_int():
+		return
+	# seul un fruit du démon existant peut être retiré du monde
+	var lignes := BaseDonnees.lire(
+		"SELECT type FROM items WHERE id = %d;" % id_fruit.to_int())
+	if lignes.is_empty() or str(lignes[0]["type"]) != "fruit_demon":
+		return
+	BaseDonnees.lire(
+		"UPDATE unique_items SET is_consumed = 1 WHERE item_id = %d;" % id_fruit.to_int())
+
+# RPC serveur : un joueur fouille un trésor légendaire — le tirage de
+# l'objet unique fait foi ici : le serveur tire parmi les exemplaires
+# encore libres du monde en ligne, l'attribue pour de bon (mmo_uniques,
+# sans attendre la sauvegarde du perso) et répond
+@rpc("any_peer", "call_remote", "reliable")
+func envoie_unique_tresor() -> void:
+	if not multiplayer.is_server():
+		return
+	var peer_id := multiplayer.get_remote_sender_id()
+	if not _sessions.has(peer_id):
+		return
+	var prise: Dictionary = CartesTresor.tirage_unique_serveur(_uniques_attribues())
+	if not prise.is_empty():
+		_marquer_uniques([prise], peer_id)
+	rpc_id(peer_id, "reponse_unique_tresor", JSON.stringify(prise))
+
+# RPC client : réponse du serveur à la demande d'unique d'un trésor :
+# l'objet tiré (ou vide) est crédité et annoncé par CartesTresor
+@rpc("any_peer", "call_remote", "reliable")
+func reponse_unique_tresor(prise_json: String) -> void:
+	if multiplayer.is_server():
+		return
+	CartesTresor.recevoir_unique_tresor(prise_json)
 
 # état des coffres du monde d'une scène (nouvel arrivant sur la map) :
 # {coffre_id: contenu restant, ...} en JSON
@@ -738,6 +1015,13 @@ func envoie_debut_combat(groupe: String) -> void:
 	var nom_scene := str(session["scene"])
 	groupe = groupe.strip_edges().substr(0, 64)
 	if nom_scene == "" or groupe == "":
+		return
+	# un combat démarré (placement validé) ne se rejoint plus : le
+	# retardataire repart explorer, son instance ne participera pas
+	if _combats_lances.has(_cle_combat_groupe(peer_id, nom_scene, groupe)):
+		rpc_id(peer_id, "recoit_message_chat", "Serveur",
+			"Ce combat est déjà lancé : impossible de le rejoindre.")
+		rpc_id(peer_id, "combat_refuse")
 		return
 	session["en_combat"] = true
 	session["combat_groupe"] = groupe
@@ -782,9 +1066,41 @@ func envoie_debut_combat(groupe: String) -> void:
 				continue
 			if bool(_sessions[autre].get("en_combat", false)):
 				continue
-			rpc_id(autre, "invitation_combat", str(session["nom_personnage"]), groupe)
+			rpc_id(autre, "invitation_combat", str(session["nom_personnage"]), groupe, peer_id)
 	# le panneau du groupe suit le statut en combat de chacun
 	_annoncer_groupes_du_pair(peer_id)
+
+# RPC serveur : le combat de groupe du pair démarre réellement (fin du
+# placement) — le serveur ne laisse plus personne le rejoindre, et
+# quand TOUS les membres ont validé leur place, il lève la barrière :
+# l'arbitre construit l'ordre des tours et chacun joue à son tour
+@rpc("any_peer", "call_remote", "reliable")
+func envoie_combat_lance() -> void:
+	if not multiplayer.is_server():
+		return
+	var peer_id := multiplayer.get_remote_sender_id()
+	if not _sessions.has(peer_id):
+		return
+	var session: Dictionary = _sessions[peer_id]
+	var groupe := str(session.get("combat_groupe", ""))
+	if groupe == "":
+		return
+	var cle := _cle_combat_groupe(peer_id, str(session["scene"]), groupe)
+	_combats_lances[cle] = true
+	var prets: Dictionary = _prets_combat.get(cle, {})
+	prets[peer_id] = true
+	_prets_combat[cle] = prets
+	var membres: Dictionary = _membres_groupe.get(cle, {})
+	var tous := true
+	for membre in membres:
+		if not prets.has(int(membre)):
+			tous = false
+			break
+	if not tous:
+		return
+	_prets_combat.erase(cle)
+	for membre in membres:
+		rpc_id(int(membre), "combat_groupe_pret")
 
 # clé d'un combat de groupe : même scène, même camp étiqueté, même
 # groupe de joueurs (sans groupe : identifiant du pair — combat isolé)
@@ -818,6 +1134,10 @@ func envoie_fin_combat(groupe: String) -> void:
 			rpc_id(int(autre), "sortie_combat_groupe", peer_id)
 		if membres.is_empty():
 			_membres_groupe.erase(cle)
+			# le combat est vide : il se rejoindra de nouveau s'il
+			# repart un jour
+			_combats_lances.erase(cle)
+			_prets_combat.erase(cle)
 	for autre in _pairs_sur_scene(nom_scene):
 		if int(autre) != peer_id:
 			rpc_id(int(autre), "etre_en_combat", peer_id, false)
@@ -852,8 +1172,8 @@ func _liberer_combats(peer_id: int) -> void:
 # ============================================================
 
 # Recherche par identifiant de compte pour les équipages persistants.
-func _peer_du_pseudo(pseudo: String) -> int:
-	var cherche := pseudo.to_lower()
+func _peer_du_pseudo(pseudo_cherche: String) -> int:
+	var cherche := pseudo_cherche.to_lower()
 	for peer_id in _sessions:
 		if str(_sessions[peer_id]["pseudo"]).to_lower() == cherche:
 			return int(peer_id)
@@ -1503,26 +1823,26 @@ func _annoncer_groupe(id_chef: int) -> void:
 # paramètre est le nom du personnage du joueur (l'identité des
 # équipages, pas le pseudo du compte)
 func _snapshot_equipage(nom_personnage: String) -> String:
+	if nom_personnage.is_empty():
+		return "{}"
+	var joueur_avant := Equipages.joueur_courant
+	var equipage_avant := Equipages.mon_equipage
 	Equipages.joueur_courant = nom_personnage
 	Equipages._recharger_mon_equipage()
-	var autres: Array = []
-	for ligne in Equipages.autres_equipages():
-		autres.append({
-			"id": int(ligne["id"]),
-			"nom": str(ligne["nom"]),
-			"capitaine": str(ligne["capitaine"]),
-			"niveau": int(ligne.get("niveau", 1)),
-			"membres": Equipages.nb_membres_de(int(ligne["id"])),
-		})
+	if not Equipages.mon_equipage.is_empty():
+		Equipages.mon_equipage["flotte_navires"] = Equipages.liste_galions()
+		var galion := Equipages.galion_du_joueur(nom_personnage)
+		Equipages.mon_equipage["modules_galion"] = Equipages.donnees_galion(galion).get("equipement", {})
 	var instantané := {
 		"equipage": Equipages.mon_equipage,
 		"membres": Equipages.liste_membres(),
 		"journal": Equipages.liste_journal(),
-		"autres": autres,
+		"autres": Equipages.autres_equipages(),
 		"flotte": Equipages.ma_flotte(),
 		"membres_flotte": Equipages.membres_de_ma_flotte(),
 	}
-	Equipages.joueur_courant = ""
+	Equipages.joueur_courant = joueur_avant
+	Equipages.mon_equipage = equipage_avant
 	return JSON.stringify(instantané)
 
 # pousse son instantané à chaque membre en ligne d'un équipage
@@ -1532,6 +1852,12 @@ func _diffuser_equipage(id_equipage: int) -> void:
 		var peer_membre := _peer_du_nom_personnage(str(nom_membre))
 		if peer_membre != 0:
 			rpc_id(peer_membre, "maj_equipage", _snapshot_equipage(str(nom_membre)))
+
+func _diffuser_annuaire_equipages() -> void:
+	for peer_id: int in _sessions:
+		var nom_personnage := str(_sessions[peer_id].get("nom_personnage", ""))
+		if not nom_personnage.is_empty():
+			rpc_id(peer_id, "maj_equipage", _snapshot_equipage(nom_personnage))
 
 # les équipages créés avant l'identification par personnage référençaient
 # le pseudo du compte : une réécriture unique les passe aux noms de
@@ -1566,7 +1892,10 @@ func _perso_json_serveur(compte: Dictionary) -> Dictionary:
 	var perso: Dictionary = {}
 	if compte.is_empty():
 		return perso
-	var analyse: Variant = JSON.parse_string(_perso_du_serveur(int(compte["id"])))
+	var sauvegarde := _perso_du_serveur(int(compte["id"]))
+	if sauvegarde.is_empty():
+		return perso
+	var analyse: Variant = JSON.parse_string(sauvegarde)
 	if analyse is Dictionary:
 		perso = analyse
 	return perso
@@ -1586,7 +1915,10 @@ func demande_equipage(action: String, argument: String, montant: int) -> void:
 	# sans perso ne peut pas encore agir sur un équipage
 	var nom_joueur := str(_sessions[peer_id].get("nom_personnage", ""))
 	if nom_joueur.is_empty():
-		rpc_id(peer_id, "message_equipage", "Crée d'abord ton personnage")
+		if action == "deposer" or action == "retirer":
+			rpc_id(peer_id, "resultat_bourse_equipage", 0, "Crée d’abord ton personnage.")
+		else:
+			rpc_id(peer_id, "message_equipage", "Crée d’abord ton personnage.")
 		return
 	Equipages.joueur_courant = nom_joueur
 	Equipages._recharger_mon_equipage()
@@ -1595,18 +1927,17 @@ func demande_equipage(action: String, argument: String, montant: int) -> void:
 			var erreur_creer := Equipages.creer(argument)
 			if erreur_creer != "":
 				rpc_id(peer_id, "message_equipage", erreur_creer)
-			elif not Equipages.mon_equipage.is_empty():
-				_diffuser_equipage(int(Equipages.mon_equipage["id"]))
+			else:
+				_diffuser_annuaire_equipages()
 		"dissoudre":
-			if Equipages.mon_equipage.is_empty():
+			if not Equipages.suis_capitaine():
 				rpc_id(peer_id, "message_equipage", "Vous n'êtes capitaine d'aucun équipage")
 			else:
-				var membres_dissous := Equipages.noms_de_l_equipage(int(Equipages.mon_equipage["id"]))
 				Equipages.dissoudre()
-				for nom_membre in membres_dissous:
-					var peer_membre := _peer_du_nom_personnage(str(nom_membre))
-					if peer_membre != 0:
-						rpc_id(peer_membre, "maj_equipage", _snapshot_equipage(str(nom_membre)))
+				if Equipages.mon_equipage.is_empty():
+					_diffuser_annuaire_equipages()
+				else:
+					rpc_id(peer_id, "message_equipage", "Impossible de dissoudre l’équipage.")
 		"quitter":
 			if Equipages.mon_equipage.is_empty():
 				rpc_id(peer_id, "message_equipage", "Vous n'êtes dans aucun équipage")
@@ -1651,15 +1982,30 @@ func demande_equipage(action: String, argument: String, montant: int) -> void:
 				rpc_id(peer_id, "message_equipage", erreur_description)
 			elif not Equipages.mon_equipage.is_empty():
 				_diffuser_equipage(int(Equipages.mon_equipage["id"]))
-		"deposer":
-			_equipage_deposer(peer_id, pseudo_pair, montant)
-		"retirer":
-			_equipage_retirer(peer_id, pseudo_pair, montant)
-		"alliance":
-			_conclure_alliance_equipage(peer_id, argument)
+		"deposer", "retirer":
+			_equipage_bourse(peer_id, pseudo_pair, montant, action == "deposer")
+		"acheter_galions":
+			var modele := argument if not argument.is_empty() else "ateliers"
+			var erreur := Equipages.acheter_galions(montant, modele)
+			if erreur.is_empty():
+				_diffuser_equipage(int(Equipages.mon_equipage["id"]))
+				rpc_id(peer_id, "message_equipage", "Flotte mise à jour.")
+			else:
+				rpc_id(peer_id, "message_equipage", erreur)
+		"assigner_galion", "choisir_galion":
+			var erreur := Equipages.assigner_galion(montant, argument) if action == "assigner_galion" \
+				else Equipages.choisir_galion(montant, argument)
+			if erreur.is_empty():
+				_diffuser_equipage(int(Equipages.mon_equipage["id"]))
+			else:
+				rpc_id(peer_id, "message_equipage", erreur)
+		"virement", "alliance", "accepter_alliance", "refuser_alliance", "guerre", "lever_guerre":
+			_action_equipage_cible(peer_id, action, argument, montant)
 		"rompre":
 			_rompre_alliance_equipage(peer_id)
 	Equipages.joueur_courant = ""
+	if action in ["assigner_galion", "dissoudre", "quitter", "virer"]:
+		Navires.equipage_modifie()
 
 # le recrutement devient une invitation : la cible reçoit une popup
 # (l'émetteur et la cible sont identifiés par leur nom de personnage)
@@ -1726,70 +2072,67 @@ func reponse_equipage_recruit(accepte: bool) -> void:
 			rpc_id(peer_demandeur, "message_equipage", "%s rejoint l'équipage !" % cible)
 	Equipages.joueur_courant = ""
 
-# versement à la caisse : le Berry en ligne vit dans le perso serveur,
-# c'est lui qu'on débite (jamais Personnage dans le processus serveur)
-func _equipage_deposer(peer_id: int, pseudo_pair: String, montant: int) -> void:
+# Une transaction SQLite couvre la bourse serveur, la caisse et le journal.
+func _equipage_bourse(peer_id: int, pseudo_pair: String, montant: int, depot: bool) -> void:
+	if not Equipages.montant_valide(montant):
+		rpc_id(peer_id, "resultat_bourse_equipage", 0, "Montant invalide.")
+		return
 	var compte := _compte(pseudo_pair)
 	var perso := _perso_json_serveur(compte)
 	if perso.is_empty():
-		rpc_id(peer_id, "message_equipage", "Personnage introuvable")
+		rpc_id(peer_id, "resultat_bourse_equipage", 0, "Personnage introuvable.")
 		return
-	var solde := int(perso.get("berry", 0)) - montant
+	var delta := -montant if depot else montant
+	var solde := int(perso.get("berry", 0)) + delta
 	if solde < 0:
-		rpc_id(peer_id, "message_equipage", "Pas assez de Berry")
-		return
-	var erreur := Equipages.verser_caisse(montant)
-	if erreur != "":
-		rpc_id(peer_id, "message_equipage", erreur)
+		rpc_id(peer_id, "resultat_bourse_equipage", 0, "Pas assez de Berry dans votre bourse.")
 		return
 	perso["berry"] = solde
-	_ecrire_perso_serveur(int(compte["id"]), JSON.stringify(perso))
-	rpc_id(peer_id, "maj_perso_berry", solde)
-	if not Equipages.mon_equipage.is_empty():
-		_diffuser_equipage(int(Equipages.mon_equipage["id"]))
+	var erreur := Equipages.echanger_bourse(-delta, int(compte["id"]), JSON.stringify(perso))
+	if not erreur.is_empty():
+		rpc_id(peer_id, "resultat_bourse_equipage", 0, erreur)
+		return
+	var message := "%d Berry déposés." if depot else "%d Berry retirés."
+	_diffuser_equipage(int(Equipages.mon_equipage["id"]))
+	rpc_id(peer_id, "resultat_bourse_equipage", delta, message % montant)
 
-# retrait de la caisse vers la bourse du perso serveur du joueur
-func _equipage_retirer(peer_id: int, pseudo_pair: String, montant: int) -> void:
-	var compte := _compte(pseudo_pair)
-	var perso := _perso_json_serveur(compte)
-	if perso.is_empty():
-		rpc_id(peer_id, "message_equipage", "Personnage introuvable")
-		return
-	var erreur := Equipages.prendre_caisse(montant)
-	if erreur != "":
-		rpc_id(peer_id, "message_equipage", erreur)
-		return
-	var solde := int(perso.get("berry", 0)) + montant
-	perso["berry"] = solde
-	_ecrire_perso_serveur(int(compte["id"]), JSON.stringify(perso))
-	rpc_id(peer_id, "maj_perso_berry", solde)
-	if not Equipages.mon_equipage.is_empty():
-		_diffuser_equipage(int(Equipages.mon_equipage["id"]))
-
-# alliance : les équipages des deux flottes touchées se rafraîchissent
-func _conclure_alliance_equipage(peer_id: int, argument: String) -> void:
-	if Equipages.mon_equipage.is_empty():
-		rpc_id(peer_id, "message_equipage", "Vous n'êtes pas engagé dans un équipage")
-		return
-	if not argument.is_valid_int():
-		rpc_id(peer_id, "message_equipage", "Équipage introuvable")
+func _action_equipage_cible(peer_id: int, action: String, argument: String, montant: int) -> void:
+	var id_equipage := int(Equipages.mon_equipage.get("id", 0))
+	if id_equipage == 0 or not argument.is_valid_int():
+		rpc_id(peer_id, "message_equipage", "Équipage introuvable.")
 		return
 	var id_cible := int(argument)
-	# toute flotte déjà formée autour de l'un des deux est concernée
-	var equipages_touches := Equipages.equipages_de_la_flotte_de(int(Equipages.mon_equipage["id"]))
-	equipages_touches.append_array(Equipages.equipages_de_la_flotte_de(id_cible))
-	equipages_touches.append(int(Equipages.mon_equipage["id"]))
-	equipages_touches.append(id_cible)
-	var erreur := Equipages.proposer_alliance(id_cible)
-	if erreur != "":
+	var erreur := ""
+	var succes := ""
+	match action:
+		"virement":
+			erreur = Equipages.virer_berry(id_cible, montant)
+			succes = "Virement envoyé."
+		"alliance":
+			erreur = Equipages.proposer_alliance(id_cible)
+			succes = "Demande d’alliance envoyée."
+		"accepter_alliance":
+			erreur = Equipages.repondre_alliance(id_cible, true)
+			succes = "Alliance conclue."
+		"refuser_alliance":
+			erreur = Equipages.repondre_alliance(id_cible, false)
+			succes = "Proposition d’alliance close."
+		"guerre":
+			erreur = Equipages.declarer_guerre(id_cible)
+			succes = "Guerre déclarée."
+		"lever_guerre":
+			erreur = Equipages.lever_guerre(id_cible)
+			succes = "Déclaration de guerre levée."
+	if not erreur.is_empty():
 		rpc_id(peer_id, "message_equipage", erreur)
 		return
-	# l'alliance se conclut automatiquement : le proposant est confirmé
-	# (la proposition n'attend pas le capitaine adverse)
-	rpc_id(peer_id, "message_equipage",
-		"Alliance conclue avec « %s » !" % Equipages.nom_equipage(id_cible))
-	for id_equipage in equipages_touches:
-		_diffuser_equipage(int(id_equipage))
+	var touches := {id_equipage: true, id_cible: true}
+	if action == "accepter_alliance":
+		for id: int in Equipages.equipages_de_la_flotte_de(id_equipage):
+			touches[id] = true
+	for id: int in touches:
+		_diffuser_equipage(id)
+	rpc_id(peer_id, "message_equipage", succes)
 
 # rupture d'alliance : les équipages concernés se rafraîchissent
 func _rompre_alliance_equipage(peer_id: int) -> void:
@@ -1803,6 +2146,7 @@ func _rompre_alliance_equipage(peer_id: int) -> void:
 		return
 	for id_equipage in equipages_touches:
 		_diffuser_equipage(int(id_equipage))
+	rpc_id(peer_id, "message_equipage", "Alliance quittée.")
 
 # le statut en combat d'un membre apparaît dans le panneau du groupe :
 # on rediffuse la composition après chaque changement
@@ -1835,6 +2179,11 @@ func demande_rejoindre_combat(peer_cible: int) -> void:
 	if combat_cible == "":
 		rpc_id(peer_id, "recoit_message_chat", "Serveur",
 			"%s est dans un combat qui ne se rejoint pas." % nom_cible)
+		return
+	# un combat démarré (placement validé) ne se rejoint plus
+	if _combats_lances.has(_cle_combat_groupe(peer_cible, str(cible["scene"]), combat_cible)):
+		rpc_id(peer_id, "recoit_message_chat", "Serveur",
+			"Le combat de %s est déjà lancé : impossible de le rejoindre." % nom_cible)
 		return
 	if str(cible["scene"]) != str(_sessions[peer_id]["scene"]):
 		rpc_id(peer_id, "recoit_message_chat", "Serveur",
@@ -1882,6 +2231,20 @@ func _nettoyer_session(peer_id: int) -> void:
 		if int(_invites_echange[cible_invite_echange]) == peer_id:
 			_invites_echange.erase(cible_invite_echange)
 	# son groupe de joueurs l'oublie (partance de tête si nécessaire)
+	# son combat de groupe l'oublie : les autres perdent son miroir ;
+	# vide, il redevient rejoignable
+	for cle in _membres_groupe.keys():
+		var membres_combat: Dictionary = _membres_groupe[cle]
+		if not membres_combat.has(peer_id):
+			continue
+		membres_combat.erase(peer_id)
+		for autre in membres_combat:
+			if _pair_connecte(int(autre)):
+				rpc_id(int(autre), "sortie_combat_groupe", peer_id)
+		if membres_combat.is_empty():
+			_membres_groupe.erase(cle)
+			_combats_lances.erase(cle)
+			_prets_combat.erase(cle)
 	_sortir_du_groupe(peer_id, false)
 	_liberer_combats(peer_id)
 	_invites_groupe.erase(peer_id)
@@ -1889,6 +2252,7 @@ func _nettoyer_session(peer_id: int) -> void:
 	var session: Dictionary = _sessions[peer_id]
 	var nom_quittant: String = session["nom_personnage"]
 	_sessions.erase(peer_id)
+	Navires.deconnexion_serveur(peer_id, str(session.get("port_navire", "")))
 	_limiteurs.erase(peer_id)
 	_positions_a_relais.erase(peer_id)
 	print("Déconnexion : %s (%d joueur(s) en ligne)" % [session["pseudo"], _sessions.size()])
@@ -1985,7 +2349,10 @@ func fermer_connexion() -> void:
 	multiplayer.clear()
 	pseudo = ""
 	mode = Mode.HORS_LIGNE
+	_bourse_equipage_en_attente = false
+	_effacement_perso_en_attente = false
 	_scene_locale = ""
+	Navires.reinitialiser()
 	_annonces_en_attente.clear()
 	etat_rencontres_recu.clear()
 	combat_groupe_local = ""
@@ -2026,6 +2393,7 @@ func _echouer_authentification(message: String) -> void:
 # Le personnage solo reprend sa place en mémoire au départ du compte.
 func _retablir_perso_local() -> void:
 	Personnage.en_ligne = false
+	Inventaire.recharger_etat_local()
 	Personnage.reinitialiser()
 	Personnage.charger_perso()
 
@@ -2061,6 +2429,7 @@ func reponse_authentification(ok: bool, message: String, perso_json: String) -> 
 		_appliquer_perso(perso_json)
 	else:
 		Personnage.reinitialiser()
+		Inventaire.basculer_en_ligne(null, null)
 	authentification_resultat.emit(true, message)
 	print("Connecté en tant que %s." % pseudo)
 
@@ -2073,7 +2442,8 @@ func joueur_rejoint(peer_id: int, nom_recu: String, x: float, y: float, en_comba
 		_annonces_en_attente.append(
 			{"id": peer_id, "nom": nom_recu, "x": x, "y": y, "combat": en_combat, "visuel": str(visuel)})
 		return
-	if _scene_locale != str(get_tree().current_scene.name):
+	if _scene_locale != str(get_tree().current_scene.name) and not (
+			get_tree().current_scene.scene_file_path == Personnage.SCENE_NAVIRE and _scene_locale.begins_with("Lanterne:")):
 		return
 	_maj_avatar(peer_id, nom_recu, Vector2(x, y), str(visuel))
 	if is_instance_valid(_avatars.get(peer_id)):
@@ -2172,7 +2542,7 @@ func _client_annoncer_scene() -> void:
 		return
 	var nom := str(scene.name)
 	if scene.scene_file_path == Personnage.SCENE_NAVIRE:
-		nom = "Lanterne:%d" % multiplayer.get_unique_id()
+		nom = "Lanterne:%d" % (Navires.hote if Navires.hote != 0 else multiplayer.get_unique_id())
 	if nom == _scene_locale:
 		return
 	_retirer_tous_avatars()
@@ -2190,7 +2560,8 @@ func _client_annoncer_scene() -> void:
 	_derniere_position_envoyee = joueur.global_position
 	if joueur.has_method("_prefixe_visuel_race"):
 		rpc_id(1, "annonce_visuel", str(joueur.call("_prefixe_visuel_race")))
-	rpc_id(1, "envoie_scene", nom, joueur.global_position.x, joueur.global_position.y)
+	rpc_id(1, "envoie_scene", nom, joueur.global_position.x, joueur.global_position.y, scene.scene_file_path.get_file().get_basename())
+	Navires.entree_locale(scene.scene_file_path)
 
 # RPC client : etat du monde recu (rencontres deja vaincues sur la map)
 @rpc("any_peer", "call_remote", "reliable")
@@ -2203,12 +2574,13 @@ func etat_rencontres(cles: Array, nom_scene: String = "") -> void:
 		cacher_rencontre(str(cle))
 
 # RPC client : une rencontre vient d'etre vaincue par un joueur de la
-# meme map
+# meme map ; recompense signale que ce joueur partage notre combat de
+# groupe : les membres touchent eux aussi les récompenses
 @rpc("any_peer", "call_remote", "reliable")
-func rencontre_vaincue(cle: String) -> void:
+func rencontre_vaincue(cle: String, recompense := false) -> void:
 	if multiplayer.is_server():
 		return
-	cacher_rencontre(cle)
+	cacher_rencontre(str(cle), bool(recompense))
 
 # RPC client : une rencontre vaincue reapparait
 @rpc("any_peer", "call_remote", "reliable")
@@ -2260,6 +2632,21 @@ func demander_vidage_coffre(coffre_id: String) -> void:
 		return
 	rpc_id(1, "envoie_vider_coffre", coffre_id)
 
+# API appelée par Personnage : un fruit du démon vient d'être mangé —
+# le registre du serveur l'exclut des tirages du monde en ligne
+func signaler_fruit_mange(id_fruit: String) -> void:
+	if mode != Mode.CLIENT or pseudo == "":
+		return
+	rpc_id(1, "envoie_manger_fruit", id_fruit)
+
+# API appelée par CartesTresor : un trésor légendaire fouillé en ligne
+# demande au serveur l'objet unique encore libre (la réponse créditera
+# l'objet, ou déclenchera le repli en légendaire classique)
+func demander_unique_tresor() -> void:
+	if mode != Mode.CLIENT or pseudo == "":
+		return
+	rpc_id(1, "envoie_unique_tresor")
+
 # l'identifiant reseau d'une rencontre : "Parent/Noeud" (stable entre
 # les clients : les scenes sont identiques)
 func cle_rencontre(ennemi: Node) -> String:
@@ -2290,14 +2677,36 @@ func fin_combat_local(groupe: String) -> void:
 	combat_groupe_local = ""
 	rpc_id(1, "envoie_fin_combat", groupe)
 
+# API appelée par combat_manager quand le combat de groupe démarre
+# réellement (placement validé) : le serveur refuse les retardataires
+func combat_local_lance() -> void:
+	if mode != Mode.CLIENT or pseudo == "" or combat_groupe_local == "":
+		return
+	rpc_id(1, "envoie_combat_lance")
+
+# RPC client : le serveur refuse notre engagement (combat déjà lancé)
+# — la partie locale se referme, on n'y a jamais participé
+@rpc("any_peer", "call_remote", "reliable")
+func combat_refuse() -> void:
+	if multiplayer.is_server():
+		return
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var cm := scene.get_node_or_null("CombatManager")
+	if cm != null and bool(cm.get("en_combat")):
+		cm.call("terminer_combat", false)
+	combat_groupe_local = ""
+
 # RPC client : un joueur de la map engage un groupe étiqueté
 @rpc("any_peer", "call_remote", "reliable")
-func invitation_combat(chef: String, groupe: String) -> void:
+func invitation_combat(chef: String, groupe: String, chef_id := 0) -> void:
 	if multiplayer.is_server():
 		return
 	if combat_groupe_local != "" or not _combat_joinable():
 		return
 	invitation_en_attente = [chef, groupe]
+	invitation_chef_id = int(chef_id)
 	_groupe_ui.montrer_invite_combat(chef)
 
 # RPC client : le combat du chef est terminé, l'invitation tombe
@@ -2413,6 +2822,19 @@ func membres_groupe(presents: Array) -> void:
 	if cm != null:
 		cm.call("groupe_membres_recus", presents)
 
+# RPC client : le serveur a vu tous les membres du combat valider leur
+# placement — la barrière tombe, les tours synchronisés commencent
+@rpc("any_peer", "call_remote", "reliable")
+func combat_groupe_pret() -> void:
+	if multiplayer.is_server():
+		return
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var cm := scene.get_node_or_null("CombatManager")
+	if cm != null:
+		cm.call("groupe_pret")
+
 # RPC client : une action d'un coéquipier, rejouée dans notre arène
 @rpc("any_peer", "call_remote", "reliable")
 func action_groupe(peer_exp: int, pseudo_exp: String, json: String) -> void:
@@ -2484,6 +2906,7 @@ func _demarrer_duel_local(pseudo_adv: String, _adversaire_id: int, premier: bool
 			"pv_max": int(Personnage.vie_max),
 			"attaque": int(Personnage.attaque),
 			"defense": int(Personnage.defense),
+			"esquive": Personnage.bonus_esquive(),
 			"pa_max": pa_max_joueur,
 			"pm_max": pm_max_joueur,
 			"sorts": noms_sorts,
@@ -2969,7 +3392,7 @@ func _construire_fenetre_echange() -> void:
 	droite.add_child(_etat_partenaire_echange)
 	_fenetre_echange.hide()
 
-func cacher_rencontre(cle: String) -> void:
+func cacher_rencontre(cle: String, recompense := false) -> void:
 	var scene := get_tree().current_scene
 	if scene == null:
 		return
@@ -2977,12 +3400,17 @@ func cacher_rencontre(cle: String) -> void:
 	if ennemi == null or not is_instance_valid(ennemi):
 		return
 	# l'ennemi est engage dans NOTRE combat : on le retire proprement
-	# (les recompenses restent au joueur qui l'a vaincu)
+	# (vaincu par un coéquipier du combat de groupe, les récompenses
+	# reviennent à chacun des membres ; vaincu par un autre joueur,
+	# elles restent au tueur)
 	var cm := scene.get_node_or_null("CombatManager")
 	if cm != null:
 		var engages = cm.get("_ennemis")
 		if engages is Array and (engages as Array).has(ennemi):
-			cm.call("ennemi_vaincu", ennemi)
+			if bool(recompense) and cm.has_method("ennemi_vaincu_par_groupe"):
+				cm.call("ennemi_vaincu_par_groupe", ennemi)
+			else:
+				cm.call("ennemi_vaincu", ennemi)
 			ennemi.queue_free()
 			return
 	ennemi.set("pv", 0)
@@ -2999,6 +3427,8 @@ func reviver_rencontre(cle: String) -> void:
 	var ennemi := scene.get_node_or_null(cle)
 	if ennemi == null or not is_instance_valid(ennemi):
 		return
+	if not ennemi.visible and ennemi.has_method("reinitialiser_patrouille"):
+		ennemi.reinitialiser_patrouille()
 	ennemi.show()
 	ennemi.set("pv", int(ennemi.get("pv_max")))
 	var zone := ennemi.get_node_or_null("ZoneDetection")
@@ -3007,22 +3437,60 @@ func reviver_rencontre(cle: String) -> void:
 
 func _client_sauvegarde_periodique(delta: float) -> void:
 	_temps_sauvegarde += delta
-	if _temps_sauvegarde < INTERVALLE_SAUVEGARDE:
-		return
-	_temps_sauvegarde = 0.0
-	# pas de perso créé (compte neuf, écran de création ouvert) :
-	# ne rien envoyer, sinon le serveur retiendrait un perso vide
-	if not Personnage.perso_cree:
-		return
-	rpc_id(1, "envoie_sauvegarde_perso", JSON.stringify(serialiser_perso()))
+	if _temps_sauvegarde >= INTERVALLE_SAUVEGARDE:
+		_temps_sauvegarde = 0.0
+		sauvegarder_perso_immediat()
 
-# envoi immédiat du perso au serveur : appelé par Personnage.sauvegarder
-# à chaque changement important en ligne (hors tick périodique) ; sans
-# effet hors ligne ou tant que le perso n'est pas créé
+func demander_effacement_perso() -> bool:
+	if _effacement_perso_en_attente:
+		return true
+	if mode != Mode.CLIENT or not Personnage.perso_cree or not multiplayer.has_multiplayer_peer() \
+			or _bourse_equipage_en_attente or Navires.sauvegarde_suspendue():
+		return false
+	_effacement_perso_en_attente = true
+	if rpc_id(1, "demande_effacement_perso") == OK:
+		return true
+	_effacement_perso_en_attente = false
+	return false
+
+@rpc("authority", "call_remote", "reliable")
+func resultat_effacement_perso(erreur: String) -> void:
+	if not _effacement_perso_en_attente:
+		return
+	_effacement_perso_en_attente = false
+	if not erreur.is_empty():
+		afficher_erreur_effacement(erreur)
+		return
+	_scene_locale = ""
+	_annonces_en_attente.clear()
+	etat_rencontres_recu.clear()
+	invitation_en_attente.clear()
+	combat_groupe_local = ""
+	groupe_local = []
+	_maj_panneau_groupe()
+	_groupe_ui.cacher_invite_groupe()
+	_cacher_invite_equipage()
+	_cacher_invitation()
+	_retirer_tous_avatars()
+	Personnage.repartir_en_creation()
+
+func afficher_erreur_effacement(texte: String) -> void:
+	var dialogue := AcceptDialog.new()
+	dialogue.process_mode = Node.PROCESS_MODE_ALWAYS
+	dialogue.theme = Navires.theme_fenetre()
+	dialogue.title = "Réinitialiser le personnage"
+	dialogue.dialog_text = texte
+	dialogue.confirmed.connect(dialogue.queue_free)
+	dialogue.canceled.connect(dialogue.queue_free)
+	add_child(dialogue)
+	dialogue.popup_centered()
+
+# La réponse de la caisse doit arriver avant de renvoyer la bourse locale.
 func sauvegarder_perso_immediat() -> void:
 	if mode != Mode.CLIENT or not multiplayer.has_multiplayer_peer():
 		return
-	if not Personnage.perso_cree:
+	if not Personnage.perso_cree or _effacement_perso_en_attente \
+			or _bourse_equipage_en_attente or Navires.sauvegarde_suspendue():
 		return
 	_temps_sauvegarde = 0.0
 	rpc_id(1, "envoie_sauvegarde_perso", JSON.stringify(serialiser_perso()))
@@ -3113,19 +3581,25 @@ func serialiser_perso() -> Dictionary:
 	var donnees := {
 		"nom": Personnage.nom, "race": Personnage.race_id, "classe": Personnage.classe_id,
 		"sexe": Personnage.sexe, "niveau": Personnage.niveau, "xp": Personnage.xp,
-		"apparence_humaine": Personnage.apparence_humaine,
+		Personnage.CHAMP_APPARENCE: Personnage.apparence,
 		"vie": Personnage.vie, "berry": Personnage.berry,
 		"points_statistique": Personnage.points_statistique,
 		"points_depenses": Personnage.points_depenses, "equipement": Personnage.equipement,
 		"bateau": Personnage.bateau,
 		"amenagement_navire": Personnage.amenagement_navire(),
+		"sac": Inventaire.objets,
+		"cale_navire": Inventaire.objets_en_cale(),
 		"ameliorations": Personnage.ameliorations,
 		"metiers": Personnage.metiers, "barre_sorts": Personnage.barre_sorts,
 		"barre_objets": Personnage.barre_objets,
 		"fruit": Personnage.fruit_id, "fruit_xp": Personnage.fruit_xp, "buffs": Personnage.buffs,
+		"version_maitrise_fruit": Personnage.VERSION_MAITRISE_FRUIT,
+		"recharges_pouvoirs_fruit": Personnage.recharges_pouvoirs_fruit.duplicate(),
 		# croix au trésor non fouillées : elles sont personnelles, elles
 		# suivent la sauvegarde du perso sur le serveur
 		"croix": CartesTresor.croix_serialisables(),
+		# réputation/prime : en multi, stockée côté serveur avec le perso
+		"reputation": Reputation.serialiser(),
 	}
 	# position d'exploration : pas pendant un combat (le corps vit
 	# alors dans l'arène, pas sur la map)
@@ -3133,6 +3607,9 @@ func serialiser_perso() -> Dictionary:
 	var scene_fichier := _nom_fichier_scene()
 	if position.is_finite() and scene_fichier != "":
 		donnees["position"] = {"scene": scene_fichier, "x": position.x, "y": position.y}
+	if scene_fichier == "lanterne" and not Navires.est_pilote() and not Navires.escale.is_empty():
+		donnees["position"] = {"scene": str(Navires.escale["scene"]).get_file().get_basename(),
+			"x": Navires.escale["x"], "y": Navires.escale["y"]}
 	return donnees
 
 # remplace le perso en mémoire par la version sauvegardée sur le serveur
@@ -3141,12 +3618,13 @@ func _appliquer_perso(perso_json: String) -> void:
 	if analyse == null or not analyse is Dictionary:
 		return
 	var d: Dictionary = analyse
+	Inventaire.basculer_en_ligne(d.get("sac"), d.get("cale_navire"))
 	Personnage.nom = _nom_personnage(d)
 	Personnage.race_id = str(d.get("race", Personnage.race_id))
 	Personnage.classe_id = str(d.get("classe", Personnage.classe_id))
 	Personnage.sexe = str(d.get("sexe", Personnage.sexe))
-	Personnage.apparence_humaine = Personnage.normaliser_apparence_humaine(
-		Personnage.race_id, str(d.get("apparence_humaine", Personnage.APPARENCE_HUMAINE_DEFAUT)))
+	Personnage.apparence = Personnage.normaliser_apparence(
+		Personnage.race_id, str(d.get(Personnage.CHAMP_APPARENCE, "")))
 	Personnage.niveau = int(d.get("niveau", Personnage.niveau))
 	Personnage.xp = int(d.get("xp", Personnage.xp))
 	Personnage.vie = int(d.get("vie", Personnage.vie))
@@ -3182,7 +3660,9 @@ func _appliquer_perso(perso_json: String) -> void:
 			nouvelle_barre_objets.append(str(id_objet))
 		Personnage.barre_objets = nouvelle_barre_objets
 	Personnage.fruit_id = str(d.get("fruit", ""))
-	Personnage.fruit_xp = int(d.get("fruit_xp", 0))
+	Personnage.restaurer_maitrise_fruit(int(d.get("fruit_xp", 0)), int(d.get("version_maitrise_fruit", 0)),
+		d.get("recharges_pouvoirs_fruit", {}))
+	Personnage._filtrer_barre_sorts()
 	var buffs_lus = d.get("buffs", [])
 	if buffs_lus is Array:
 		Personnage.buffs = []
@@ -3201,6 +3681,9 @@ func _appliquer_perso(perso_json: String) -> void:
 	# la barre de sorts peut différer de la version locale : le HUD suit
 	Personnage.barre_sorts_modifiee.emit()
 	Personnage.barre_objets_modifiee.emit()
+	# réputation : restaurée depuis la sauvegarde serveur en multi
+	if d.has("reputation"):
+		Reputation.deserialiser(d["reputation"])
 
 # ============================================================
 #  ACCUEIL ET PRÉFÉRENCES DU CLIENT
@@ -3257,6 +3740,8 @@ func _position_exploration() -> Vector2:
 	var joueur := _joueur_local()
 	if joueur == null or not is_instance_valid(joueur):
 		return Vector2(INF, INF)
+	if scene.scene_file_path == Personnage.SCENE_NAVIRE:
+		return scene.position_sur_plan(joueur.global_position)
 	return joueur.global_position
 
 # nom du fichier de la scène courante ("fushia", "drum"…) : c'est lui
@@ -3327,6 +3812,9 @@ func appliquer_position_memorisee(chemin_scene: String, joueur: Node2D) -> bool:
 # position mémorisée disparaît de la mémoire et des préférences
 func oublier_position_memorisee() -> void:
 	position_memorisee = {}
+	_temps_memoire_position = 0.0
+	if Personnage.en_ligne:
+		return
 	var cfg := ConfigFile.new()
 	if cfg.load(CHEMIN_PREF) != OK:
 		return
@@ -3492,7 +3980,17 @@ func _repondre_invite_groupe(acceptee: bool) -> void:
 func demander_equipage(action: String, argument := "", montant := 0) -> void:
 	if mode != Mode.CLIENT or pseudo == "":
 		return
-	rpc_id(1, "demande_equipage", action, argument, montant)
+	var touche_bourse := action == "deposer" or action == "retirer"
+	if touche_bourse:
+		if _bourse_equipage_en_attente:
+			Equipages.message_serveur("Une opération de caisse est déjà en cours.")
+			return
+		sauvegarder_perso_immediat()
+		_bourse_equipage_en_attente = true
+	if rpc_id(1, "demande_equipage", action, argument, montant) != OK:
+		if touche_bourse:
+			_bourse_equipage_en_attente = false
+		Equipages.message_serveur("Impossible d’envoyer la demande au serveur.")
 
 # RPC client : instantané complet de mon état d'équipage
 @rpc("any_peer", "call_remote", "reliable")
@@ -3505,10 +4003,10 @@ func maj_equipage(snapshot_json: String) -> void:
 
 # le chirurgien opère un compagnon de groupe/équipage : le serveur
 # vérifie qu'ils sont bien ensemble, puis coud la cible elle-même
-func envoie_soin_groupe(nom_cible: String, fraction: float) -> void:
+func envoie_soin_groupe(nom_cible: String) -> void:
 	if mode != Mode.CLIENT or pseudo == "":
 		return
-	rpc_id(1, "demande_soin_groupe", nom_cible, fraction)
+	rpc_id(1, "demande_soin_groupe", nom_cible)
 
 # compagnons de groupe ou d'équipage visibles à portée d'un point :
 # les cibles possibles de la Greffe de Vie hors combat
@@ -3518,7 +4016,7 @@ func compagnons_proches(reference: Vector2, rayon: float) -> Array:
 		return proches
 	for peer_id in _avatars.keys():
 		var avatar = _avatars[peer_id]
-		if avatar == null or not is_instance_valid(avatar):
+		if avatar == null or not is_instance_valid(avatar) or avatar.en_combat:
 			continue
 		if not est_dans_groupe(int(peer_id)) and not _est_de_mon_equipage(str(avatar.pseudo)):
 			continue
@@ -3536,7 +4034,7 @@ func _est_de_mon_equipage(nom: String) -> bool:
 
 # RPC serveur : le chirurgien demande la greffe pour un compagnon
 @rpc("any_peer", "call_remote", "reliable")
-func demande_soin_groupe(nom_cible: String, fraction: float) -> void:
+func demande_soin_groupe(nom_cible: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var session := _pair_authentifie()
@@ -3551,9 +4049,15 @@ func demande_soin_groupe(nom_cible: String, fraction: float) -> void:
 	if not _compagnon_du_pair(demandeur, pair_cible):
 		rpc_id(demandeur, "message_soin", "La Greffe de Vie ne recoud que ton groupe ou ton équipage.")
 		return
-	rpc_id(pair_cible, "soin_groupe_recu", clampf(fraction, 0.0, 1.0),
-		str(_sessions[demandeur].get("nom_personnage", "")))
-	rpc_id(demandeur, "message_soin", "Tu opères %s : la Greffe de Vie lui rend la moitié de ses PV." % cible)
+	var operateur: Dictionary = _sessions[demandeur]
+	var patient: Dictionary = _sessions[pair_cible]
+	var origine: Vector2 = operateur["position"]
+	if operateur["scene"] != patient["scene"] or origine.distance_to(patient["position"]) > POUVOIRS_FRUIT.GREFFE_RAYON \
+			or bool(operateur.get("en_combat", false)) or bool(patient.get("en_combat", false)):
+		rpc_id(demandeur, "message_soin", "La Greffe de Vie exige un compagnon à proximité, hors combat.")
+		return
+	rpc_id(pair_cible, "soin_groupe_recu", str(operateur.get("nom_personnage", "")))
+	rpc_id(demandeur, "message_soin", "Tu opères %s avec la Greffe de Vie." % cible)
 
 # vrais compagnons du demandeur : même groupe de chasse ou même équipage
 func _compagnon_du_pair(demandeur: int, cible: int) -> bool:
@@ -3573,10 +4077,12 @@ func _compagnon_du_pair(demandeur: int, cible: int) -> bool:
 
 # RPC client : la Greffe de Vie d'un compagnon te recoud
 @rpc("any_peer", "call_remote", "reliable")
-func soin_groupe_recu(fraction: float, nom_operateur: String) -> void:
-	if multiplayer.is_server():
+func soin_groupe_recu(nom_operateur: String) -> void:
+	if multiplayer.is_server() or Personnage._est_en_combat():
 		return
-	var soin := maxi(roundi(float(Personnage.vie_max) * fraction), 1)
+	var soin := mini(maxi(roundi(float(Personnage.vie_max) * POUVOIRS_FRUIT.GREFFE_FRACTION), 1), Personnage.vie_max - Personnage.vie)
+	if soin <= 0:
+		return
 	Personnage.soigner(soin)
 	var interface_hud := get_tree().current_scene.find_child("HUD", true, false) if get_tree().current_scene != null else null
 	if interface_hud != null:
@@ -3630,6 +4136,17 @@ func livraison_hdvente(livraison_json: String) -> void:
 func message_equipage(texte: String) -> void:
 	if multiplayer.is_server():
 		return
+	Equipages.message_serveur(texte)
+
+@rpc("authority", "call_remote", "reliable")
+func resultat_bourse_equipage(delta: int, texte: String) -> void:
+	if not _bourse_equipage_en_attente:
+		return
+	_bourse_equipage_en_attente = false
+	if delta != 0:
+		Personnage.ajouter_berry(delta)
+	else:
+		sauvegarder_perso_immediat()
 	Equipages.message_serveur(texte)
 
 # RPC client : mon solde de Berry vient de changer côté serveur
@@ -3708,9 +4225,19 @@ func _sur_fin_combat_groupe(_victoire: bool) -> void:
 
 func _cacher_invitation() -> void:
 	_groupe_ui.cacher_invite_combat()
+	invitation_chef_id = 0
 
 func _on_invitation_rejoint() -> void:
-	if not invitation_en_attente.is_empty() and _combat_joinable():
+	if invitation_en_attente.is_empty() or not _combat_joinable():
+		return
+	# l'acceptation se valide par le serveur : il refuse si le combat a
+	# démarré entre-temps (le fondateur a validé son placement)
+	if invitation_chef_id != 0:
+		var chef_combat := invitation_chef_id
+		invitation_en_attente = []
+		_cacher_invitation()
+		demander_rejoindre_combat(chef_combat)
+	else:
 		rejoindre_combat(str(invitation_en_attente[1]))
 
 func _unhandled_key_input(event: InputEvent) -> void:

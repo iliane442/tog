@@ -1,14 +1,21 @@
 extends Node2D
 
 const SCENE_ENNEMI := preload("res://scenes/ennemy.tscn")
+const ESCALE_NAVIRES := preload("res://scripts/world/escale_navires.gd")
+const REPERE_VOYAGE := preload("res://scripts/world/repere_voyage.gd")
 
 @export var renouveler_rencontres := true
+@export var mouillage_chaloupe := Vector2.INF
+@export var quai_chaloupe := Vector2.INF
+@export var texture_chaloupe: Texture2D
+@export var revenir_au_quai_hors_sol := false
 
 @onready var notification: PanelContainer = $CarteFushia/Notification
 @onready var texte_notification: Label = $CarteFushia/Notification/Texte
 @onready var carte: CanvasLayer = $CarteFushia
 var _animation_notification: Tween
 var _changement_zone := false
+var _reperes_voyage: CanvasLayer
 static var _scene_arrivee := ""
 static var _point_arrivee: StringName
 static var _position_arrivee := Vector2.INF
@@ -33,18 +40,33 @@ func _enter_tree() -> void:
 		_scene_arrivee = ""
 		_point_arrivee = &""
 		_position_arrivee = Vector2.INF
+		if revenir_au_quai_hors_sol:
+			_replacer_au_quai_si_hors_sol()
 	else:
 		# retour sur une map sans arrivée précise (lancement du jeu,
 		# reconnexion) : le joueur reprend sa dernière position
 		# mémorisée sur cette carte
-		Reseau.appliquer_position_memorisee(scene_file_path, $player)
+		var reprendre_au_port := revenir_au_quai_hors_sol or scene_file_path == Personnage.PORT_NAVIRE_DEFAUT \
+			or scene_file_path == "res://scenes/fushia.tscn"
+		if Reseau.appliquer_position_memorisee(scene_file_path, $player) and reprendre_au_port:
+			_replacer_au_quai_si_hors_sol()
+
+func _replacer_au_quai_si_hors_sol() -> void:
+	if not quai_chaloupe.is_finite():
+		return
+	var sol: TileMapLayer = $ground
+	if sol.get_cell_source_id(sol.local_to_map(sol.to_local($player.global_position))) == -1:
+		$player.position = quai_chaloupe
 
 func _ready() -> void:
+	Navires.decouvrir_port(scene_file_path)
 	_styliser_notification()
+	_installer_chaloupe()
 	var terrain := get_node_or_null("TerrainZone")
 	if terrain != null:
 		var mini_carte := $CarteFushia/PanneauCarte/Marges/Colonne/Carte
-		mini_carte.texture = terrain.apercu
+		if mini_carte.texture == null:
+			mini_carte.texture = terrain.apercu
 		mini_carte.dimensions_monde = terrain.dimensions_monde()
 	CartesTresor.dessiner_sur_carte.call_deferred()
 	if not Personnage.perso_cree:
@@ -58,6 +80,9 @@ func _ready() -> void:
 	$CombatManager.combat_termine.connect(func(_victoire: bool):
 		if not $MenuUI.fenetre.visible:
 			_afficher_carte_en_exploration())
+	for enfant in get_children():
+		if enfant.has_method("installer_repere_voyage"):
+			enfant.installer_repere_voyage(self)
 	for pnj in get_tree().get_nodes_in_group("pnj_fushia"):
 		pnj.dialogue_opened.connect($DialogueUI.ouvrir)
 	# tous les camps de monstres reviennent : les rencontres de la
@@ -77,9 +102,32 @@ func _ready() -> void:
 			"niveau_personnalise": ennemi.niveau_personnalise,
 			"texture_personnalisee": ennemi.texture_personnalisee,
 			"groupe": ennemi.groupe,
+			"rayon_patrouille": ennemi.rayon_patrouille,
 			"quetes_a_progresser": ennemi.quetes_a_progresser,
 		}
 		_surveille_renfort(ennemi, donnees)
+
+func _installer_chaloupe() -> void:
+	if not mouillage_chaloupe.is_finite() or not quai_chaloupe.is_finite():
+		return
+	var port := ESCALE_NAVIRES.new()
+	port.name = "EscaleNavires"
+	add_child(port)
+	port.installer(self, quai_chaloupe, mouillage_chaloupe, texture_chaloupe)
+
+func ajouter_repere_voyage(ancre: Node2D, point: Vector2, libelle: String, action: Callable,
+		decalage_vertical := 0.0) -> Button:
+	if _reperes_voyage == null:
+		_reperes_voyage = CanvasLayer.new()
+		_reperes_voyage.name = &"ReperesVoyage"
+		_reperes_voyage.layer = 4
+		_reperes_voyage.visible = carte.visible
+		add_child(_reperes_voyage)
+		carte.visibility_changed.connect(func(): _reperes_voyage.visible = carte.visible)
+	var repere := REPERE_VOYAGE.new()
+	_reperes_voyage.add_child(repere)
+	repere.installer(ancre, point, libelle, action, decalage_vertical)
+	return repere
 
 func rejoindre_zone(fichier: String, arrivee: StringName, position_arrivee := Vector2.INF) -> void:
 	if _changement_zone or get_tree().paused or $CombatManager.en_combat:

@@ -1,6 +1,8 @@
 @tool
 extends CharacterBody2D
 
+const CLIC_EXPLORATION := preload("res://scripts/world/clic_exploration.gd")
+
 signal sante_modifiee(vie: int, vie_max: int)
 signal vaincu
 
@@ -21,10 +23,13 @@ signal vaincu
 # étiquette de rencontre : vide = combat individuel, sinon détecter
 # n'importe quel membre engage tous les ennemis de même étiquette
 @export var groupe := ""
+@export_range(0.0, 256.0, 8.0, "or_greater", "suffix:px") var rayon_patrouille := 128.0
 
 const ID_ETAT_TEST := 5 # Ralentissement
 const DUREE_ETAT_TEST := 2
+const VITESSE_PATROUILLE := 60.0
 
+const ANIMATION_MARCHE := preload("res://scripts/combat/animation_marche_ennemi.gd")
 const EFFET_SORT := preload("res://scripts/combat/effet_sort.gd")
 # nombre de dégâts flottant (chiffre qui jaillit, rebondit, s'envole)
 const DEGATS_FLOTTANTS := preload("res://scripts/combat/degats_flottants.gd")
@@ -42,6 +47,12 @@ var _attaque_chargee := false
 var _combat_manager
 var _deplacement_combat: Tween
 var _etiquette_mob: Label
+var _animation_marche: ANIMATION_MARCHE
+var _sol_exploration: TileMapLayer
+var _point_apparition: Vector2
+var _destination_patrouille := Vector2.INF
+var _pause_patrouille := 0.0
+var _marche_patrouille := false
 # joueur présent dans la zone de détection
 var _zone_contient_joueur := false
 # engagement différé au clic : le joueur marche vers cet ennemi et le
@@ -62,6 +73,9 @@ func _ready() -> void:
 		_centrer_contenu_sprite()
 		return
 	add_to_group("entites_minicarte")
+	_sol_exploration = get_tree().current_scene.get_node_or_null("ground") as TileMapLayer
+	_point_apparition = global_position
+	_attendre_avant_patrouille()
 	_combat_manager = get_tree().current_scene.get_node_or_null("CombatManager")
 	zone_detection.body_entered.connect(_on_zone_body_entered)
 	zone_detection.body_exited.connect(_on_zone_body_exited)
@@ -73,18 +87,85 @@ func _ready() -> void:
 	mat.set_shader_parameter("surligne", false)
 	sprite.material = mat
 	_charger_visuel_mob()
-	_centrer_contenu_sprite()
+	var silhouette := _centrer_contenu_sprite()
+	_animation_marche = ANIMATION_MARCHE.new(sprite, global_position, silhouette)
 	sante_modifiee.emit(pv, pv_max)
+
+func reinitialiser_patrouille() -> void:
+	global_position = _point_apparition
+	_annuler_engagement()
+	_attendre_avant_patrouille()
+
+func _physics_process(delta: float) -> void:
+	_marche_patrouille = false
+	if Engine.is_editor_hint() or pv <= 0 or (_combat_manager != null and _combat_manager.en_combat):
+		return
+	# La destination du clic reste à portée pendant que le joueur approche.
+	if _engagement_au_clique:
+		var joueur := get_tree().get_first_node_in_group("player")
+		if _joueur_rejoint_ennemi(joueur):
+			return
+		_annuler_engagement()
+	if rayon_patrouille <= 0.0 or _sol_exploration == null:
+		return
+	if _destination_patrouille == Vector2.INF:
+		_pause_patrouille -= delta
+		if _pause_patrouille <= 0.0:
+			_choisir_destination_patrouille()
+		return
+	var arrivee := global_position.move_toward(_destination_patrouille, VITESSE_PATROUILLE * delta)
+	var pas := arrivee - global_position
+	if not _sur_sol_exploration(arrivee) or test_move(global_transform, pas):
+		_attendre_avant_patrouille()
+		return
+	global_position = arrivee
+	_marche_patrouille = not pas.is_zero_approx()
+	if arrivee == _destination_patrouille:
+		_attendre_avant_patrouille()
+
+func _choisir_destination_patrouille() -> void:
+	# Depuis les alentours, on essaie d'abord de rentrer au point d'apparition.
+	var destination := _point_apparition
+	for tentative in range(7):
+		if tentative > 0 or global_position.is_equal_approx(_point_apparition):
+			var direction := Vector2.RIGHT.rotated(randf_range(0.0, TAU))
+			destination = _point_apparition + direction * randf_range(rayon_patrouille * 0.25, rayon_patrouille)
+		var trajet := destination - global_position
+		if _sur_sol_exploration(destination) and not test_move(global_transform, trajet):
+			_destination_patrouille = destination
+			return
+	_attendre_avant_patrouille()
+
+func _sur_sol_exploration(point: Vector2) -> bool:
+	var cellule := _sol_exploration.local_to_map(_sol_exploration.to_local(point))
+	return _sol_exploration.get_cell_source_id(cellule) != -1
+
+func _attendre_avant_patrouille() -> void:
+	_destination_patrouille = Vector2.INF
+	_pause_patrouille = randf_range(0.8, 2.2)
 
 func repere_minicarte() -> Dictionary:
 	if pv <= 0:
 		return {}
+	# un ennemi qui fait progresser une quête en cours est l'objectif
+	# à atteindre : il passe devant la simple rencontre (sauf si la
+	# quête est déjà prête à être rendue ailleurs)
+	for quest_id in quetes_a_progresser:
+		if QuestManager.quetes_actives.has(quest_id) and not QuestManager.est_prete(quest_id) \
+				and QuestManager.quetes.has(quest_id):
+			return {"categorie": "objectif", "nom": nom,
+				"role": "Vaincre · " + str(QuestManager.quetes[quest_id]["titre"])}
 	return {"categorie": "ennemis", "nom": nom, "role": "Rencontre"}
 
 # survol : surligne l'ennemi, ou tout son camp s'il porte une étiquette
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
+	var en_combat: bool = _combat_manager != null and _combat_manager.en_combat
+	var avance := _marche_patrouille
+	if en_combat:
+		avance = _deplacement_combat != null and _deplacement_combat.is_running()
+	_animation_marche.actualiser(global_position, delta, avance and pv > 0, en_combat)
 	var survol := _clic_sur_ennemi(get_global_mouse_position())
 	if _combat_manager != null and _combat_manager.has_method("membres_du_camp"):
 		for membre in _combat_manager.membres_du_camp(self):
@@ -103,14 +184,14 @@ func _appliquer_surbrillance(surligne: bool) -> void:
 func _clic_sur_ennemi(point: Vector2) -> bool:
 	if sprite.texture == null:
 		return false
-	var point_local := to_local(point)
+	var point_local := CLIC_EXPLORATION.point_local(self, self, point)
 	if (
 		_etiquette_mob != null
 		and _etiquette_mob.visible
 		and _etiquette_mob.get_rect().has_point(point_local)
 	):
 		return true
-	var taille := sprite.texture.get_size() * sprite.scale
+	var taille := sprite.get_rect().size * sprite.scale
 	var coin := Vector2(
 		-taille.x / 2.0 - 16.0,
 		sprite.position.y - taille.y / 2.0 - 26.0)
@@ -160,28 +241,28 @@ func _appliquer_sprite(chemin: String) -> void:
 # de sa planche) soit centré sur l'entité : le loup par exemple vit
 # dans un canvas de 100 px majoritairement vide à gauche, il
 # apparaissait décalé vers la droite de sa case de combat
-func _centrer_contenu_sprite() -> void:
+func _centrer_contenu_sprite() -> Rect2i:
 	if sprite.texture == null:
-		return
+		return Rect2i()
 	var image := sprite.texture.get_image()
 	if image == null or image.is_empty():
-		return
+		return Rect2i()
 	var largeur := image.get_width()
-	var min_x := largeur
-	var max_x := -1
+	var debut := image.get_size()
+	var fin := Vector2i.ONE * -1
 	for y in image.get_height():
 		for x in largeur:
 			if image.get_pixel(x, y).a8 > 25:
-				if x < min_x:
-					min_x = x
-				if x > max_x:
-						max_x = x
-	if max_x < 0:
-		return  # planche entièrement transparente
-	var centre_dessin := (min_x + max_x + 1) / 2.0
+				var pixel := Vector2i(x, y)
+				debut = debut.min(pixel)
+				fin = fin.max(pixel)
+	if fin.x < 0:
+		return Rect2i()
+	var silhouette := Rect2i(debut, fin - debut + Vector2i.ONE)
 	# le canvas est centré sur la position du sprite : on décale
 	# d'autant que le dessin s'écarte du centre du canvas
-	sprite.position.x = float(largeur) / 2.0 - centre_dessin
+	sprite.position.x = (float(largeur) - debut.x - fin.x - 1.0) / 2.0
+	return silhouette
 
 # étiquette flottante au-dessus de l'ennemi : « Nom (Niv. X) »
 func _ajouter_etiquette(nom_mob: String, niveau_mob: int) -> void:
@@ -207,7 +288,7 @@ func _on_zone_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player") and _combat_manager != null:
 		_zone_contient_joueur = true
 		_combat_manager.proposer_combat(self)
-		if _engagement_au_clique:
+		if _engagement_au_clique and _joueur_rejoint_ennemi(body):
 			_engager_si_encore_valide()
 
 func _on_zone_body_exited(body: Node2D) -> void:
@@ -246,6 +327,9 @@ func _annuler_engagement() -> void:
 	_engagement_au_clique = false
 	if _cible_engagement == self:
 		_cible_engagement = null
+
+func _joueur_rejoint_ennemi(joueur: Node) -> bool:
+	return joueur != null and joueur.interaction_en_cours(_engager_si_encore_valide)
 
 func _engager_si_encore_valide() -> void:
 	if not _engagement_au_clique:
@@ -376,13 +460,23 @@ func _jouer_animation_attaque(cible: Node2D) -> void:
 	get_tree().current_scene.add_child(effet)
 	effet.jouer(cible.global_position)
 
-func jouer_tour(joueur: CharacterBody2D, sol: TileMapLayer) -> void:
+# tour de l'ennemi : approche la cible puis frappe tant qu'il reste
+# des attaques ; en combat de groupe synchronisé, emetteur (fourni par
+# le combat_manager de l'arbitre) diffuse chaque pas et chaque coup aux
+# coéquipiers, qui les rejouent au lieu de résoudre l'IA localement
+func jouer_tour(joueur: Node2D, sol: TileMapLayer, emetteur := Callable()) -> void:
+	var nom := str(name)
+	var emet := emetteur.is_valid()
 	if not is_instance_valid(joueur) or sol == null:
 		return
-	if _combat_manager != null and _combat_manager.preparer_tour(self):
-		_combat_manager.afficher_message("L’ennemi perd son tour.")
-		_combat_manager.terminer_tour(self)
-		return
+	if _combat_manager != null:
+		var tour_bloque: bool = _combat_manager.preparer_tour(self)
+		if pv <= 0 or not _combat_manager.en_combat or _combat_manager.conclusion_en_cours:
+			return
+		if tour_bloque:
+			_combat_manager.afficher_message("L’ennemi perd son tour.")
+			_combat_manager.terminer_tour(self)
+			return
 	if not is_inside_tree():
 		return
 	var numero: int = _combat_manager.numero_combat if _combat_manager != null else 0
@@ -402,11 +496,16 @@ func jouer_tour(joueur: CharacterBody2D, sol: TileMapLayer) -> void:
 			arreter_deplacement_combat()
 			global_position = position_cible
 		depart = _case_de(sol, global_position)
+		if emet:
+			emetteur.call({"t": "ennemi_deplacement", "nom": nom,
+				"trajet": [[depart.x, depart.y]]})
 	if _peut_attaquer(depart, cible):
 		# le Sceau du silence (état 7) prive l'ennemi de sa capacité
 		# spéciale, comme il prive le joueur de ses sorts
 		if _combat_manager == null or _combat_manager.sort_autorise(self):
-			_appliquer_ralentissement_test(joueur)
+			var etats := _appliquer_ralentissement_test(joueur)
+			if emet and not etats.is_empty():
+				emetteur.call({"t": "ennemi_etats", "nom": nom, "etats": etats})
 		else:
 			_combat_manager.afficher_message("L’ennemi est réduit au silence : sa capacité spéciale échoue.")
 		# difficulté : l'ennemi frappe tant qu'il lui reste des attaques
@@ -416,13 +515,19 @@ func jouer_tour(joueur: CharacterBody2D, sol: TileMapLayer) -> void:
 			if _combat_manager == null:
 				joueur.recevoir_degats(degats_attaque)
 			else:
-				if not _combat_manager.en_combat:
-					return
+				if not _combat_manager.en_combat or _combat_manager.conclusion_en_cours \
+						or not _combat_manager.combattant_vivant(joueur):
+					break
 				if _combat_manager.precision_reussie(self, joueur):
 					_jouer_animation_attaque(joueur)
 					var degats: int = int(_combat_manager.calculer_degats(self, joueur, degats_attaque))
 					joueur.recevoir_degats(degats)
 					_nombre_flottant(joueur, "-%d" % degats, "degats")
+					if emet:
+						emetteur.call({"t": "ennemi_attaque", "nom": nom, "degats": degats})
+				else:
+					if emet:
+						emetteur.call({"t": "ennemi_manque", "nom": nom})
 			attaques -= 1
 			# laisser lire la salve : une courte pause entre chaque coup
 			# (le combat peut finir entre-temps : mêmes gardes que le
@@ -439,13 +544,35 @@ func arreter_deplacement_combat() -> void:
 		_deplacement_combat.kill()
 		_deplacement_combat = null
 
+# rejoue un déplacement décidé par l'arbitre du combat de groupe :
+# chaque étape arrive sous forme [x, y] sur la grille partagée
+func rejouer_deplacement(trajet: Array, sol: TileMapLayer) -> void:
+	arreter_deplacement_combat()
+	if trajet.is_empty() or sol == null:
+		return
+	_deplacement_combat = create_tween()
+	for etape_brute in trajet:
+		var coordonnee := Vector2i(int(etape_brute[0]), int(etape_brute[1]))
+		var position_etape := sol.to_global(sol.map_to_local(coordonnee))
+		_deplacement_combat.tween_property(self, "global_position", position_etape, 0.2)
+
+# rejoue un coup porté par l'arbitre du combat de groupe : l'animation
+# part d'ici, la victime encaisse la valeur résolue chez l'arbitre
+func rejouer_attaque(cible: Node2D, degats: int, touche: bool) -> void:
+	if cible == null or not is_instance_valid(cible):
+		return
+	_jouer_animation_attaque(cible)
+	if touche:
+		cible.recevoir_degats(degats)
+		_nombre_flottant(cible, "-%d" % maxi(degats, 0), "degats")
+
 func _peut_attaquer(depart: Vector2i, cible: Vector2i) -> bool:
 	var distance := absi(depart.x - cible.x) + absi(depart.y - cible.y)
 	return distance <= portee_attaque and (_combat_manager == null or _combat_manager.ligne_de_vue_libre(depart, cible))
 
-func _appliquer_ralentissement_test(joueur: Node) -> void:
-	if _combat_manager == null:
-		return
+func _appliquer_ralentissement_test(joueur: Node) -> Array:
+	if _combat_manager == null or _combat_manager.a_etat(joueur, 10):
+		return []
 	var effet: Dictionary = {
 		"id": ID_ETAT_TEST,
 		"chance": 1.0,
@@ -453,7 +580,7 @@ func _appliquer_ralentissement_test(joueur: Node) -> void:
 		"valeur": 1.0,
 	}
 	var attaque: Dictionary = {"effets": [effet]}
-	_combat_manager.appliquer_effets_sort(joueur, attaque)
+	return _combat_manager.appliquer_effets_sort(joueur, attaque, self)
 
 func _case_de(sol: TileMapLayer, position_globale: Vector2) -> Vector2i:
 	return sol.local_to_map(sol.to_local(position_globale))
@@ -472,11 +599,15 @@ func recompenser_victoire() -> void:
 	var drops := _butin_specifique()
 	if BaseDonnees.disponible and mob_id > 0:
 		var lignes := BaseDonnees.lire(
-			"SELECT xp_reward, berry_reward_min, berry_reward_max, drops_json"
+			"SELECT health, xp_reward, berry_reward_min, berry_reward_max, drops_json"
 			+ " FROM mobs WHERE id = %d AND is_active = 1;" % mob_id)
 		if not lignes.is_empty():
 			var ligne: Dictionary = lignes[0]
-			xp = int(ligne.get("xp_reward", xp))
+			# Les variantes des scènes avancées réutilisent parfois un mob de départ.
+			var vie_scene := _pv_max_original if _pv_max_original > 0 else pv_max
+			var vie_catalogue := maxi(int(ligne.get("health", vie_scene)), 1)
+			var facteur_xp := maxf(float(vie_scene) / float(vie_catalogue), 1.0)
+			xp = roundi(float(ligne.get("xp_reward", xp)) * facteur_xp)
 			berry_min = int(ligne.get("berry_reward_min", berry_min))
 			berry_max = int(ligne.get("berry_reward_max", berry_max))
 			var liste: Variant = JSON.parse_string(str(ligne.get("drops_json", "[]")))
@@ -510,6 +641,28 @@ func recompenser_victoire() -> void:
 	# résume tout à la fin du combat
 	if _combat_manager != null and _combat_manager.has_method("cumuler_recompense"):
 		_combat_manager.cumuler_recompense(Personnage.xp_effectif(xp), berry, objets_gagnes)
+	_appliquer_prime_victoire()
+
+# toute victoire augmente un peu la prime ; tuer un marine rapporte
+# beaucoup plus et fait monter l'hostilité Marine
+func _appliquer_prime_victoire() -> void:
+	Reputation.ajouter_prime(1000)
+	if est_marine():
+		var niveau_marine: int = maxi(niveau_personnalise, 1)
+		# 50 000 à 500 000 selon le rang (niveau) du marine
+		var prime_marine := clampi(50000 + (niveau_marine - 1) * 75000, 50000, 500000)
+		Reputation.ajouter_prime(prime_marine)
+		Reputation.ajouter_hostilite_marine(30)
+
+# vrai si ce mob appartient à la famille "marine" dans la base
+func est_marine() -> bool:
+	if mob_id <= 0 or not BaseDonnees.disponible:
+		return false
+	var lignes := BaseDonnees.lire(
+		"SELECT family FROM mobs WHERE id = %d AND is_active = 1;" % mob_id)
+	if lignes.is_empty():
+		return false
+	return str(lignes[0].get("family", "")) == "marine"
 
 func _calculer_chemin(sol: TileMapLayer, depart: Vector2i, cible: Vector2i) -> Array[Vector2i]:
 	var file: Array[Vector2i] = [depart]

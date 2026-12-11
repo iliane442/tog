@@ -215,6 +215,13 @@ func _tirer_tresor(niveau: int) -> Dictionary:
 			# une chance sur mille de déterrer un objet unique : un fruit
 			# du démon ou une lame unique ; sinon du légendaire classique
 			if randf() < PROBA_UNIQUE:
+				if en_ligne:
+					# l'exemplarité fait foi sur le serveur : c'est lui qui
+					# tire l'unique encore libre — l'objet (ou le légendaire
+					# classique en repli) sera crédité et annoncé à la
+					# réponse (recevoir_unique_tresor)
+					Reseau.demander_unique_tresor()
+					return gain
 				prise = _tirer_item_unique()
 			if prise.is_empty():
 				prise = _tirer_item_equipement([4])
@@ -260,24 +267,29 @@ func _tirer_types(type_sql: String, raretes: Array) -> Dictionary:
 	return {"id": str(ligne["id"]), "qte": qte}
 
 # une lame unique non détenue, non enfermée dans un coffre du monde
-# (un seul exemplaire de chaque lame par monde, comme les coffres)
-func _tirer_lame_unique() -> Dictionary:
+# (un seul exemplaire de chaque lame par monde, comme les coffres) ;
+# exclus : ids déjà attribués dans le monde en ligne (tirage serveur)
+func _tirer_lame_unique(exclus: Dictionary = {}) -> Dictionary:
 	return _tirer_unique(
 		" WHERE type = 'arme' AND rarity_id = 6 AND is_active = 1"
-		+ " AND id IN (SELECT item_id FROM unique_items WHERE is_consumed = 0);")
+		+ " AND id IN (SELECT item_id FROM unique_items WHERE is_consumed = 0);", exclus)
 
 # un fruit du démon non consommé, non détenu, non enfermé dans un coffre
-# (le fruit mangé par le perso n'existe plus que pour lui)
-func _tirer_fruit_unique() -> Dictionary:
+# (le fruit mangé par le perso n'existe plus que pour lui) ;
+# exclus : ids déjà attribués dans le monde en ligne (tirage serveur)
+func _tirer_fruit_unique(exclus: Dictionary = {}) -> Dictionary:
 	return _tirer_unique(
 		" WHERE type = 'fruit_demon' AND is_active = 1"
-		+ " AND id NOT IN (SELECT item_id FROM unique_items WHERE is_consumed = 1);")
+		+ " AND id NOT IN (SELECT item_id FROM unique_items WHERE is_consumed = 1);", exclus)
 
-# id d'un objet unique encore libre (aucune requête => {})
-func _tirer_unique(filtre: String) -> Dictionary:
+# id d'un objet unique encore libre (aucune requête => {}) ;
+# exclus : ids déjà attribués dans le monde en ligne (tirage serveur)
+func _tirer_unique(filtre: String, exclus: Dictionary = {}) -> Dictionary:
 	if not BaseDonnees.disponible:
 		return {}
 	var pris := Coffres.ids_en_coffres()
+	for id_exclu in exclus:
+		pris[id_exclu] = true
 	var ids: Array[String] = []
 	for ligne in BaseDonnees.lire("SELECT id FROM items" + filtre):
 		var id := str(ligne["id"])
@@ -292,14 +304,37 @@ func _tirer_unique(filtre: String) -> Dictionary:
 # l'objet unique du trésor légendaire : à pile ou face entre un fruit
 # du démon et une lame unique, parmi les exemplaires encore libres ;
 # renvoie {} si plus aucun n'est disponible
-func _tirer_item_unique() -> Dictionary:
+func _tirer_item_unique(exclus: Dictionary = {}) -> Dictionary:
 	var libres := []
-	for prise in [_tirer_fruit_unique(), _tirer_lame_unique()]:
+	for prise in [_tirer_fruit_unique(exclus), _tirer_lame_unique(exclus)]:
 		if not (prise as Dictionary).is_empty():
 			libres.append(prise)
 	if libres.is_empty():
 		return {}
 	return libres[randi() % libres.size()]
+
+# tirage de l'objet unique d'un trésor légendaire pour le monde en
+# ligne, côté serveur uniquement (reseau.gd) : attribues = ids déjà
+# sortis du monde en ligne, l'exemplarité fait foi sur le serveur
+func tirage_unique_serveur(attribues: Dictionary) -> Dictionary:
+	if not BaseDonnees.disponible:
+		return {}
+	return _tirer_item_unique(attribues)
+
+# réponse du serveur (différée) à la demande d'unique d'un trésor
+# légendaire fouillé en ligne : l'objet tiré est crédité et annoncé à
+# part ; le serveur n'avait plus d'exemplaire libre si la prise est
+# vide, le trésor retombe sur du légendaire classique
+func recevoir_unique_tresor(prise_json: String) -> void:
+	var analyse: Variant = JSON.parse_string(prise_json)
+	var prise: Dictionary = analyse if analyse is Dictionary else {}
+	if prise.is_empty():
+		prise = _tirer_item_equipement([4])
+	var id := str(prise.get("id", ""))
+	if id == "":
+		return
+	Inventaire.ajouter_objet(id, int(prise.get("qte", 1)))
+	_annancer_tresor(0, [prise])
 
 # popup de fin de chasse : ce que la croix recélait
 func _annancer_tresor(berry: int, objets: Array) -> void:

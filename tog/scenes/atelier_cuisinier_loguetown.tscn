@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/loguetown/interieurs/atelier.tscn" id="Atelier"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/interieurs/etablis.png" id="Etablis"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pnj/iris.png" id="Marchand"]
+
+[sub_resource type="AtlasTexture" id="Etabli"]
+atlas = ExtResource("Etablis")
+region = Rect2(8, 14, 381, 365)
+filter_clip = true
+
+[node name="AtelierCuisinierLoguetown" instance=ExtResource("Atelier")]
+profession_id = 14
+enseigne = "Cuisine"
+retour = &"Cuisinier"
+etabli = SubResource("Etabli")
+marchand = "Maëlle, cuisinière"
+portrait_marchand = ExtResource("Marchand")
+couleur_tapis = Color(0.5216, 0.2863, 0.2706, 1)

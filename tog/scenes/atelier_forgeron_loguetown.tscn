@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/loguetown/interieurs/atelier.tscn" id="Atelier"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/interieurs/etablis.png" id="Etablis"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pnj/yosaku.png" id="Marchand"]
+
+[sub_resource type="AtlasTexture" id="Etabli"]
+atlas = ExtResource("Etablis")
+region = Rect2(3, 398, 381, 380)
+filter_clip = true
+
+[node name="AtelierForgeronLoguetown" instance=ExtResource("Atelier")]
+profession_id = 24
+enseigne = "Forge"
+retour = &"Forgeron"
+etabli = SubResource("Etabli")
+marchand = "Gaspard, forgeron"
+portrait_marchand = ExtResource("Marchand")
+couleur_tapis = Color(0.4824, 0.2784, 0.2039, 1)
+parquet = false

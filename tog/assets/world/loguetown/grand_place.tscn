@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/tuiles/paves.png" id="Paves"]
+
+[node name="GrandPlace" type="Node2D"]
+z_index = -10
+texture_filter = 1
+
+[node name="ParvisDeLEchafaud" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.82, 0.82)
+color = Color(0.82, 0.77, 0.68, 1)
+polygon = PackedVector2Array(1088, 496, 1920, 496, 1984, 560, 1984, 800, 1920, 864, 1088, 864, 1024, 800, 1024, 560)
+
+[node name="LisereDuParvis" type="Line2D" parent="."]
+points = PackedVector2Array(1088, 496, 1920, 496, 1984, 560, 1984, 800, 1920, 864, 1088, 864, 1024, 800, 1024, 560)
+closed = true
+width = 13.0
+default_color = Color(0.66, 0.55, 0.43, 0.75)
+
+[node name="OmbreDeLEchafaud" type="Polygon2D" parent="."]
+color = Color(0.22, 0.16, 0.1, 0.19)
+polygon = PackedVector2Array(1327, 660, 1610, 590, 1659, 607, 1649, 769, 1602, 789, 1548, 794, 1540, 887, 1468, 898, 1447, 822, 1323, 849, 1296, 827)

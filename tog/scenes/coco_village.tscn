@@ -1,387 +1,81 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
+[ext_resource type="PackedScene" path="res://scenes/lagune_cocoyashi.tscn" id="Lagune"]
+[ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/chaloupe.png" id="Chaloupe"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_baratie.tscn" id="FerryBaratie"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_logue.tscn" id="FerryLogue"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="PNJ"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="Recolte"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-medium-house-v0.png" id="MaisonMoyenne"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-small-house-v0.png" id="PetiteMaison"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-large-house-v0.png" id="GrandeMaison"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-market-stall-v0.png" id="Etal"]
-[ext_resource type="Texture2D" path="res://assets/world/orange_town/puits.png" id="Puits"]
-[ext_resource type="Texture2D" path="res://assets/world/orange_town/oranger.png" id="Oranger"]
 [ext_resource type="Texture2D" path="res://assets/world/orange_town/panier_agrumes.png" id="Panier"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/lanterne_de_quai.png" id="Lanterne"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/borne_amarrage.png" id="Borne"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/barque_de_peche.png" id="Barque"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/cabane_de_peche.png" id="Cabane"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/nature/chene_ancien.png" id="Chene"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/nature/fleurs_medicinales.png" id="Fleurs"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/nature/rochers_moussus.png" id="Rochers"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/ruines_mine/arche_de_pierre.png" id="Arche"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/ruines_mine/colonne_brisee.png" id="Colonne"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/ruines_mine/monument_a_l_ancre.png" id="Monument"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/ruines_mine/filon_de_cristaux.png" id="Cristaux"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-panneau-bois.png" id="Panneau"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-coffre-de-marin.png" id="Coffre"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-statue-de-place.png" id="Statue"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-caisses-empilees.png" id="Caisses"]
-[ext_resource type="Texture2D" path="res://assets/world/world-ship-sloop-v1.png" id="Sloop"]
-[ext_resource type="Texture2D" path="res://assets/sprites/fauna/chien-statique.png" id="tex_chien"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/nojiko.png" id="sprite_ile_nojiko"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/genzo.png" id="sprite_ile_genzo"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/nako.png" id="sprite_ile_nako"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/hachi.png" id="sprite_ile_hachi"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/kuroobi.png" id="sprite_ile_kuroobi"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/chew.png" id="sprite_ile_chew"]
-[ext_resource type="Texture2D" path="res://assets/sprites/iles/arlong.png" id="sprite_ile_arlong"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/pelagie.png" id="sprite_ile_pelagie"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/crabe_cotier.png" id="sprite_ile_crabe_cotier"]
-
 [ext_resource type="PackedScene" path="res://scenes/pnj_marchand.tscn" id="MarchandPnj"]
+
 [sub_resource type="CircleShape2D" id="RayonDialogue"]
 radius = 47.0
 
-[node name="VillageCoco" instance=ExtResource("Zone")]
-
-[node name="TerrainZone" parent="." index="0"]
-plan = PackedStringArray(
-	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-	"~~;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;~~",
-	"~~;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,###############,;;~~",
-	"~~;;,F,FF,FF,FF,F,,,,,,,,,,,,,,,,,,,###############,;;~~",
-	"~~;;,,FF,FF,FF,FF,,,,,,,,,,,,,,,,,,,##,,,,,,,,,,,##,;;~~",
-	"~~;;,FF,FF,FF,FF,,,,,,,,,,,,,,,,,,,,##,,,,,,,,,,,##,;;~~",
-	"~~;;,F,FF,FF,FF,F,,,,,,,,,,,,,,,,,,,##,,,,,,,,,,,##,;;~~",
-	"~~;;,,FF,FF,FF,FF,,,,,,,,,,,,,,,,,,,##,,,,,,,,,,,##,;;~~",
-	"~~;;,FF,FF,FF,FF,,,,,,,,,,,,,,,,,,,,##,,,,,,,,,,,##,;;~~",
-	"~~;;,F,FF,FF,FF,F,,,,,,,,,,,,,,,,,,,##,,,,,,,,,,,##,;;~~",
-	"~~;;,,FF,FF,FF,FF,,,,,,,,,,,,,,,,,,,##,,,,,,,,,,,##,;;~~",
-	"~~;;,FF,FF,FF,FF,,,,,,,,,,,,,,,,,,,,##,,,,,,,,,,,##,;;~~",
-	"~~;;,F,FF,FF,FF,F,,,,,,,,,,,,,,,,,,,######:::######,;;~~",
-	"~~;;,,FF,FF,FF,FF,,,,,,,,,,,,,,,,,,,######:::######,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,:,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,:,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,:,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,:::::::::::::::::::::::::::::,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,:,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,F,,,,,,,,:,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,F,,,,F,;;~~",
-	"~~;;,,,,F,,,,,:,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,F,,,,;;~~",
-	"~~;;,,F,,,,,,,:,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,F,,;;~~",
-	"~~;;F,,,,,,,,,:,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,F,,,,,;;~~",
-	"~~;;,,,F,,,,,,:,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,F,,,;;~~",
-	"~~;;,F:::::::::::::::::::::::,,,,,,,,,,,,,,,,F,,,,F,;;~~",
-	"~~;;,,,,,:,,,,:,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,F,,,,;;~~",
-	"~~;;,,,,,:,,,,:,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,F,,;;~~",
-	"~~;;,,,,,:,,,,:,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,F,,,,,;;~~",
-	"~~;;,,,,,:,,,,:,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,:,,,,:,,,,,,FF,FF,FF,FF,FF,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,:,,,,:,,,,,F,FF,FF,FF,FF,F,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,::::::::::::::,FF,FF,FF,FF,FF,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,:,,,,,,FF,FF,FF,FF,FF,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;~~",
-	"~~;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;~~",
-	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-)
-littoral = true
-emprises_decors = Array[Rect2i]([])
+[node name="VillageCoco" instance=ExtResource("Lagune")]
+mouillage_chaloupe = Vector2(6464.000, 3910.400)
+quai_chaloupe = Vector2(6368.000, 3744.000)
+texture_chaloupe = ExtResource("Chaloupe")
+revenir_au_quai_hors_sol = true
 
 [node name="player" parent="." index="5"]
-position = Vector2(704.0, 2368.0)
+position = Vector2(5699.200, 3260.800)
 
 [node name="Titre" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="0"]
-text = "Village Coco"
+text = "Cocoyashi"
 
 [node name="Carte" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="1"]
-reperes = Dictionary[Vector2, String]({Vector2(608.0, 2368.0): "Quai du ferry", Vector2(1000.0, 1936.0): "Village Coco", Vector2(768.0, 1472.0): "Maison de Nojiko", Vector2(2000.0, 2200.0): "Orangeraie de Bellemère", Vector2(2784.0, 1230.0): "Grille d'Arlong Park", Vector2(2816.0, 704.0): "Coeur d'Arlong Park", Vector2(3264.0, 1980.0): "Rive de l'est", Vector2(420.0, 2368.0): "Ferry pour Loguetown"})
+reperes = Dictionary[Vector2, String]({
+Vector2(6579.200, 3456.000): "Quai du ferry",
+Vector2(6368.000, 3744.000): "Ponton de la chaloupe",
+Vector2(4992.000, 3072.000): "Place de Cocoyashi",
+Vector2(4950.400, 835.200): "Maison de Nojiko",
+Vector2(5638.400, 2054.400): "Orangeraie de Bellemère",
+Vector2(6624.000, 2272.000): "Passerelle de la lagune",
+Vector2(7272.000, 664.000): "Entrée d’Arlong Park",
+Vector2(9507.200, 1244.800): "Rive de l’Est"
+})
 
 [node name="DepuisBaratie" type="Marker2D" parent="Arrivees"]
-position = Vector2(608, 2368)
+position = Vector2(6304.000, 3424.000)
 
 [node name="DepuisLoguetown" type="Marker2D" parent="Arrivees"]
-position = Vector2(500, 2368)
-
+position = Vector2(6304.000, 3488.000)
 
 [node name="MarchandAmbulant" parent="." instance=ExtResource("MarchandPnj")]
-position = Vector2(308, 2368)
+position = Vector2(5232.000, 3344.000)
+
 [node name="CapitaineEsturgeon" parent="." instance=ExtResource("FerryLogue")]
-position = Vector2(420.0, 2368.0)
+position = Vector2(6752.000, 3424.000)
 paroles = "Derrière Coco commence le bout d'East Blue. Loguetown emboute les journaux de bord des candidats au départ, et un gris en profite pour racheter les témoignages. Si tu montes là-haut, montre-leur comment on s'en va."
 
 [node name="CapitaineBarrique" parent="." instance=ExtResource("FerryBaratie")]
-position = Vector2(550.4, 2368.0)
+position = Vector2(6496.000, 3488.000)
 paroles = "On remonte sur le Baratie avec l'estomac plein, ou on descend jamais. Monte, ça sent la mandarine pendant tout le trajet."
 destination = "res://scenes/baratie.tscn"
 arrivee = &"DepuisVillageCoco"
 libelle_traversee = "Embarquer pour le Baratie"
 
-[node name="SloopDuFerry" type="Sprite2D" parent="Paysage"]
-position = Vector2(1056.0, 2880.0)
-texture = ExtResource("Sloop")
-offset = Vector2(0, -250.0)
-scale = Vector2(0.7, 0.7)
-z_index = -3
-
-[node name="BarqueAuMouillage" type="Sprite2D" parent="Paysage"]
-position = Vector2(1984.0, 2816.0)
-texture = ExtResource("Barque")
-offset = Vector2(0, -70.0)
-scale = Vector2(0.9, 0.9)
-flip_h = true
-z_index = -3
-
-[node name="BarqueDeLEst" type="Sprite2D" parent="Paysage"]
-position = Vector2(3400.0, 2300.0)
-texture = ExtResource("Barque")
-offset = Vector2(0, -70.0)
-scale = Vector2(0.85, 0.85)
-z_index = -3
-
-[node name="BorneDuQuai" type="Sprite2D" parent="Paysage"]
-position = Vector2(473.6, 2368.0)
-texture = ExtResource("Borne")
-offset = Vector2(0, -31.5)
-scale = Vector2(0.75, 0.75)
-
-[node name="BorneDuQuaiSud" type="Sprite2D" parent="Paysage"]
-position = Vector2(684.8, 2444.8)
-texture = ExtResource("Borne")
-offset = Vector2(0, -31.5)
-scale = Vector2(0.75, 0.75)
-
-[node name="LanterneDuQuai" type="Sprite2D" parent="Paysage"]
-position = Vector2(409.6, 2368.0)
-texture = ExtResource("Lanterne")
-offset = Vector2(0, -67.0)
-scale = Vector2(0.78, 0.78)
-
-[node name="CabaneDesNasses" type="Sprite2D" parent="Paysage"]
-position = Vector2(416.0, 2112.0)
-texture = ExtResource("Cabane")
-offset = Vector2(0, -83.0)
-scale = Vector2(0.9, 0.9)
-
-[node name="MaisonDeNojiko" type="Sprite2D" parent="Paysage"]
-position = Vector2(768.0, 1472.0)
-texture = ExtResource("MaisonMoyenne")
-offset = Vector2(0, -128.0)
-scale = Vector2(1.55, 1.55)
-
-[node name="MaisonDEntrepot" type="Sprite2D" parent="Paysage"]
-position = Vector2(1081.6, 1520.0)
-texture = ExtResource("PetiteMaison")
-offset = Vector2(0, -90.0)
-scale = Vector2(1.45, 1.45)
-
-[node name="MaisonDuVieuxPort" type="Sprite2D" parent="Paysage"]
-position = Vector2(1000.0, 2432.0)
-texture = ExtResource("PetiteMaison")
-offset = Vector2(0, -90.0)
-scale = Vector2(1.4, 1.4)
-flip_h = true
-
-[node name="MaisonDeLaPlace" type="Sprite2D" parent="Paysage"]
-position = Vector2(1300.0, 1856.0)
-texture = ExtResource("MaisonMoyenne")
-offset = Vector2(0, -128.0)
-scale = Vector2(1.5, 1.5)
-
-[node name="MaisonDesPecheurs" type="Sprite2D" parent="Paysage"]
-position = Vector2(1700.0, 2432.0)
-texture = ExtResource("MaisonMoyenne")
-offset = Vector2(0, -128.0)
-scale = Vector2(1.5, 1.5)
-flip_h = true
-
-[node name="EtalDuVillage" type="Sprite2D" parent="Paysage"]
-position = Vector2(1120.0, 1936.0)
-texture = ExtResource("Etal")
-offset = Vector2(0, -76.5)
-scale = Vector2(0.8, 0.8)
-
-[node name="PuitsDeLaPlace" type="Sprite2D" parent="Paysage"]
-position = Vector2(900.0, 1920.0)
-texture = ExtResource("Puits")
-offset = Vector2(0, -52.5)
-scale = Vector2(1.0, 1.0)
-
-[node name="StatueDesPecheurs" type="Sprite2D" parent="Paysage"]
-position = Vector2(1250.0, 1350.0)
-texture = ExtResource("Statue")
-offset = Vector2(0, -96.0)
-scale = Vector2(1.1, 1.1)
-
-[node name="CheneDeLaPlace" type="Sprite2D" parent="Paysage"]
-position = Vector2(1600.0, 1920.0)
-texture = ExtResource("Chene")
-offset = Vector2(0, -100.0)
-scale = Vector2(0.9, 0.9)
-
-[node name="RochersDeLaRive" type="Sprite2D" parent="Paysage"]
-position = Vector2(3130.0, 1980.0)
-texture = ExtResource("Rochers")
-offset = Vector2(0, -47.0)
-scale = Vector2(1.0, 1.0)
-
-[node name="RochersDeLaPlage" type="Sprite2D" parent="Paysage"]
-position = Vector2(1300.0, 2600.0)
-texture = ExtResource("Rochers")
-offset = Vector2(0, -47.0)
-scale = Vector2(0.9, 0.9)
-flip_h = true
-
-[node name="TourDuParc" type="Sprite2D" parent="Paysage"]
-position = Vector2(2820.0, 580.0)
-texture = ExtResource("GrandeMaison")
-offset = Vector2(0, -120.0)
-scale = Vector2(1.6, 1.6)
-
-[node name="ArcheDuParc" type="Sprite2D" parent="Paysage"]
-position = Vector2(2600.0, 830.0)
-texture = ExtResource("Arche")
-offset = Vector2(0, -110.0)
-scale = Vector2(1.35, 1.35)
-
-[node name="MonumentDeLaGrille" type="Sprite2D" parent="Paysage"]
-position = Vector2(2784.0, 1150.0)
-texture = ExtResource("Monument")
-offset = Vector2(0, -90.0)
-scale = Vector2(1.2, 1.2)
-
-[node name="ColonneDeLaGrille" type="Sprite2D" parent="Paysage"]
-position = Vector2(2624.0, 1088.0)
-texture = ExtResource("Colonne")
-offset = Vector2(0, -60.5)
-scale = Vector2(0.85, 0.85)
-flip_h = true
-
-[node name="ColonneDeLaGrilleEst" type="Sprite2D" parent="Paysage"]
-position = Vector2(2950.0, 1088.0)
-texture = ExtResource("Colonne")
-offset = Vector2(0, -60.5)
-scale = Vector2(0.85, 0.85)
-
-[node name="BassinAuxCristaux" type="Sprite2D" parent="Paysage"]
-position = Vector2(3050.0, 780.0)
-texture = ExtResource("Cristaux")
-offset = Vector2(0, -55.0)
-scale = Vector2(1.1, 1.1)
-
-[node name="CaissesDesConfiscations" type="Sprite2D" parent="Paysage"]
-position = Vector2(2600.0, 680.0)
-texture = ExtResource("Caisses")
-offset = Vector2(0, -64.0)
-scale = Vector2(0.75, 0.75)
-
-[node name="Oranger01" type="Sprite2D" parent="Paysage"]
-position = Vector2(2180.0, 2050.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-flip_h = true
-
-[node name="Oranger02" type="Sprite2D" parent="Paysage"]
-position = Vector2(2350.0, 2160.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-
-[node name="Oranger03" type="Sprite2D" parent="Paysage"]
-position = Vector2(2050.0, 2240.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-flip_h = true
-
-[node name="Oranger04" type="Sprite2D" parent="Paysage"]
-position = Vector2(2500.0, 2280.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-
-[node name="Oranger05" type="Sprite2D" parent="Paysage"]
-position = Vector2(2680.0, 2050.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-flip_h = true
-
-[node name="Oranger06" type="Sprite2D" parent="Paysage"]
-position = Vector2(1800.0, 2150.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-
-[node name="Oranger07" type="Sprite2D" parent="Paysage"]
-position = Vector2(1950.0, 2350.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-flip_h = true
-
-[node name="Oranger08" type="Sprite2D" parent="Paysage"]
-position = Vector2(2250.0, 2400.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-
-[node name="Oranger09" type="Sprite2D" parent="Paysage"]
-position = Vector2(2450.0, 2450.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-flip_h = true
-
-[node name="Oranger10" type="Sprite2D" parent="Paysage"]
-position = Vector2(2750.0, 2200.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-
-[node name="Oranger11" type="Sprite2D" parent="Paysage"]
-position = Vector2(1600.0, 2050.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-flip_h = true
-
-[node name="Oranger12" type="Sprite2D" parent="Paysage"]
-position = Vector2(1500.0, 2250.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-
-[node name="Oranger13" type="Sprite2D" parent="Paysage"]
-position = Vector2(1350.0, 2150.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-flip_h = true
-
-[node name="Oranger14" type="Sprite2D" parent="Paysage"]
-position = Vector2(1750.0, 2300.0)
-texture = ExtResource("Oranger")
-offset = Vector2(0, -72.0)
-scale = Vector2(0.74, 0.74)
-
 [node name="Nojiko" type="Node2D" parent="." groups=["pnj_fushia"]]
-position = Vector2(832.0, 1600.0)
+position = Vector2(5132.800, 921.600)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 111.0
-chain_quetes = Array[String](["trm_c4_bouteille", "trm_c4_arlong", "trm_c4_compteuse", "trm_c4_sel"])
+chain_quetes = Array[String](["c5_jardin"])
 nom_affiche = "Nojiko"
-paroles = "Ma mère disait que la mer reprend toujours ce qu'on lui prend. Elle a laissé une bouteille scellée « pour le jour où quelqu'un viendrait avec l'Aiguille ». Le jardin est derrière la maison. Descend la racine de mandarine — et fais attention : même les cartes ont des créanciers, ici."
+paroles = "Ma mère a laissé une bouteille scellée dans le jardin de mandariniers, derrière la maison. Va voir — et fais attention, même les cartes ont des créanciers ici."
 
 [node name="Sprite2D" type="Sprite2D" parent="Nojiko"]
 position = Vector2(0, -48)
@@ -406,13 +100,13 @@ text = "Nojiko"
 horizontal_alignment = 1
 
 [node name="Genzo" type="Node2D" parent="." groups=["pnj_fushia"]]
-position = Vector2(1000.0, 1984.0)
+position = Vector2(4976.000, 2960.000)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 111.0
-chain_quetes = Array[String](["coco_panneaux", "coco_patrouille"])
+chain_quetes = Array[String](["c5_entrainement", "c5_loyaute"])
 nom_affiche = "Genzo"
-paroles = "Je suis le shérif de Coco. Les panneaux indiquent les chemins que les hommes d'Arlong surveillent : le quai, la route et le mur du parc. Nojiko saura te dire ce que nous avons caché pour protéger le village."
+paroles = "Je suis le shérif de Coco. Arlong rackette le village avec la bénédiction de la Marine — le capitaine Nezumi ferme les yeux. Si tu veux que le village se défende seul, entraîne les hommes : il leur faut des armes et de la nourriture."
 
 [node name="Sprite2D" type="Sprite2D" parent="Genzo"]
 position = Vector2(0, -48)
@@ -437,13 +131,13 @@ text = "Genzo"
 horizontal_alignment = 1
 
 [node name="Lina" type="Node2D" parent="." groups=["pnj_fushia"]]
-position = Vector2(1900.0, 2240.0)
+position = Vector2(5392.000, 1808.000)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 111.0
 chain_quetes = Array[String](["coco_mandarines"])
 nom_affiche = "Dr Nako"
-paroles = "Ces mandarines de l'orangeraie de Bellemère aideront mes patients à reprendre des forces. J'en ai repéré sur la terrasse, dans la clairière du sud et en contrebas de la grille."
+paroles = "Ces mandarines de l'orangeraie de Bellemère aideront mes patients. J'en ai repéré sur la terrasse et dans la clairière du sud."
 
 [node name="Sprite2D" type="Sprite2D" parent="Lina"]
 position = Vector2(0, -48)
@@ -468,7 +162,7 @@ text = "Dr Nako"
 horizontal_alignment = 1
 
 [node name="PanneauDuQuai" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(544.0, 2432.0)
+position = Vector2(6051.200, 3353.600)
 script = ExtResource("Recolte")
 titre = "Quai de l'Ouest"
 description = "« Quai de l'Ouest du village Coco. Navette pour le Baratie quand la cloche sonne. La pêche est libre, la vente de cartes confisquées interdite. »"
@@ -495,7 +189,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanneauDeLaPlace" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(1040.0, 1936.0)
+position = Vector2(5296.000, 3196.800)
 script = ExtResource("Recolte")
 titre = "Place du Village"
 description = "« Place du Village Coco. Défense de nourrir les requins du ponton, de vendre aux gris, d'acheter aux gris. Le maire dort, mais les mandarines veillent. »"
@@ -522,7 +216,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanneauDuParc" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2784.0, 1230.0)
+position = Vector2(7110.400, 768.000)
 script = ExtResource("Recolte")
 titre = "Grille d'Arlong Park"
 description = "« Arlong Park. Propriété du Capitaine Arlong. Toute carte trouvée sur une personne est une carte oubliée. Toute résistance est une leçon de nage. »"
@@ -549,7 +243,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="BouteilleDeBellemere" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(608.0, 1856.0)
+position = Vector2(4953.600, 620.800)
 script = ExtResource("Recolte")
 titre = "La bouteille de Bellemère"
 description = "Entre deux mandariniers, une bouteille de verre sale scellée à la cire. Le motif de care gravé sous la cire frissonne : l'Aiguille du Cap que tu portes a frôlé ce sceau il y a trente ans."
@@ -576,7 +270,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="LaPartDuSel" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(700.0, 1680.0)
+position = Vector2(4979.200, 979.200)
 script = ExtResource("Recolte")
 titre = "La part du sel"
 description = "Nojiko brise le sceau : dans un linge de toile à voile, un cristal de sel gris serti d'argent — l'Éclat du Sel, la « part du navigateur » que Bellemère tenait en garde. Et un mot : « Rends-la à qui finira la mer. Ta mère, qui a commencé. »"
@@ -603,7 +297,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanierDeLaTerrasse" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2150.0, 2110.0)
+position = Vector2(5612.800, 1932.800)
 script = ExtResource("Recolte")
 titre = "Panier de la terrasse"
 description = "Mandarines mûres à point, queue encore parfumée."
@@ -630,7 +324,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanierDeLaClairiere" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(1450.0, 2400.0)
+position = Vector2(6304.000, 2272.000)
 script = ExtResource("Recolte")
 titre = "Panier de la clairière du sud"
 description = "Celles-ci, les fourmis les regardent sans oser y toucher."
@@ -657,7 +351,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanierDuContrebas" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2680.0, 1280.0)
+position = Vector2(7318.400, 1385.600)
 script = ExtResource("Recolte")
 titre = "Panier du contrebas de la grille"
 description = "Ramassé contre la grille du parc, sous le nez de la patrouille."
@@ -684,7 +378,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="HommePoissonDuQuai" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(668.0, 2100.0)
+position = Vector2(5817.600, 3116.800)
 nom = "Hachi"
 pv_max = 230
 degats_attaque = 24
@@ -697,7 +391,7 @@ groupe = "patrouille_arlong"
 texture_personnalisee = ExtResource("sprite_ile_hachi")
 
 [node name="HommePoissonDeLaRoute" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(1856.0, 1280.0)
+position = Vector2(6112.000, 800.000)
 nom = "Kuroobi"
 pv_max = 245
 degats_attaque = 26
@@ -710,7 +404,7 @@ groupe = "patrouille_arlong"
 texture_personnalisee = ExtResource("sprite_ile_kuroobi")
 
 [node name="HommePoissonDuMur" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(2700.0, 1150.0)
+position = Vector2(7129.600, 665.600)
 nom = "Chew"
 pv_max = 260
 degats_attaque = 27
@@ -722,22 +416,8 @@ niveau_personnalise = 23
 groupe = "patrouille_arlong"
 texture_personnalisee = ExtResource("sprite_ile_chew")
 
-[node name="Arlong" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(2816.0, 704.0)
-nom = "Arlong"
-pv_max = 560
-degats_attaque = 34
-portee_attaque = 2
-pm_max = 3
-mob_id = 12
-quetes_a_progresser = Array[String](["trm_c4_arlong"])
-niveau_personnalise = 25
-groupe = "arlong"
-texture_personnalisee = ExtResource("sprite_ile_arlong")
-attaques_par_tour = 3
-
 [node name="LaCompteuse" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(3264.0, 1980.0)
+position = Vector2(9417.600, 1180.800)
 nom = "Pélagie, la Compteuse"
 pv_max = 380
 degats_attaque = 28
@@ -750,7 +430,7 @@ groupe = "vigie"
 texture_personnalisee = ExtResource("sprite_ile_pelagie")
 
 [node name="CrabeDeLaPlage" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(1300.0, 2600.0)
+position = Vector2(5363.200, 3571.200)
 nom = "Crabe de la plage"
 pv_max = 95
 degats_attaque = 11
@@ -763,7 +443,7 @@ groupe = "crabes_du_sud"
 texture_personnalisee = ExtResource("sprite_ile_crabe_cotier")
 
 [node name="CrabeDuRessac" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(1500.0, 2590.0)
+position = Vector2(5728.000, 3616.000)
 nom = "Crabe du ressac"
 pv_max = 95
 degats_attaque = 11
@@ -774,3 +454,20 @@ quetes_a_progresser = Array[String]([])
 niveau_personnalise = 6
 groupe = "crabes_du_sud"
 texture_personnalisee = ExtResource("sprite_ile_crabe_cotier")
+
+[node name="DepuisArlongPark" type="Marker2D" parent="Arrivees"]
+position = Vector2(7227.200, 619.200)
+
+[node name="EntreeArlongPark" type="Area2D" parent="."]
+position = Vector2(7272.000, 664.000)
+collision_layer = 0
+monitoring = false
+monitorable = false
+script = ExtResource("Passage")
+destination = "res://scenes/arlong_park.tscn"
+arrivee = &"DepuisCocoyashi"
+zone_clic = Rect2(-94, -214, 188, 252)
+
+[node name="Etiquette" type="Label" parent="EntreeArlongPark"]
+mouse_filter = 2
+text = "Entrer dans Arlong Park"

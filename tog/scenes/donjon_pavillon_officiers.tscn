@@ -1,0 +1,237 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
+[ext_resource type="Script" path="res://scripts/world/donjon_arlong.gd" id="Donjon"]
+[ext_resource type="Script" path="res://scripts/world/terrain_donjon_arlong.gd" id="Terrain"]
+[ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
+[ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
+[ext_resource type="PackedScene" path="res://assets/world/cocoyashi/arlong_park/grille_marees.tscn" id="Grille"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/tuiles/calcaire.png" id="Calcaire"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/manoir/porte.png" id="Porte"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/brasero_vigie.png" id="Brasero"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/etendard_recif.png" id="Etendard"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ennemis/goon_pirate.png" id="Garde"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ennemis/moussaillon.png" id="Moussaillon"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/tuiles/bois.png" id="Bois"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/ratelier_entrainement.png" id="Ratelier"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/marine/donjon/provisions.png" id="Provisions"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/marine/donjon/bureau.png" id="Bureau"]
+[ext_resource type="Texture2D" path="res://assets/sprites/iles/pirate_krieg.png" id="QuartierMaitre"]
+
+[sub_resource type="Gradient" id="GradientDonjon"]
+offsets = PackedFloat32Array(0, 0.58, 1)
+colors = PackedColorArray(0.29, 0.20, 0.18, 1, 0.19, 0.12, 0.125, 1, 0.086, 0.061, 0.079, 1)
+
+[sub_resource type="GradientTexture2D" id="FondDonjon"]
+gradient = SubResource("GradientDonjon")
+fill = 1
+fill_from = Vector2(0.42, 0.45)
+fill_to = Vector2(1, 0.82)
+
+[node name="DonjonPavillonOfficiers" instance=ExtResource("Zone")]
+script = ExtResource("Donjon")
+renouveler_rencontres = false
+seuil = Rect2i(10, 12, 4, 1)
+gardes_de_grille = Array[NodePath]([NodePath("Rencontres/GardeDeLArmurerie"), NodePath("Rencontres/GardeDesReserves")])
+message_ouverture = "Les deux postes sont tombés. La salle de commandement est ouverte."
+
+[node name="TerrainZone" parent="." index="0"]
+script = ExtResource("Terrain")
+souterrain = true
+dallage = ExtResource("Bois")
+maconnerie = ExtResource("Calcaire")
+fond_arene = SubResource("FondDonjon")
+parquet = true
+teinte_tapis = Color(0.39, 0.15, 0.16, 1)
+tapis = Array[Rect2]([Rect2(679, 302, 215, 334), Rect2(702, 1157, 132, 244), Rect2(710, 1445, 116, 169)])
+emprises_decors = Array[Rect2i]([Rect2i(4, 16, 2, 1), Rect2i(4, 20, 2, 1), Rect2i(18, 16, 2, 1), Rect2i(18, 20, 2, 1), Rect2i(9, 4, 2, 1), Rect2i(13, 4, 2, 1), Rect2i(8, 6, 2, 1), Rect2i(16, 6, 2, 1)])
+plan = PackedStringArray(
+	"########################",
+	"########################",
+	"########################",
+	"#####==============#####",
+	"#####==============#####",
+	"#####==============#####",
+	"#####==============#####",
+	"#####==============#####",
+	"#####==============#####",
+	"#####==============#####",
+	"#####==============#####",
+	"##########====##########",
+	"##########====##########",
+	"##########====##########",
+	"##########====##########",
+	"###==================###",
+	"###==================###",
+	"###==================###",
+	"###==================###",
+	"###==================###",
+	"###==================###",
+	"###==================###",
+	"#########======#########",
+	"#########======#########",
+	"#########======#########",
+	"#########======#########",
+	"########################"
+)
+
+[node name="player" parent="." index="5"]
+position = Vector2(800, 1536)
+
+[node name="Titre" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="0"]
+text = "Pavillon des officiers"
+
+[node name="Carte" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="1"]
+stretch_mode = 5
+reperes = Dictionary[Vector2, String]({
+Vector2(800, 1616): "Sortie vers Arlong Park",
+Vector2(416, 1184): "Armurerie",
+Vector2(1120, 1184): "Réserves",
+Vector2(768, 800): "Grille des officiers",
+Vector2(800, 416): "Salle de commandement"
+})
+
+[node name="DepuisArlongPark" type="Marker2D" parent="Arrivees"]
+position = Vector2(800, 1536)
+
+[node name="RetourArlongPark" type="Area2D" parent="."]
+position = Vector2(800, 1616)
+collision_layer = 0
+monitoring = false
+monitorable = false
+script = ExtResource("Passage")
+destination = "res://scenes/arlong_park.tscn"
+arrivee = &"DepuisPavillonOfficiers"
+zone_clic = Rect2(-88, -122, 176, 150)
+
+[node name="Etiquette" type="Label" parent="RetourArlongPark"]
+z_index = 0
+offset_left = -155.0
+offset_top = -93.0
+offset_right = 155.0
+offset_bottom = -58.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.73, 1)
+theme_override_colors/font_outline_color = Color(0.10, 0.09, 0.10, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 19
+text = "Revenir à Arlong Park"
+horizontal_alignment = 1
+
+[node name="PorteDeSortie" type="Sprite2D" parent="Paysage"]
+position = Vector2(800, 1616)
+scale = Vector2(0.88, 0.88)
+texture = ExtResource("Porte")
+offset = Vector2(0, -81.5)
+metadata/toit = true
+
+[node name="Grille" parent="Paysage" instance=ExtResource("Grille")]
+position = Vector2(640, 796.8)
+z_index = 192
+
+[node name="RatelierDeLArmurerie" type="Sprite2D" parent="Paysage"]
+position = Vector2(320, 1056)
+scale = Vector2(0.92, 0.92)
+texture = ExtResource("Ratelier")
+offset = Vector2(0, -45.5)
+
+[node name="RatelierDeRechange" type="Sprite2D" parent="Paysage"]
+position = Vector2(320, 1312)
+scale = Vector2(0.94, 0.94)
+texture = ExtResource("Ratelier")
+offset = Vector2(0, -45.5)
+
+[node name="ProvisionsNord" type="Sprite2D" parent="Paysage"]
+position = Vector2(1228.8, 1056)
+scale = Vector2(0.92, 0.92)
+texture = ExtResource("Provisions")
+offset = Vector2(0, -41)
+
+[node name="ProvisionsSud" type="Sprite2D" parent="Paysage"]
+position = Vector2(1228.8, 1312)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("Provisions")
+offset = Vector2(0, -41)
+
+[node name="EtendardOuest" type="Sprite2D" parent="Paysage"]
+position = Vector2(640, 284.8)
+scale = Vector2(1.02, 1.02)
+texture = ExtResource("Etendard")
+offset = Vector2(0, -64)
+metadata/toit = true
+
+[node name="EtendardEst" type="Sprite2D" parent="Paysage"]
+position = Vector2(908.8, 284.8)
+scale = Vector2(1.02, 1.02)
+texture = ExtResource("Etendard")
+offset = Vector2(0, -64)
+metadata/toit = true
+
+[node name="BureauDuQuartierMaitre" type="Sprite2D" parent="Paysage"]
+position = Vector2(1100.8, 409.6)
+scale = Vector2(0.92, 0.92)
+texture = ExtResource("Bureau")
+offset = Vector2(0, -47.5)
+
+[node name="BraseroDeCommandement" type="Sprite2D" parent="Paysage"]
+position = Vector2(563.2, 409.6)
+scale = Vector2(0.71, 0.71)
+texture = ExtResource("Brasero")
+offset = Vector2(0, -54)
+
+[node name="BraseroDuVestibuleOuest" type="Sprite2D" parent="Paysage"]
+position = Vector2(620.8, 1497.6)
+scale = Vector2(0.66, 0.66)
+texture = ExtResource("Brasero")
+offset = Vector2(0, -54)
+
+[node name="BraseroDuVestibuleEst" type="Sprite2D" parent="Paysage"]
+position = Vector2(908.8, 1497.6)
+scale = Vector2(0.66, 0.66)
+texture = ExtResource("Brasero")
+offset = Vector2(0, -54)
+
+[node name="GardeDeLArmurerie" parent="Rencontres" instance=ExtResource("Ennemi")]
+position = Vector2(416, 1184)
+nom = "Garde de l’armurerie"
+pv_max = 190
+degats_attaque = 20
+portee_attaque = 2
+pm_max = 3
+mob_id = 0
+quetes_a_progresser = Array[String]([])
+niveau_personnalise = 21
+groupe = "poste_armurerie"
+rayon_patrouille = 0.0
+texture_personnalisee = ExtResource("Garde")
+attaques_par_tour = 2
+
+[node name="GardeDesReserves" parent="Rencontres" instance=ExtResource("Ennemi")]
+position = Vector2(1120, 1184)
+nom = "Garde des réserves"
+pv_max = 175
+degats_attaque = 19
+portee_attaque = 2
+pm_max = 3
+mob_id = 0
+quetes_a_progresser = Array[String]([])
+niveau_personnalise = 21
+groupe = "poste_reserves"
+rayon_patrouille = 0.0
+texture_personnalisee = ExtResource("Moussaillon")
+attaques_par_tour = 2
+
+[node name="QuartierMaitreDuRecif" parent="Rencontres" instance=ExtResource("Ennemi")]
+position = Vector2(800, 416)
+nom = "Quartier-maître du récif"
+pv_max = 355
+degats_attaque = 25
+portee_attaque = 2
+pm_max = 3
+mob_id = 0
+quetes_a_progresser = Array[String]([])
+niveau_personnalise = 23
+groupe = "quartier_maitre_recif"
+rayon_patrouille = 0.0
+texture_personnalisee = ExtResource("QuartierMaitre")
+attaques_par_tour = 3

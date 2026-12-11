@@ -1,0 +1,1206 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
+[ext_resource type="Script" path="res://scripts/world/terrain_village_fushia.gd" id="Terrain"]
+[ext_resource type="Script" path="res://scripts/world/nuages_fushia.gd" id="Nuages"]
+[ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
+[ext_resource type="PackedScene" path="res://scenes/makino.tscn" id="11_makino"]
+[ext_resource type="PackedScene" path="res://scenes/pnj_marchand.tscn" id="31_marchand"]
+[ext_resource type="Script" path="res://scripts/pnj.gd" id="pnj"]
+[ext_resource type="PackedScene" path="res://scenes/pnj_woop_slap.tscn" id="21_woop_slap"]
+[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_shells.tscn" id="27_capitaine"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pnj/malo.png" id="bluepawn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pnj/alba.png" id="lancer"]
+[ext_resource type="Texture2D" path="res://assets/world/world-planches-ressource-grandline-nasse.png" id="point_dnasse"]
+[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-panneau-bois.png" id="point_dpanneau"]
+[ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="point_point"]
+
+[ext_resource type="Script" path="res://scripts/world/alabasta.gd" id="CarteTerrasses"]
+[ext_resource type="Texture2D" path="res://assets/world/fushia_village/taverne.png" id="taverne"]
+[ext_resource type="Texture2D" path="res://assets/world/fushia_village/maison.png" id="maison"]
+[ext_resource type="Texture2D" path="res://assets/world/fushia_village/moulin.png" id="moulin"]
+[ext_resource type="Texture2D" path="res://assets/world/fushia_village/etal.png" id="etal"]
+[ext_resource type="Texture2D" path="res://assets/world/fushia_village/poissonnerie.png" id="poissonnerie"]
+[ext_resource type="Texture2D" path="res://assets/world/fushia_village/ferry.png" id="ferry"]
+[ext_resource type="Texture2D" path="res://assets/world/fushia_village/bateau_peche.png" id="bateau_peche"]
+[ext_resource type="Texture2D" path="res://assets/world/fushia_village/chene.png" id="chene"]
+[ext_resource type="Texture2D" path="res://assets/world/skypiea/ville/fleurs.png" id="Fleurs"]
+[ext_resource type="Texture2D" path="res://assets/world/skypiea/ville/potager.png" id="Potager"]
+[ext_resource type="Texture2D" path="res://assets/world/skypiea/ville/lanterne.png" id="Lanterne"]
+[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-caisses-empilees.png" id="Caisses"]
+[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-tonneaux.png" id="Tonneaux"]
+[ext_resource type="Texture2D" path="res://assets/world/fushia_aventure/rocher_falaise.png" id="RocherDuCol"]
+[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/nature/rochers_moussus.png" id="RochersCotiers"]
+[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/nature/pin_de_montagne.png" id="PinDuCol"]
+
+[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/borne_amarrage.png" id="BorneAmarrage"]
+
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/maison_terre.png" id="MaisonBasse"]
+[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/cabane_de_peche.png" id="CabaneDePeche"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/puits.png" id="Puits"]
+
+[sub_resource type="CircleShape2D" id="RayonDialogue"]
+radius = 47.0
+
+[sub_resource type="RectangleShape2D" id="SeuilCorvo"]
+size = Vector2(104, 76)
+
+[sub_resource type="RectangleShape2D" id="SeuilBois"]
+size = Vector2(98, 74)
+
+[node name="Fushia" instance=ExtResource("Zone")]
+script = ExtResource("CarteTerrasses")
+renouveler_rencontres = false
+mouillage_chaloupe = Vector2(728, 1742)
+quai_chaloupe = Vector2(662.4, 1673.8)
+
+[node name="TerrainZone" parent="." index="0"]
+texture_filter = 1
+texture_repeat = 2
+script = ExtResource("Terrain")
+
+[node name="player" parent="." index="5"]
+position = Vector2(2576, 1152)
+
+[node name="Camera2D" parent="player" index="2"]
+zoom = Vector2(0.92, 0.92)
+
+[node name="Titre" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="0"]
+text = "Fushia"
+
+[node name="Carte" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="1"]
+custom_minimum_size = Vector2(200, 120)
+reperes = Dictionary[Vector2, String]({
+	Vector2(2704, 1146): "Place du puits",
+	Vector2(2904, 1064): "Taverne de Makino",
+	Vector2(915.2, 1547): "Quai des Voiles",
+	Vector2(1712, 1452): "Remise des filets",
+	Vector2(2416, 2100): "Ponton de pêche",
+	Vector2(3897.6, 1280): "Moulin du Levant",
+	Vector2(2672, 1976): "Crique du Levant"
+})
+
+[node name="DepuisBois" type="Marker2D" parent="Arrivees"]
+position = Vector2(1708.8, 718.4)
+
+[node name="DepuisCorvo" type="Marker2D" parent="Arrivees"]
+position = Vector2(3571.2, 830.4)
+
+[node name="DepuisShells" type="Marker2D" parent="Arrivees"]
+position = Vector2(1100.8, 1448)
+
+[node name="DepuisNavireDuRoux" type="Marker2D" parent="Arrivees"]
+position = Vector2(662.4, 1673.8)
+
+[node name="Nuages" type="Node2D" parent="."]
+z_index = 12
+texture_filter = 1
+script = ExtResource("Nuages")
+
+[node name="VersMontCorvo" type="Area2D" parent="."]
+position = Vector2(3795.2, 718.4)
+collision_layer = 0
+script = ExtResource("Passage")
+destination = "res://scenes/mont_corvo.tscn"
+arrivee = &"DepuisFushia"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VersMontCorvo"]
+shape = SubResource("SeuilCorvo")
+
+[node name="Etiquette" type="Label" parent="VersMontCorvo"]
+z_index = 18
+offset_left = -180.0
+offset_top = -120.0
+offset_right = 180.0
+offset_bottom = -84.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.89, 0.64, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.15, 0.13, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 26
+text = "Col du mont Corvo"
+horizontal_alignment = 1
+
+[node name="VersBois" type="Area2D" parent="."]
+position = Vector2(1574.4, 651.2)
+collision_layer = 0
+script = ExtResource("Passage")
+destination = "res://scenes/fushia.tscn"
+arrivee = &"DepuisVillage"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VersBois"]
+shape = SubResource("SeuilBois")
+
+[node name="Etiquette" type="Label" parent="VersBois"]
+z_index = 18
+offset_left = -180.0
+offset_top = -118.0
+offset_right = 180.0
+offset_bottom = -84.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.89, 0.64, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.15, 0.13, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 26
+text = "Bois du Moulin"
+horizontal_alignment = 1
+
+[node name="makino" parent="." groups=["pnj_fushia"] instance=ExtResource("11_makino")]
+position = Vector2(2904, 1064)
+chain_quetes = Array[String](["fushia_reperes"])
+nom_affiche = "Makino"
+paroles = "Installe-toi. On tire notre pain du moulin et notre poisson du quai. Shanks et les siens font escale ici. Quand les bandits s’en prennent au village, le Roux répond présent. Corbin est au quai si tu veux lui parler."
+
+[node name="woop_slap" parent="." instance=ExtResource("21_woop_slap")]
+position = Vector2(2512, 1180)
+nom_affiche = "Woop Slap"
+paroles = "Cinquante ans que je répare les dégâts de ce village… Va voir le monde, gamin. Mais reviens nous raconter ce que tu as vu, hein ?"
+
+[node name="Alba" type="Node2D" parent="." groups=["pnj_fushia"]]
+position = Vector2(3251.2, 1150.4)
+script = ExtResource("pnj")
+largeur_zone_clic = 78.0
+hauteur_zone_clic = 112.0
+chain_quetes = Array[String](["fushia_guet", "fushia_fanal"])
+nom_affiche = "Alba, la garde"
+paroles = "Shanks et son équipage veillent sur Fushia. Je garde aussi un œil sur le camp du nord. Pour y aller, prends le chemin du bois à l’ouest du village."
+
+[node name="Sprite2D" type="Sprite2D" parent="Alba"]
+position = Vector2(0.000, -45.000)
+texture = ExtResource("lancer")
+
+[node name="Area2D" type="Area2D" parent="Alba"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Alba/Area2D"]
+shape = SubResource("RayonDialogue")
+
+[node name="Nom" type="Label" parent="Alba"]
+z_index = 16
+offset_left = -142.0
+offset_top = -122.0
+offset_right = 142.0
+offset_bottom = -92.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 16
+text = "Alba, la garde"
+horizontal_alignment = 1
+
+[node name="Malo" type="Node2D" parent="." groups=["pnj_fushia"]]
+position = Vector2(1321.6, 1484.8)
+script = ExtResource("pnj")
+largeur_zone_clic = 78.0
+hauteur_zone_clic = 109.0
+chain_quetes = Array[String](["fushia_bois"])
+nom_affiche = "Malo du port"
+paroles = "Prends le chemin du bois à l’ouest. Les vagues rejettent du bois flotté entre les rochers des plages voisines. Rapporte-le avant la marée haute."
+
+[node name="Sprite2D" type="Sprite2D" parent="Malo"]
+position = Vector2(0.000, -43.500)
+texture = ExtResource("bluepawn")
+
+[node name="Area2D" type="Area2D" parent="Malo"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Malo/Area2D"]
+shape = SubResource("RayonDialogue")
+
+[node name="Nom" type="Label" parent="Malo"]
+z_index = 16
+offset_left = -142.0
+offset_top = -119.0
+offset_right = 142.0
+offset_bottom = -89.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 16
+text = "Malo du port"
+horizontal_alignment = 1
+
+[node name="Corbin" type="Node2D" parent="." groups=["pnj_fushia"]]
+position = Vector2(1155.2, 1420)
+script = ExtResource("pnj")
+largeur_zone_clic = 64.0
+hauteur_zone_clic = 100.0
+chain_quetes = Array[String](["c0_corbin_promesse"])
+nom_affiche = "Corbin, le veilleur"
+paroles = "Tu vois cette goélette au quai ? Elle est à moi, et elle pourrait être à toi. Une seule condition : quand tu reviendras, raconte-moi ce que tu as vu là-bas. N'importe quoi — un poisson, une île, un rêve. Si tu oublies, je le saurai."
+
+[node name="Sprite2D" type="Sprite2D" parent="Corbin"]
+position = Vector2(0, -41)
+texture = ExtResource("bluepawn")
+
+[node name="Area2D" type="Area2D" parent="Corbin"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Corbin/Area2D"]
+shape = SubResource("RayonDialogue")
+
+[node name="Nom" type="Label" parent="Corbin"]
+z_index = 16
+offset_left = -140.0
+offset_top = -111.0
+offset_right = 140.0
+offset_bottom = -85.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 17
+text = "Corbin"
+horizontal_alignment = 1
+
+[node name="MarchandAmbulant" parent="." instance=ExtResource("31_marchand")]
+position = Vector2(2450, 1316)
+
+[node name="capitaine_ferry" parent="." instance=ExtResource("27_capitaine")]
+position = Vector2(905.6, 1556)
+
+[node name="RepereQuai" type="Node2D" parent="." groups=["points_fushia"]]
+position = Vector2(1155.2, 1478.4)
+script = ExtResource("point_point")
+titre = "Quai des Voiles"
+description = "Le sentier de terre conduit au puits et à la taverne de Makino. La chaloupe permet de rejoindre le navire de Shanks."
+quete = "fushia_reperes"
+
+[node name="Sprite2D" type="Sprite2D" parent="RepereQuai"]
+position = Vector2(0, 0)
+texture = ExtResource("point_dpanneau")
+offset = Vector2(0, -47)
+scale = Vector2(0.8, 0.8)
+
+[node name="Etiquette" type="Label" parent="RepereQuai"]
+z_index = 16
+offset_left = -142.0
+offset_top = -91.80000000000001
+offset_right = 142.0
+offset_bottom = -61.80000000000001
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 17
+text = ""
+horizontal_alignment = 1
+
+[node name="PanneauDuBassin" type="Node2D" parent="." groups=["points_fushia"]]
+position = Vector2(1712, 1452)
+script = ExtResource("point_point")
+titre = "Remise des filets"
+description = "Les pêcheurs rangent leurs filets et réparent leurs nasses ici. Suis le chemin le long de la côte pour rejoindre leur ponton."
+
+[node name="Sprite2D" type="Sprite2D" parent="PanneauDuBassin"]
+position = Vector2(0, 0)
+texture = ExtResource("point_dpanneau")
+offset = Vector2(0, -47)
+scale = Vector2(0.8, 0.8)
+
+[node name="Etiquette" type="Label" parent="PanneauDuBassin"]
+z_index = 16
+offset_left = -142.0
+offset_top = -91.80000000000001
+offset_right = 142.0
+offset_bottom = -61.80000000000001
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 17
+text = ""
+horizontal_alignment = 1
+
+[node name="PanneauTaverne" type="Node2D" parent="." groups=["points_fushia"]]
+position = Vector2(2816, 1016)
+script = ExtResource("point_point")
+titre = "Taverne de Makino"
+description = "La taverne donne sur la place du village. Makino accueille les voyageurs devant l’entrée et leur indique les chemins de l’île."
+
+[node name="Sprite2D" type="Sprite2D" parent="PanneauTaverne"]
+position = Vector2(0, 0)
+texture = ExtResource("point_dpanneau")
+offset = Vector2(0, -47)
+scale = Vector2(0.8, 0.8)
+
+[node name="Etiquette" type="Label" parent="PanneauTaverne"]
+z_index = 16
+offset_left = -142.0
+offset_top = -91.80000000000001
+offset_right = 142.0
+offset_bottom = -61.80000000000001
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 17
+text = ""
+horizontal_alignment = 1
+
+[node name="PanneauCrique" type="Node2D" parent="." groups=["points_fushia"]]
+position = Vector2(2672, 1976)
+script = ExtResource("point_point")
+titre = "Crique du Levant"
+description = "Les pêcheurs relèvent leurs nasses près du ponton. Le chemin de terre retourne à la poissonnerie puis au village."
+
+[node name="Sprite2D" type="Sprite2D" parent="PanneauCrique"]
+position = Vector2(0, 0)
+texture = ExtResource("point_dpanneau")
+offset = Vector2(0, -47)
+scale = Vector2(0.8, 0.8)
+
+[node name="Etiquette" type="Label" parent="PanneauCrique"]
+z_index = 16
+offset_left = -142.0
+offset_top = -91.80000000000001
+offset_right = 142.0
+offset_bottom = -61.80000000000001
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 17
+text = ""
+horizontal_alignment = 1
+
+[node name="PanneauMoulin" type="Node2D" parent="." groups=["points_fushia"]]
+position = Vector2(3763.2, 1274.4)
+script = ExtResource("point_point")
+titre = "Moulin de Fushia"
+description = "Le vent du large tourne les ailes du moulin. La farine est portée chaque matin à la taverne et au marché."
+
+[node name="Sprite2D" type="Sprite2D" parent="PanneauMoulin"]
+position = Vector2(0, 0)
+texture = ExtResource("point_dpanneau")
+offset = Vector2(0, -47)
+scale = Vector2(0.8, 0.8)
+
+[node name="Etiquette" type="Label" parent="PanneauMoulin"]
+z_index = 16
+offset_left = -142.0
+offset_top = -91.80000000000001
+offset_right = 142.0
+offset_bottom = -61.80000000000001
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 17
+text = ""
+horizontal_alignment = 1
+
+[node name="Nasse1" type="Node2D" parent="." groups=["points_fushia"]]
+position = Vector2(713.6, 1579.2)
+script = ExtResource("point_point")
+titre = "Nasse à poissons"
+quete = "fushia_nasses"
+objet = "322"
+
+[node name="Sprite2D" type="Sprite2D" parent="Nasse1"]
+position = Vector2(0, 0)
+texture = ExtResource("point_dnasse")
+offset = Vector2(-0.5, -43)
+scale = Vector2(0.75, 0.75)
+region_enabled = true
+region_rect = Rect2(0, 0, 127, 96)
+
+[node name="Etiquette" type="Label" parent="Nasse1"]
+z_index = 16
+offset_left = -142.0
+offset_top = -84.0
+offset_right = 142.0
+offset_bottom = -54.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 17
+text = ""
+horizontal_alignment = 1
+
+[node name="Nasse2" type="Node2D" parent="." groups=["points_fushia"]]
+position = Vector2(2482, 2067)
+script = ExtResource("point_point")
+titre = "Nasse à poissons"
+quete = "fushia_nasses"
+objet = "322"
+
+[node name="Sprite2D" type="Sprite2D" parent="Nasse2"]
+position = Vector2(0, 0)
+texture = ExtResource("point_dnasse")
+offset = Vector2(-0.5, -43)
+scale = Vector2(0.75, 0.75)
+region_enabled = true
+region_rect = Rect2(0, 0, 127, 96)
+
+[node name="Etiquette" type="Label" parent="Nasse2"]
+z_index = 16
+offset_left = -142.0
+offset_top = -84.0
+offset_right = 142.0
+offset_bottom = -54.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 17
+text = ""
+horizontal_alignment = 1
+
+[node name="Nasse3" type="Node2D" parent="." groups=["points_fushia"]]
+position = Vector2(2381.4, 2114)
+script = ExtResource("point_point")
+titre = "Nasse à poissons"
+quete = "fushia_nasses"
+objet = "322"
+
+[node name="Sprite2D" type="Sprite2D" parent="Nasse3"]
+position = Vector2(0, 0)
+texture = ExtResource("point_dnasse")
+offset = Vector2(-0.5, -43)
+scale = Vector2(0.75, 0.75)
+region_enabled = true
+region_rect = Rect2(0, 0, 127, 96)
+
+[node name="Etiquette" type="Label" parent="Nasse3"]
+z_index = 16
+offset_left = -142.0
+offset_top = -84.0
+offset_right = 142.0
+offset_bottom = -54.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 17
+text = ""
+horizontal_alignment = 1
+
+[node name="TaverneDeMakino" type="Sprite2D" parent="Paysage"]
+position = Vector2(3064, 1010)
+texture = ExtResource("taverne")
+scale = Vector2(0.62, 0.62)
+offset = Vector2(0, -143.98)
+metadata/emprise = Vector2(72, 67)
+
+[node name="PuitsDeLaPlace" type="Sprite2D" parent="Paysage"]
+position = Vector2(2696, 1110)
+texture = ExtResource("Puits")
+scale = Vector2(0.94, 0.94)
+offset = Vector2(0, -57)
+metadata/emprise = Vector2(22, 20)
+
+[node name="CheneDerriereLePuits" type="Sprite2D" parent="Paysage"]
+position = Vector2(2712, 825)
+texture = ExtResource("chene")
+scale = Vector2(0.58, 0.58)
+offset = Vector2(0, -168)
+metadata/emprise = Vector2(24, 21)
+
+[node name="CheneDeLaTaverne" type="Sprite2D" parent="Paysage"]
+position = Vector2(2986, 864)
+texture = ExtResource("chene")
+scale = Vector2(0.52, 0.52)
+offset = Vector2(0, -164)
+flip_h = true
+metadata/emprise = Vector2(22, 21)
+
+[node name="MoulinDuLevant" type="Sprite2D" parent="Paysage"]
+position = Vector2(3897.6, 1280)
+texture = ExtResource("moulin")
+scale = Vector2(0.61, 0.61)
+offset = Vector2(0, -157.42)
+metadata/emprise = Vector2(39, 35)
+
+[node name="Poissonnerie" type="Sprite2D" parent="Paysage"]
+position = Vector2(2852, 1838)
+texture = ExtResource("poissonnerie")
+scale = Vector2(0.6, 0.6)
+offset = Vector2(0, -114.85)
+metadata/emprise = Vector2(66, 59)
+
+[node name="RemiseDesFilets" type="Sprite2D" parent="Paysage"]
+position = Vector2(1664, 1432)
+texture = ExtResource("CabaneDePeche")
+scale = Vector2(0.72, 0.72)
+offset = Vector2(0, -66)
+metadata/emprise = Vector2(30, 26)
+
+[node name="CabaneDesPecheurs" type="Sprite2D" parent="Paysage"]
+position = Vector2(3032, 1992)
+texture = ExtResource("CabaneDePeche")
+scale = Vector2(0.72, 0.72)
+offset = Vector2(0, -66)
+metadata/emprise = Vector2(30, 26)
+flip_h = true
+
+[node name="RemiseDesCordages" type="Sprite2D" parent="Paysage"]
+position = Vector2(1424, 1448)
+texture = ExtResource("CabaneDePeche")
+scale = Vector2(0.72, 0.72)
+offset = Vector2(0, -66)
+metadata/emprise = Vector2(30, 26)
+flip_h = true
+
+[node name="FerryDeFushia" type="Sprite2D" parent="Paysage"]
+position = Vector2(546, 1578)
+texture = ExtResource("ferry")
+scale = Vector2(0.58, 0.58)
+offset = Vector2(0, -144.5)
+z_index = -6
+
+[node name="BateauDesNasses" type="Sprite2D" parent="Paysage"]
+position = Vector2(2250, 2130)
+texture = ExtResource("bateau_peche")
+scale = Vector2(0.41, 0.41)
+offset = Vector2(0, -195)
+z_index = -6
+
+[node name="Maison01" type="Sprite2D" parent="Paysage"]
+position = Vector2(2096, 924)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.84, 0.84)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
+
+[node name="Maison02" type="Sprite2D" parent="Paysage"]
+position = Vector2(2300, 976)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.88, 0.88)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
+flip_h = true
+
+[node name="Maison03" type="Sprite2D" parent="Paysage"]
+position = Vector2(2524, 951)
+texture = ExtResource("maison")
+scale = Vector2(0.53, 0.53)
+offset = Vector2(0, -146)
+metadata/emprise = Vector2(36, 33)
+
+[node name="Maison04" type="Sprite2D" parent="Paysage"]
+position = Vector2(1866, 1027)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.84, 0.84)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
+flip_h = true
+
+[node name="Maison05" type="Sprite2D" parent="Paysage"]
+position = Vector2(2310, 1302)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.88, 0.88)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
+
+[node name="Maison06" type="Sprite2D" parent="Paysage"]
+position = Vector2(2544, 1440)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.78, 0.78)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
+flip_h = true
+
+[node name="Maison07" type="Sprite2D" parent="Paysage"]
+position = Vector2(3220, 956)
+texture = ExtResource("maison")
+scale = Vector2(0.51, 0.51)
+offset = Vector2(0, -146)
+metadata/emprise = Vector2(36, 33)
+
+[node name="Maison08" type="Sprite2D" parent="Paysage"]
+position = Vector2(3488, 1051)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.88, 0.88)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
+flip_h = true
+
+[node name="Maison09" type="Sprite2D" parent="Paysage"]
+position = Vector2(3650, 1328)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.78, 0.78)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
+
+[node name="Maison10" type="Sprite2D" parent="Paysage"]
+position = Vector2(3200, 1384)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.84, 0.84)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
+flip_h = true
+
+[node name="Maison11" type="Sprite2D" parent="Paysage"]
+position = Vector2(3012, 1584)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.88, 0.88)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
+
+[node name="Maison12" type="Sprite2D" parent="Paysage"]
+position = Vector2(1548, 1188)
+texture = ExtResource("MaisonBasse")
+scale = Vector2(0.78, 0.78)
+offset = Vector2(0, -65)
+metadata/emprise = Vector2(31, 28)
+flip_h = true
+
+[node name="Etal01" type="Sprite2D" parent="Paysage"]
+position = Vector2(2544, 1296)
+texture = ExtResource("etal")
+scale = Vector2(0.33, 0.33)
+offset = Vector2(0, -107.76)
+metadata/emprise = Vector2(31, 27)
+
+[node name="Etal04" type="Sprite2D" parent="Paysage"]
+position = Vector2(3004, 1235)
+texture = ExtResource("etal")
+scale = Vector2(0.33, 0.33)
+offset = Vector2(0, -107.76)
+metadata/emprise = Vector2(31, 27)
+flip_h = true
+
+[node name="Chene01" type="Sprite2D" parent="Paysage"]
+position = Vector2(2432, 104)
+texture = ExtResource("chene")
+scale = Vector2(0.4, 0.4)
+offset = Vector2(0, -159.52)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene02" type="Sprite2D" parent="Paysage"]
+position = Vector2(2432, 232)
+texture = ExtResource("chene")
+scale = Vector2(0.45, 0.45)
+offset = Vector2(0, -164.2)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Chene03" type="Sprite2D" parent="Paysage"]
+position = Vector2(2368, 328)
+texture = ExtResource("chene")
+scale = Vector2(0.49, 0.49)
+offset = Vector2(0, -168.02)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene04" type="Sprite2D" parent="Paysage"]
+position = Vector2(2342.4, 530)
+texture = ExtResource("chene")
+scale = Vector2(0.54, 0.54)
+offset = Vector2(0, -171.21)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Chene05" type="Sprite2D" parent="Paysage"]
+position = Vector2(1984, 504)
+texture = ExtResource("chene")
+scale = Vector2(0.36, 0.36)
+offset = Vector2(0, -153.69)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene06" type="Sprite2D" parent="Paysage"]
+position = Vector2(1980, 652)
+texture = ExtResource("chene")
+scale = Vector2(0.4, 0.4)
+offset = Vector2(0, -159.52)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Chene07" type="Sprite2D" parent="Paysage"]
+position = Vector2(1760, 544)
+texture = ExtResource("chene")
+scale = Vector2(0.45, 0.45)
+offset = Vector2(0, -164.2)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene08" type="Sprite2D" parent="Paysage"]
+position = Vector2(1452.8, 714)
+texture = ExtResource("chene")
+scale = Vector2(0.49, 0.49)
+offset = Vector2(0, -168.02)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Chene09" type="Sprite2D" parent="Paysage"]
+position = Vector2(1526.4, 825)
+texture = ExtResource("chene")
+scale = Vector2(0.54, 0.54)
+offset = Vector2(0, -171.21)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene10" type="Sprite2D" parent="Paysage"]
+position = Vector2(1363.2, 846.4)
+texture = ExtResource("chene")
+scale = Vector2(0.36, 0.36)
+offset = Vector2(0, -153.69)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Chene11" type="Sprite2D" parent="Paysage"]
+position = Vector2(1280, 964.8)
+texture = ExtResource("chene")
+scale = Vector2(0.4, 0.4)
+offset = Vector2(0, -159.52)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene12" type="Sprite2D" parent="Paysage"]
+position = Vector2(1164.8, 1022.4)
+texture = ExtResource("chene")
+scale = Vector2(0.45, 0.45)
+offset = Vector2(0, -164.2)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Chene13" type="Sprite2D" parent="Paysage"]
+position = Vector2(3148.8, 450)
+texture = ExtResource("chene")
+scale = Vector2(0.49, 0.49)
+offset = Vector2(0, -168.02)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene14" type="Sprite2D" parent="Paysage"]
+position = Vector2(3372.8, 539)
+texture = ExtResource("chene")
+scale = Vector2(0.54, 0.54)
+offset = Vector2(0, -171.21)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Chene15" type="Sprite2D" parent="Paysage"]
+position = Vector2(3833, 799)
+texture = ExtResource("chene")
+scale = Vector2(0.36, 0.36)
+offset = Vector2(0, -153.69)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene16" type="Sprite2D" parent="Paysage"]
+position = Vector2(3920, 910)
+texture = ExtResource("chene")
+scale = Vector2(0.4, 0.4)
+offset = Vector2(0, -159.52)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Chene17" type="Sprite2D" parent="Paysage"]
+position = Vector2(4172.8, 923.2)
+texture = ExtResource("chene")
+scale = Vector2(0.45, 0.45)
+offset = Vector2(0, -164.2)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene18" type="Sprite2D" parent="Paysage"]
+position = Vector2(4025.6, 1124.8)
+texture = ExtResource("chene")
+scale = Vector2(0.49, 0.49)
+offset = Vector2(0, -168.02)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Chene19" type="Sprite2D" parent="Paysage"]
+position = Vector2(4243.2, 1150.4)
+texture = ExtResource("chene")
+scale = Vector2(0.54, 0.54)
+offset = Vector2(0, -171.21)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene20" type="Sprite2D" parent="Paysage"]
+position = Vector2(3942.4, 1375.2)
+texture = ExtResource("chene")
+scale = Vector2(0.36, 0.36)
+offset = Vector2(0, -153.69)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Chene21" type="Sprite2D" parent="Paysage"]
+position = Vector2(3808, 1395.2)
+texture = ExtResource("chene")
+scale = Vector2(0.4, 0.4)
+offset = Vector2(0, -159.52)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene22" type="Sprite2D" parent="Paysage"]
+position = Vector2(3686.4, 1558.4)
+texture = ExtResource("chene")
+scale = Vector2(0.45, 0.45)
+offset = Vector2(0, -164.2)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Chene23" type="Sprite2D" parent="Paysage"]
+position = Vector2(3424, 1558)
+texture = ExtResource("chene")
+scale = Vector2(0.49, 0.49)
+offset = Vector2(0, -168.02)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene24" type="Sprite2D" parent="Paysage"]
+position = Vector2(3289.6, 1841.6)
+texture = ExtResource("chene")
+scale = Vector2(0.54, 0.54)
+offset = Vector2(0, -171.21)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Chene25" type="Sprite2D" parent="Paysage"]
+position = Vector2(3059.2, 1912)
+texture = ExtResource("chene")
+scale = Vector2(0.36, 0.36)
+offset = Vector2(0, -153.69)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene26" type="Sprite2D" parent="Paysage"]
+position = Vector2(2867.2, 1835.2)
+texture = ExtResource("chene")
+scale = Vector2(0.4, 0.4)
+offset = Vector2(0, -159.52)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Chene27" type="Sprite2D" parent="Paysage"]
+position = Vector2(1113.6, 1124.8)
+texture = ExtResource("chene")
+scale = Vector2(0.45, 0.45)
+offset = Vector2(0, -164.2)
+metadata/emprise = Vector2(22, 21)
+flip_h = true
+
+[node name="Chene28" type="Sprite2D" parent="Paysage"]
+position = Vector2(1644.8, 993.6)
+texture = ExtResource("chene")
+scale = Vector2(0.49, 0.49)
+offset = Vector2(0, -168.02)
+metadata/emprise = Vector2(22, 21)
+
+[node name="Jardin01" type="Sprite2D" parent="Paysage"]
+position = Vector2(2540, 1032)
+texture = ExtResource("Potager")
+scale = Vector2(0.62, 0.62)
+offset = Vector2(0, -48)
+metadata/emprise = Vector2(42, 37)
+
+[node name="Jardin02" type="Sprite2D" parent="Paysage"]
+position = Vector2(3760, 1389)
+texture = ExtResource("Potager")
+scale = Vector2(0.62, 0.62)
+offset = Vector2(0, -48)
+metadata/emprise = Vector2(42, 37)
+
+[node name="Jardin04" type="Sprite2D" parent="Paysage"]
+position = Vector2(3232, 1494)
+texture = ExtResource("Potager")
+scale = Vector2(0.62, 0.62)
+offset = Vector2(0, -48)
+metadata/emprise = Vector2(42, 37)
+
+[node name="Jardin05" type="Sprite2D" parent="Paysage"]
+position = Vector2(3458, 941)
+texture = ExtResource("Potager")
+scale = Vector2(0.62, 0.62)
+offset = Vector2(0, -48)
+metadata/emprise = Vector2(42, 37)
+
+[node name="Jardin06" type="Sprite2D" parent="Paysage"]
+position = Vector2(3104, 912)
+texture = ExtResource("Potager")
+scale = Vector2(0.62, 0.62)
+offset = Vector2(0, -48)
+metadata/emprise = Vector2(42, 37)
+
+[node name="Jardin07" type="Sprite2D" parent="Paysage"]
+position = Vector2(2220, 990)
+texture = ExtResource("Potager")
+scale = Vector2(0.62, 0.62)
+offset = Vector2(0, -48)
+metadata/emprise = Vector2(42, 37)
+
+[node name="Jardin08" type="Sprite2D" parent="Paysage"]
+position = Vector2(1672, 809)
+texture = ExtResource("Potager")
+scale = Vector2(0.62, 0.62)
+offset = Vector2(0, -48)
+metadata/emprise = Vector2(42, 37)
+
+[node name="Fleurs01" type="Sprite2D" parent="Paysage"]
+position = Vector2(2720, 1064)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.63, 0.63)
+offset = Vector2(0, -2.93)
+
+[node name="Fleurs02" type="Sprite2D" parent="Paysage"]
+position = Vector2(2460, 1080)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.71, 0.71)
+offset = Vector2(0, -6.15)
+
+[node name="Fleurs03" type="Sprite2D" parent="Paysage"]
+position = Vector2(2224, 1146)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.55, 0.55)
+offset = Vector2(0, 1.23)
+
+[node name="Fleurs04" type="Sprite2D" parent="Paysage"]
+position = Vector2(2713.6, 1296)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.63, 0.63)
+offset = Vector2(0, -2.93)
+
+[node name="Fleurs05" type="Sprite2D" parent="Paysage"]
+position = Vector2(3226, 1068)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.71, 0.71)
+offset = Vector2(0, -6.15)
+
+[node name="Fleurs06" type="Sprite2D" parent="Paysage"]
+position = Vector2(3833.6, 1344)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.55, 0.55)
+offset = Vector2(0, 1.23)
+
+[node name="Fleurs07" type="Sprite2D" parent="Paysage"]
+position = Vector2(3065.6, 1356.8)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.63, 0.63)
+offset = Vector2(0, -2.93)
+
+[node name="Fleurs08" type="Sprite2D" parent="Paysage"]
+position = Vector2(3270.4, 1516.8)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.71, 0.71)
+offset = Vector2(0, -6.15)
+
+[node name="Fleurs09" type="Sprite2D" parent="Paysage"]
+position = Vector2(2712, 946)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.55, 0.55)
+offset = Vector2(0, 1.23)
+
+[node name="Fleurs10" type="Sprite2D" parent="Paysage"]
+position = Vector2(2320, 1042)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.63, 0.63)
+offset = Vector2(0, -2.93)
+
+[node name="Fleurs11" type="Sprite2D" parent="Paysage"]
+position = Vector2(2112, 985)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.71, 0.71)
+offset = Vector2(0, -6.15)
+
+[node name="Fleurs12" type="Sprite2D" parent="Paysage"]
+position = Vector2(3577.6, 1158.4)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.55, 0.55)
+offset = Vector2(0, 1.23)
+
+[node name="Fleurs13" type="Sprite2D" parent="Paysage"]
+position = Vector2(3100, 1030)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.63, 0.63)
+offset = Vector2(0, -2.93)
+
+[node name="Fleurs14" type="Sprite2D" parent="Paysage"]
+position = Vector2(3530, 816)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.71, 0.71)
+offset = Vector2(0, -6.15)
+
+[node name="Lanterne01" type="Sprite2D" parent="Paysage"]
+position = Vector2(2880, 1030)
+texture = ExtResource("Lanterne")
+scale = Vector2(0.58, 0.58)
+offset = Vector2(0, -46.67)
+metadata/emprise = Vector2(8, 8)
+
+[node name="Lanterne02" type="Sprite2D" parent="Paysage"]
+position = Vector2(2324, 1120)
+texture = ExtResource("Lanterne")
+scale = Vector2(0.58, 0.58)
+offset = Vector2(0, -46.67)
+metadata/emprise = Vector2(8, 8)
+
+[node name="Lanterne04" type="Sprite2D" parent="Paysage"]
+position = Vector2(3152, 1162)
+texture = ExtResource("Lanterne")
+scale = Vector2(0.58, 0.58)
+offset = Vector2(0, -46.67)
+metadata/emprise = Vector2(8, 8)
+
+[node name="Lanterne05" type="Sprite2D" parent="Paysage"]
+position = Vector2(1011.2, 1374.4)
+texture = ExtResource("Lanterne")
+scale = Vector2(0.58, 0.58)
+offset = Vector2(0, -46.67)
+metadata/emprise = Vector2(8, 8)
+
+[node name="Lanterne06" type="Sprite2D" parent="Paysage"]
+position = Vector2(1222.4, 1499.2)
+texture = ExtResource("Lanterne")
+scale = Vector2(0.58, 0.58)
+offset = Vector2(0, -46.67)
+metadata/emprise = Vector2(8, 8)
+
+[node name="Chargement01" type="Sprite2D" parent="Paysage"]
+position = Vector2(972.8, 1425.6)
+texture = ExtResource("Tonneaux")
+scale = Vector2(0.78, 0.78)
+offset = Vector2(0, -19.2)
+metadata/emprise = Vector2(15, 13)
+
+[node name="Chargement02" type="Sprite2D" parent="Paysage"]
+position = Vector2(1286.4, 1419.2)
+texture = ExtResource("Caisses")
+scale = Vector2(0.6, 0.6)
+offset = Vector2(0, -47.45)
+metadata/emprise = Vector2(15, 13)
+
+[node name="Chargement03" type="Sprite2D" parent="Paysage"]
+position = Vector2(1139.2, 1547.2)
+texture = ExtResource("Tonneaux")
+scale = Vector2(0.66, 0.66)
+offset = Vector2(0, -16.76)
+metadata/emprise = Vector2(15, 13)
+
+[node name="RocherOuestDuCol" type="Sprite2D" parent="Paysage"]
+position = Vector2(3625.6, 687)
+texture = ExtResource("RocherDuCol")
+scale = Vector2(1.67, 1.67)
+offset = Vector2(0, -35)
+metadata/emprise = Vector2(39, 37)
+
+[node name="RocherEstDuCol" type="Sprite2D" parent="Paysage"]
+position = Vector2(3891.2, 711.4)
+texture = ExtResource("RocherDuCol")
+scale = Vector2(1.83, 1.83)
+offset = Vector2(0, -36)
+flip_h = true
+metadata/emprise = Vector2(42, 40)
+
+[node name="RochersDuGuet" type="Sprite2D" parent="Paysage"]
+position = Vector2(3717.6, 577)
+texture = ExtResource("RochersCotiers")
+scale = Vector2(1.35, 1.35)
+offset = Vector2(0, -34)
+metadata/emprise = Vector2(34, 30)
+
+[node name="PinDuVersantOuest" type="Sprite2D" parent="Paysage"]
+position = Vector2(3449.6, 748.4)
+texture = ExtResource("PinDuCol")
+scale = Vector2(0.82, 0.82)
+offset = Vector2(0, -94)
+metadata/emprise = Vector2(21, 19)
+
+[node name="PinDuVersantEst" type="Sprite2D" parent="Paysage"]
+position = Vector2(3810, 873.4)
+texture = ExtResource("PinDuCol")
+scale = Vector2(0.91, 0.91)
+offset = Vector2(0, -94)
+flip_h = true
+metadata/emprise = Vector2(22, 22)
+
+[node name="PinDeLaCrete" type="Sprite2D" parent="Paysage"]
+position = Vector2(4019.2, 651.4)
+texture = ExtResource("PinDuCol")
+scale = Vector2(0.76, 0.76)
+offset = Vector2(0, -94)
+metadata/emprise = Vector2(20, 18)
+
+[node name="RochersDeLaPointeOuest" type="Sprite2D" parent="Paysage"]
+position = Vector2(1088, 728)
+texture = ExtResource("RochersCotiers")
+scale = Vector2(1.35, 1.35)
+offset = Vector2(0, -31)
+metadata/emprise = Vector2(38, 34)
+
+[node name="RochersDeLaPremiereAnse" type="Sprite2D" parent="Paysage"]
+position = Vector2(1017.6, 846.4)
+texture = ExtResource("RochersCotiers")
+scale = Vector2(0.85, 0.85)
+offset = Vector2(0, -29)
+flip_h = true
+metadata/emprise = Vector2(25, 20)
+
+[node name="RochersDeLaCrique" type="Sprite2D" parent="Paysage"]
+position = Vector2(2880, 1988.8)
+texture = ExtResource("RochersCotiers")
+scale = Vector2(1.22, 1.22)
+offset = Vector2(0, -32)
+metadata/emprise = Vector2(32, 28)
+
+[node name="RochersDuLevant" type="Sprite2D" parent="Paysage"]
+position = Vector2(3468.8, 1854.4)
+texture = ExtResource("RochersCotiers")
+scale = Vector2(1.05, 1.05)
+offset = Vector2(0, -31)
+flip_h = true
+metadata/emprise = Vector2(30, 28)
+
+[node name="BarqueDeLaCrique" type="Sprite2D" parent="Paysage"]
+position = Vector2(2574, 2228)
+texture = ExtResource("bateau_peche")
+scale = Vector2(0.32, 0.32)
+offset = Vector2(0, -195)
+flip_h = true
+z_index = -6
+
+[node name="ReserveDeLaCriee" type="Sprite2D" parent="Paysage"]
+position = Vector2(2800, 1911.2)
+texture = ExtResource("Tonneaux")
+scale = Vector2(0.7, 0.7)
+offset = Vector2(0, -17.78)
+metadata/emprise = Vector2(14, 12)
+
+[node name="BornesDuQuai01" type="Sprite2D" parent="Paysage"]
+position = Vector2(787.2, 1586)
+texture = ExtResource("BorneAmarrage")
+scale = Vector2(0.62, 0.62)
+offset = Vector2(0, -18.56)
+metadata/emprise = Vector2(8, 8)
+
+[node name="BornesDuQuai02" type="Sprite2D" parent="Paysage"]
+position = Vector2(649.6, 1663)
+texture = ExtResource("BorneAmarrage")
+scale = Vector2(0.62, 0.62)
+offset = Vector2(0, -18.56)
+metadata/emprise = Vector2(8, 8)
+
+[node name="RochersDeLaDarse" type="Sprite2D" parent="Paysage"]
+position = Vector2(1676.8, 1457.6)
+texture = ExtResource("RochersCotiers")
+scale = Vector2(1.05, 1.05)
+offset = Vector2(0, -29.78)
+metadata/emprise = Vector2(29, 26)
+
+[node name="RochersDeLEscale" type="Sprite2D" parent="Paysage"]
+position = Vector2(1168, 1545.6)
+texture = ExtResource("RochersCotiers")
+scale = Vector2(0.98, 0.98)
+offset = Vector2(0, -26.54)
+metadata/emprise = Vector2(27, 26)
+flip_h = true
+
+[node name="RochersDeLaPlage" type="Sprite2D" parent="Paysage"]
+position = Vector2(2816, 2150)
+texture = ExtResource("RochersCotiers")
+scale = Vector2(0.92, 0.92)
+offset = Vector2(0, -27.38)
+metadata/emprise = Vector2(26, 25)
+flip_h = true
+
+[node name="FleursDuLevant" type="Sprite2D" parent="Paysage"]
+position = Vector2(3040, 1972.8)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.65, 0.65)
+offset = Vector2(0, -5.35)
+
+[node name="CheneDeLaDarse" type="Sprite2D" parent="Paysage"]
+position = Vector2(1587.2, 1457.6)
+texture = ExtResource("chene")
+scale = Vector2(0.36, 0.36)
+offset = Vector2(0, -158)
+metadata/emprise = Vector2(19, 18)
+
+[node name="FleursDeLaPointeDuFerry" type="Sprite2D" parent="Paysage"]
+position = Vector2(1472, 1496)
+texture = ExtResource("Fleurs")
+scale = Vector2(0.66, 0.66)
+offset = Vector2(0, -8)

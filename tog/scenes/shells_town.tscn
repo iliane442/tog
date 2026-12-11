@@ -1,203 +1,96 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_fushia.tscn" id="Capitaine"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_orange.tscn" id="FerryOrange"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
+[ext_resource type="PackedScene" path="res://assets/world/shells_town/decor_shells_town.tscn" id="Decor"]
+[ext_resource type="Script" path="res://scripts/world/terrain_shells_town.gd" id="Terrain"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/port/chaloupe.png" id="Chaloupe"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="pnj"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="PointFushia"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-marine-building-v0.png" id="marine"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-medium-house-v0.png" id="maison_moyenne"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-small-house-v0.png" id="petite_maison"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-tavern-v0.png" id="taverne"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-warehouse-v0.png" id="entrepot"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-market-stall-v0.png" id="etal"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-statue-de-place.png" id="statue"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-caisses-empilees.png" id="caisses"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-panneau-bois.png" id="panneau"]
-[ext_resource type="Texture2D" path="res://assets/world/world-ship-sloop-v1.png" id="bateau"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/port/caisses.png" id="caisses"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/port/panneau.png" id="panneau"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pnj/coby.png" id="coby"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pnj/alba.png" id="alba"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/lanterne_de_quai.png" id="lanterne"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ennemis/moussaillon.png" id="moussaillon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ennemis/officier_marine.png" id="officier"]
 
 [ext_resource type="PackedScene" path="res://scenes/pnj_marchand.tscn" id="MarchandPnj"]
+[ext_resource type="Script" path="res://scripts/world/shells_town.gd" id="Projection"]
+[ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
 [sub_resource type="CircleShape2D" id="RayonDialogue"]
 radius = 47.0
 
 [node name="ShellsTown" instance=ExtResource("Zone")]
+script = ExtResource("Projection")
+mouillage_chaloupe = Vector2(2588, 2902)
+quai_chaloupe = Vector2(2784, 2912)
+texture_chaloupe = ExtResource("Chaloupe")
+revenir_au_quai_hors_sol = true
 
 [node name="TerrainZone" parent="." index="0"]
-plan = PackedStringArray(
-	"####################################################################",
-	"####################################################################",
-	"#####..........................................................#####",
-	"#####..........................................................#####",
-	"#####..........................................................#####",
-	"#####..........................................................#####",
-	"#####...........................................FFF,FFFF,FFFF..#####",
-	"#####...........................=============...FFFF,FFFF,FFF..#####",
-	"#####...........................=============...,FFFF,FFFF,FF..#####",
-	"#####...........................=============...F,FFFF,FFFF,F..#####",
-	"#####.......FFFFFFFF............=============...FF,,,,,,,FFF,..#####",
-	"#####.......FFFFFFFF............=============...FFF,,,,,,FFFF..#####",
-	"#####.......FFFFFFFF............=============...FFF,,,,,,,FFF..#####",
-	"#####.......FFFFFFFF..................::........,FF,,,,,,F,FF..#####",
-	"#####.......FFFFFFFF..................::........F,F,,,,,,FF,F..#####",
-	"~~~~~,......FFFFFFFF..................::........FF,FFFF,FFFF,..#####",
-	"~~~~~,......FFFFFFFF..................::........FFF,FFFF,FFFF..#####",
-	"~~~~~,................................::........FFFF,FFFF,FFF..#####",
-	"~~~~~,................................::........,FFFF,FFFF,FF..#####",
-	"~~~~~,................................::........F,FFFF,FFFF,F..#####",
-	"~~~~~,................................::........FF,FFFF,FFFF,..#####",
-	"~~~~~,................................::.......................#####",
-	"~~~~~,==..............................::............,FFFF,FFF..#####",
-	"~~~~~,==......................===============.......F,FFFF,FF..#####",
-	"~~~~~,==......................===============.......FF,FFFF,F..#####",
-	"~~~~~,==......................===============.......FFF,FFFF,..#####",
-	"~~~~~,====....................===============.......FFFF,FFFF..#####",
-	"~~~~~,====....................===============..................#####",
-	"~~~~~,==::::::::::::::::::::::===============::::::............#####",
-	"~~~~~,==::::::::::::::::::::::===============::::::............#####",
-	"~~~~~,====....................===============..................#####",
-	"~~~~~,====....................===============..................#####",
-	"~~~~~,==......................===============..................#####",
-	"~~~~~,==......................===============..................#####",
-	"~~~~~,==..............................::.......................#####",
-	"~~~~~,==..............................::.......................#####",
-	"~~~~~,==..............................::........FFF,FFFF,FFFF..#####",
-	"~~~~~,................................::........FFFF,FFFF,FFF..#####",
-	"~~~~~,................................::........,FFFF,FFFF,FF..#####",
-	"~~~~~,................................::........F,FFFF,FFFF,F..#####",
-	"~~~~~,................................::........FF,,,,,,,FFF,..#####",
-	"~~~~~,................................::........FFF,,,,,,FFFF..#####",
-	"#####.........................,,,,,,,,,,,,,,,,,,FFF,,,,,,,FFF..#####",
-	"#####.........................,,,,,,,,,,,,,,,,,,,FF,,,,,,F,FF..#####",
-	"#####.........................,,,,,,,,,,,,,,,,,,F,F,,,,,,FF,F..#####",
-	"#####.........................,,,,,,,,,,,,,,,,,,FF,,,,,,,FFF,..#####",
-	"#####.........................,,,,,,,,,,,,,,,,,,FFF,FFFF,FFFF..#####",
-	"#####.........................,,,,,,,,,,,,,,,,,,FFFF,FFFF,FFF..#####",
-	"#####.........................,,,,,,,,,,,,,,,,,,,FFFF,FFFF,FF..#####",
-	"#####.........................,,,,,,,,,,,,,,,,,,F,FFFF,FFFF,F..#####",
-	"#####.........................,,,,,,,,,,,,,,,,,,FF,FFFF,FFFF,..#####",
-	"#####..........................................................#####",
-	"#####..........................................................#####",
-	"#####..........................................................#####",
-	"####################################################################",
-	"####################################################################",
-)
+visible = false
+script = ExtResource("Terrain")
+geometrie = NodePath("../Paysage/DecorShellsTown/Terrain")
+
 [node name="player" parent="." index="5"]
-position = Vector2(544, 1856)
+position = Vector2(3104, 2656)
 
 [node name="Titre" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="0"]
 text = "Shells Town"
 
 [node name="Carte" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="1"]
-reperes = Dictionary[Vector2, String]({Vector2(512, 1856): "Quai de Shells Town", Vector2(480, 1568): "Ferry pour Orange Town", Vector2(2368, 1830): "Place du Marché", Vector2(2432, 640): "Base de la Marine", Vector2(3320, 860): "Forêt de l'Est", Vector2(2750, 2900): "Champs du Sud"})
+reperes = Dictionary[Vector2, String]({Vector2(3104, 2656): "Quai de Shells Town", Vector2(3360, 2720): "Ferry pour Orange Town", Vector2(2528, 2144): "Place du Marché", Vector2(2400, 1120): "Base de la Marine", Vector2(4256, 608): "Forêt de l’Est", Vector2(2464, 2592): "Champs du Sud"})
 
 [node name="DepuisFushia" type="Marker2D" parent="Arrivees"]
-position = Vector2(544, 1856)
+position = Vector2(3104, 2656)
 
 [node name="DepuisOrangeTown" type="Marker2D" parent="Arrivees"]
-position = Vector2(608, 1632)
+position = Vector2(3296, 2656)
 
+[node name="DepuisBaseMarine" type="Marker2D" parent="Arrivees"]
+position = Vector2(2464, 1184)
+
+[node name="VersBaseMarine" type="Area2D" parent="."]
+position = Vector2(2400, 1120)
+collision_layer = 0
+monitoring = false
+monitorable = false
+script = ExtResource("Passage")
+destination = "res://scenes/donjon_morgan.tscn"
+arrivee = &"DepuisShellsTown"
+zone_clic = Rect2(7, -325, 182, 318)
+
+[node name="Etiquette" type="Label" parent="VersBaseMarine"]
+z_index = 24
+offset_left = -38.0
+offset_top = -139.0
+offset_right = 234.0
+offset_bottom = -109.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.67, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.10, 0.07, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 19
+text = "Entrer dans la base"
+horizontal_alignment = 1
 
 [node name="MarchandAmbulant" parent="." instance=ExtResource("MarchandPnj")]
-position = Vector2(592, 1568)
+position = Vector2(2592, 2464)
+
 [node name="CapitaineBrise" parent="." instance=ExtResource("FerryOrange")]
-position = Vector2(480, 1568)
+position = Vector2(3360, 2720)
 
-[node name="capitaine_ferry" parent="." instance=ExtResource("Capitaine")]
-position = Vector2(448, 2256)
-
-[node name="PatrouilleurGolfe" type="Sprite2D" parent="."]
-position = Vector2(150, 2100)
-z_index = -2
-scale = Vector2(1.1, 1.1)
-texture = ExtResource("bateau")
-offset = Vector2(0, -48)
-
-[node name="BaseDeLaMarine" type="Sprite2D" parent="Paysage"]
-position = Vector2(2432, 640)
-scale = Vector2(2.1, 2.1)
-texture = ExtResource("marine")
-offset = Vector2(0, -138)
-
-[node name="EntrepotDuQuai" type="Sprite2D" parent="Paysage"]
-position = Vector2(800, 1500)
-scale = Vector2(1.7, 1.7)
-texture = ExtResource("entrepot")
-offset = Vector2(0, -100)
-
-[node name="TavernePlace" type="Sprite2D" parent="Paysage"]
-position = Vector2(2750, 1750)
-scale = Vector2(1.8, 1.8)
-texture = ExtResource("taverne")
-offset = Vector2(0, -110)
-
-[node name="MaisonRueNord" type="Sprite2D" parent="Paysage"]
-position = Vector2(950, 1640)
-scale = Vector2(1.7, 1.7)
-texture = ExtResource("maison_moyenne")
-offset = Vector2(0, -120)
-
-[node name="MaisonRueNord2" type="Sprite2D" parent="Paysage"]
-position = Vector2(1450, 1620)
-scale = Vector2(1.6, 1.6)
-texture = ExtResource("petite_maison")
-offset = Vector2(0, -85)
-
-[node name="MaisonRueSud" type="Sprite2D" parent="Paysage"]
-position = Vector2(1000, 2080)
-scale = Vector2(1.6, 1.6)
-texture = ExtResource("petite_maison")
-offset = Vector2(0, -85)
-
-[node name="MaisonRueSud2" type="Sprite2D" parent="Paysage"]
-position = Vector2(1550, 2090)
-scale = Vector2(1.7, 1.7)
-texture = ExtResource("maison_moyenne")
-offset = Vector2(0, -120)
-
-[node name="EtalDeLaPlace" type="Sprite2D" parent="Paysage"]
-position = Vector2(2180, 2160)
-scale = Vector2(1.7, 1.7)
-texture = ExtResource("etal")
-offset = Vector2(0, -85)
-
-[node name="StatueDeLaPlace" type="Sprite2D" parent="Paysage"]
-position = Vector2(2368, 1830)
-scale = Vector2(1.2, 1.2)
-texture = ExtResource("statue")
-offset = Vector2(0, -96)
-
-[node name="LanterneQuaiNord" type="Sprite2D" parent="Paysage"]
-position = Vector2(448, 1470)
-texture = ExtResource("lanterne")
-offset = Vector2(0, -67)
-
-[node name="LanterneQuaiSud" type="Sprite2D" parent="Paysage"]
-position = Vector2(448, 2330)
-texture = ExtResource("lanterne")
-offset = Vector2(0, -67)
-
-[node name="LanternePlaceOuest" type="Sprite2D" parent="Paysage"]
-position = Vector2(1980, 1820)
-texture = ExtResource("lanterne")
-offset = Vector2(0, -67)
-
-[node name="LanternePlaceEst" type="Sprite2D" parent="Paysage"]
-position = Vector2(2820, 1820)
-texture = ExtResource("lanterne")
-offset = Vector2(0, -67)
+[node name="DecorShellsTown" parent="Paysage" instance=ExtResource("Decor")]
 
 [node name="Coby" type="Node2D" parent="." groups=["pnj_fushia"]]
-position = Vector2(1792, 1830)
+position = Vector2(1504, 1888)
 script = ExtResource("pnj")
 largeur_zone_clic = 88.0
 hauteur_zone_clic = 120.0
-chain_quetes = Array[String](["shells_patrouille", "shells_morgan"])
+chain_quetes = Array[String](["c1_coby", "c1_documents"])
 nom_affiche = "Coby"
-paroles = "Morgan s'est proclamé roi de cette base, et personne n'ose le contredire. Sa patrouille rôde entre la rue et l'esplanade. Repousse-la d'abord. Ensuite... il faudra bien que quelqu'un lui rende son galon. Ça ne sera pas moi."
+paroles = "Morgan bloque les commerces aux étrangers, tu as vu ? Je voudrais dénoncer ses abus, mais je ne sais pas si je dois le faire publiquement... Aide-moi à décider, tu as l’air de quelqu’un de juste."
 
 [node name="Sprite2D" type="Sprite2D" parent="Coby"]
 position = Vector2(0, -55)
@@ -223,13 +116,13 @@ text = "Coby"
 horizontal_alignment = 1
 
 [node name="Lise" type="Node2D" parent="." groups=["pnj_fushia"]]
-position = Vector2(2200, 2210)
+position = Vector2(2528, 2144)
 script = ExtResource("pnj")
 largeur_zone_clic = 88.0
 hauteur_zone_clic = 120.0
-chain_quetes = Array[String](["shells_panneaux", "shells_ravitaillement"])
+chain_quetes = Array[String](["shells_ravitaillement"])
 nom_affiche = "Lise du marché"
-paroles = "Bienvenue à Shells Town, marin. Les panneaux du quai, de la place et de l'esplanade te remettront le nord. Et si tu descends au port : trois caisses de ravitaillement attendent d'être embarquées — Morgan les réclame, mais je connais un meilleur usage."
+paroles = "Morgan prend le fer des artisans pour sa statue. Si tu vas au chantier au nord, sabotage les fondations — on rendra le fer aux pauvres."
 
 [node name="Sprite2D" type="Sprite2D" parent="Lise"]
 position = Vector2(0, -55)
@@ -255,22 +148,22 @@ text = "Lise du marché"
 horizontal_alignment = 1
 
 [node name="PanneauDuQuai" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(590, 1780)
+position = Vector2(2720, 2592)
 script = ExtResource("PointFushia")
 titre = "Quai de Shells Town"
 description = "« Le port de Shells Town dessert tout l'East Blue. Marins en permission : présenter son grade à la base. Contrevenants : quatre heures de quai. »"
 quete = "shells_panneaux"
 
 [node name="Sprite2D" type="Sprite2D" parent="PanneauDuQuai"]
-position = Vector2(0, -55)
+position = Vector2(0, -56)
 texture = ExtResource("panneau")
 
 [node name="Etiquette" type="Label" parent="PanneauDuQuai"]
 z_index = 16
 offset_left = -140.0
-offset_top = -87.0
+offset_top = -149.0
 offset_right = 140.0
-offset_bottom = -61.0
+offset_bottom = -123.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
@@ -280,22 +173,22 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanneauDeLaPlace" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2900, 1930)
+position = Vector2(3168, 2016)
 script = ExtResource("PointFushia")
 titre = "Place du Marché"
 description = "« Place du Marché. Interdiction de nourrir les cerfs des champs du Sud — ils mordent. La taverne sert à crédit, le forgeron, lui, n'en a plus. »"
 quete = "shells_panneaux"
 
 [node name="Sprite2D" type="Sprite2D" parent="PanneauDeLaPlace"]
-position = Vector2(0, -55)
+position = Vector2(0, -56)
 texture = ExtResource("panneau")
 
 [node name="Etiquette" type="Label" parent="PanneauDeLaPlace"]
 z_index = 16
 offset_left = -140.0
-offset_top = -87.0
+offset_top = -149.0
 offset_right = 140.0
-offset_bottom = -61.0
+offset_bottom = -123.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
@@ -305,22 +198,22 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanneauDeLaBase" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2432, 1500)
+position = Vector2(1824, 1184)
 script = ExtResource("PointFushia")
 titre = "Esplanade de la Marine"
-description = "« Base navale de Shells Town. Accès interdit aux personnes non accréditées. Le capitaine Morgan veille sur la ville. La ville veille sur ses arêtes. »"
+description = "« Base navale de Shells Town. Le quartier général se trouve derrière le rempart. Cliquez sur sa porte pour entrer. La garnison tient la grille qui mène à la salle de commandement. »"
 quete = "shells_panneaux"
 
 [node name="Sprite2D" type="Sprite2D" parent="PanneauDeLaBase"]
-position = Vector2(0, -55)
+position = Vector2(0, -56)
 texture = ExtResource("panneau")
 
 [node name="Etiquette" type="Label" parent="PanneauDeLaBase"]
 z_index = 16
 offset_left = -140.0
-offset_top = -87.0
+offset_top = -149.0
 offset_right = 140.0
-offset_bottom = -61.0
+offset_bottom = -123.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
@@ -330,7 +223,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="CaissesDuQuaiNord" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(448, 1500)
+position = Vector2(2720, 2656)
 script = ExtResource("PointFushia")
 titre = "Caisses de ravitaillement"
 description = ""
@@ -339,15 +232,15 @@ objet = "16"
 quantite = 2
 
 [node name="Sprite2D" type="Sprite2D" parent="CaissesDuQuaiNord"]
-position = Vector2(0, -40)
+position = Vector2(0, -56)
 texture = ExtResource("caisses")
 
 [node name="Etiquette" type="Label" parent="CaissesDuQuaiNord"]
 z_index = 16
 offset_left = -140.0
-offset_top = -87.0
+offset_top = -149.0
 offset_right = 140.0
-offset_bottom = -61.0
+offset_bottom = -123.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
@@ -357,7 +250,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="CaissesDeLEmbarcadere" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(600, 2000)
+position = Vector2(3360, 2848)
 script = ExtResource("PointFushia")
 titre = "Caisses de ravitaillement"
 description = ""
@@ -366,15 +259,15 @@ objet = "16"
 quantite = 2
 
 [node name="Sprite2D" type="Sprite2D" parent="CaissesDeLEmbarcadere"]
-position = Vector2(0, -40)
+position = Vector2(0, -56)
 texture = ExtResource("caisses")
 
 [node name="Etiquette" type="Label" parent="CaissesDeLEmbarcadere"]
 z_index = 16
 offset_left = -140.0
-offset_top = -87.0
+offset_top = -149.0
 offset_right = 140.0
-offset_bottom = -61.0
+offset_bottom = -123.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
@@ -384,7 +277,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="CaissesDuQuaiSud" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(448, 2120)
+position = Vector2(2848, 2912)
 script = ExtResource("PointFushia")
 titre = "Caisses de ravitaillement"
 description = ""
@@ -393,15 +286,15 @@ objet = "16"
 quantite = 2
 
 [node name="Sprite2D" type="Sprite2D" parent="CaissesDuQuaiSud"]
-position = Vector2(0, -40)
+position = Vector2(0, -56)
 texture = ExtResource("caisses")
 
 [node name="Etiquette" type="Label" parent="CaissesDuQuaiSud"]
 z_index = 16
 offset_left = -140.0
-offset_top = -87.0
+offset_top = -149.0
 offset_right = 140.0
-offset_bottom = -61.0
+offset_bottom = -123.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
@@ -410,19 +303,9 @@ theme_override_font_sizes/font_size = 15
 text = ""
 horizontal_alignment = 1
 
-[node name="CapitaineMorgan" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(2432, 860)
-nom = "Capitaine Morgan"
-pv_max = 230
-degats_attaque = 17
-portee_attaque = 2
-quetes_a_progresser = Array[String](["shells_morgan"])
-mob_id = 4
-groupe = "morgan"
-niveau_personnalise = 12
-
 [node name="MarinPatrouilleOuest" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(1950, 1040)
+position = Vector2(1696, 1184)
+rayon_patrouille = 24.0
 nom = "Marin de la patrouille"
 pv_max = 70
 degats_attaque = 8
@@ -431,9 +314,11 @@ quetes_a_progresser = Array[String](["shells_patrouille"])
 mob_id = 3
 groupe = "patrouille_morgan"
 niveau_personnalise = 5
+texture_personnalisee = ExtResource("moussaillon")
 
 [node name="MarinPatrouilleEst" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(2900, 1150)
+position = Vector2(2860, 1184)
+rayon_patrouille = 40.0
 nom = "Marin de la patrouille"
 pv_max = 70
 degats_attaque = 8
@@ -442,9 +327,11 @@ quetes_a_progresser = Array[String](["shells_patrouille"])
 mob_id = 3
 groupe = "patrouille_morgan"
 niveau_personnalise = 5
+texture_personnalisee = ExtResource("moussaillon")
 
 [node name="SergentDeMorgan" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(2450, 1300)
+position = Vector2(2640, 1232)
+rayon_patrouille = 24.0
 nom = "Sergent de Morgan"
 pv_max = 110
 degats_attaque = 12
@@ -453,9 +340,10 @@ quetes_a_progresser = Array[String](["shells_patrouille"])
 mob_id = 4
 groupe = "patrouille_morgan"
 niveau_personnalise = 8
+texture_personnalisee = ExtResource("officier")
 
 [node name="ChienDeLEst" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(3320, 830)
+position = Vector2(4256, 608)
 nom = "Chien errant"
 pv_max = 58
 degats_attaque = 7
@@ -466,7 +354,7 @@ groupe = "meute_est"
 niveau_personnalise = 2
 
 [node name="ChienDeLaCrique" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(3480, 930)
+position = Vector2(4448, 544)
 nom = "Chien errant"
 pv_max = 58
 degats_attaque = 7
@@ -477,7 +365,7 @@ groupe = "meute_est"
 niveau_personnalise = 2
 
 [node name="CerfDesChamps" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(2750, 2900)
+position = Vector2(2464, 2592)
 nom = "Cerf des champs"
 pv_max = 75
 degats_attaque = 9
@@ -485,3 +373,5 @@ portee_attaque = 1
 quetes_a_progresser = Array[String]([])
 mob_id = 19
 niveau_personnalise = 3
+
+[editable path="Paysage/DecorShellsTown"]

@@ -171,8 +171,12 @@ func recevoir_prise_distante(prises_json: String) -> void:
 # sous un même état temporaire : le contenu est la somme des tirages
 func ouvrir_lot(coffre_id: String, rarete_coffre: int, nombre: int) -> Array:
 	var contenu_lot := []
+	# uniques déjà sortis dans ce lot : les tirages d'un même lot se voient
+	# entre eux, un fruit ou une lame sortie d'un coffre du lot ne peut pas
+	# ressortir d'un autre (l'état du lot n'est écrit qu'après la boucle)
+	var uniques_tires := {}
 	for _i in range(maxi(1, nombre)):
-		contenu_lot.append_array(_tirer_contenu(rarete_coffre))
+		contenu_lot.append_array(_tirer_contenu(rarete_coffre, uniques_tires))
 	_etat[coffre_id] = {"ouvert": true, "contenu": contenu_lot}
 	_sauver()
 	coffre_modifie.emit(coffre_id)
@@ -211,9 +215,12 @@ func vider(coffre_id: String) -> Array:
 	return prises
 
 # tirage d'un coffre du monde, côté serveur uniquement (reseau.gd) :
-# le même butin fait foi pour tous les joueurs, sans toucher l'état local
-func tirage_de_coffre(rarete_coffre: int) -> Array:
-	return _tirer_contenu(rarete_coffre)
+# le même butin fait foi pour tous les joueurs, sans toucher l'état local.
+# attribues : ids des objets uniques déjà sortis du monde en ligne
+# (enfermés dans un coffre du monde, détenus par un joueur, fruit mangé) ;
+# le tirage les exclut — l'état local du serveur ne les connaît pas
+func tirage_de_coffre(rarete_coffre: int, attribues: Dictionary = {}) -> Array:
+	return _tirer_contenu(rarete_coffre, attribues)
 
 # ids des objets encore enfermés dans les coffres non vidés : sert aux
 # autres systèmes (cartes au trésor) à respecter l'exemplarité des
@@ -237,7 +244,7 @@ func rarete_depuis_sous_type(sous_type: String) -> int:
 
 # --- tirage du loot ---
 
-func _tirer_contenu(rarete_coffre: int) -> Array:
+func _tirer_contenu(rarete_coffre: int, uniques_tires: Dictionary = {}) -> Array:
 	var bornes: Array = NOMBRE_OBJETS.get(rarete_coffre, [2, 2])
 	var n := randi_range(int(bornes[0]), int(bornes[1]))
 	var objets_tires := []
@@ -248,27 +255,30 @@ func _tirer_contenu(rarete_coffre: int) -> Array:
 	# uniques (fruits du démon, lames) : uniquement dans les coffres
 	# légendaires (rareté 4)
 	if rarete_coffre == RARETE_COFFRE_LEGENDAIRE:
-		var fruit := _tirer_fruit()
+		var fruit := _tirer_fruit(uniques_tires)
 		if not fruit.is_empty():
 			objets_tires.append(fruit)
-		var lame := _tirer_lame_unique()
+			uniques_tires[str(fruit["id"])] = true
+		var lame := _tirer_lame_unique(uniques_tires)
 		if not lame.is_empty():
 			objets_tires.append(lame)
+			uniques_tires[str(lame["id"])] = true
 	return objets_tires
 
 # fruit du démon : avec une chance de proba_fruit par ouverture de coffre
 # légendaire (voir _tirer_contenu), un exemplaire d'un fruit disponible
-# est ajouté au contenu. Un fruit
-# déjà consommé (registre unique_items), déjà détenu par le joueur ou
-# déjà présent dans un autre coffre ne peut plus sortir : il n'existe
+# est ajouté au contenu. Un fruit déjà consommé (registre unique_items),
+# déjà détenu par le joueur, déjà présent dans un autre coffre ou déjà
+# tiré dans le même lot (ouvrir_lot) ne peut plus sortir : il n'existe
 # qu'un exemplaire de chaque par monde.
-func _tirer_fruit() -> Dictionary:
+func _tirer_fruit(exclus: Dictionary = {}) -> Dictionary:
 	if not BaseDonnees.disponible:
 		return {}
 	if randf() >= proba_fruit:
 		return {}
-	# ids déjà attribués : contenu non ramassé des autres coffres
-	var pris := {}
+	# ids déjà attribués : contenu non ramassé des autres coffres, uniques
+	# déjà tirés dans le lot en cours
+	var pris := exclus.duplicate()
 	for id_coffre in _etat:
 		for prise in _etat[id_coffre].get("contenu", []):
 			var id_item := str(prise.get("id", ""))
@@ -291,17 +301,19 @@ func _tirer_fruit() -> Dictionary:
 
 # lame unique : avec une chance de proba_lame par ouverture de coffre
 # légendaire, un exemplaire d'une lame disponible est ajouté au contenu
-# (voir _tirer_contenu). Une lame déjà détenue par le joueur ou déjà
-# présente dans un autre coffre ne peut plus sortir : il n'existe qu'un
-# exemplaire de chaque par monde. Contrairement aux fruits, une lame
-# n'est jamais consommée : l'exemplarité passe par la possession.
-func _tirer_lame_unique() -> Dictionary:
+# (voir _tirer_contenu). Une lame déjà détenue par le joueur, déjà
+# présente dans un autre coffre ou déjà tirée dans le même lot
+# (ouvrir_lot) ne peut plus sortir : il n'existe qu'un exemplaire de
+# chaque par monde. Contrairement aux fruits, une lame n'est jamais
+# consommée : l'exemplarité passe par la possession.
+func _tirer_lame_unique(exclus: Dictionary = {}) -> Dictionary:
 	if not BaseDonnees.disponible:
 		return {}
 	if randf() >= proba_lame:
 		return {}
-	# ids déjà attribués : contenu non ramassé des autres coffres
-	var pris := {}
+	# ids déjà attribués : contenu non ramassé des autres coffres, uniques
+	# déjà tirés dans le lot en cours
+	var pris := exclus.duplicate()
 	for id_coffre in _etat:
 		for prise in _etat[id_coffre].get("contenu", []):
 			var id_item := str(prise.get("id", ""))

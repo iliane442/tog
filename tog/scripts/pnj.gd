@@ -1,6 +1,8 @@
 # pnj.gd — sur le nœud racine CharacterBody2D ou Node2D du PNJ
 extends Node2D
 
+const CLIC_EXPLORATION := preload("res://scripts/world/clic_exploration.gd")
+
 # Dimension de la zone cliquable autour du PNJ (englobe le sprite)
 @export var largeur_zone_clic: float = 128.0
 @export var hauteur_zone_clic: float = 160.0
@@ -70,7 +72,7 @@ func _clic_sur_pnj(point: Vector2) -> bool:
 		Vector2(-largeur_zone_clic / 2.0, -hauteur_zone_clic + 20.0),
 		Vector2(largeur_zone_clic, hauteur_zone_clic)
 	)
-	return zone.has_point(point - global_position)
+	return zone.has_point(CLIC_EXPLORATION.point_local(self, self, point))
 
 # Détermine la quête à proposer : la première de la chaîne qui n'est ni déjà
 # en cours ni terminée (y compris lors d'une session précédente).
@@ -84,14 +86,38 @@ func quest_suivante() -> String:
 		return id_quete
 	return ""
 
+# Première quête de la chaîne en cours chez ce PNJ. Renvoie "" sinon.
+func quete_en_cours() -> String:
+	for id_quete in chain_quetes:
+		if QuestManager.quetes_actives.has(id_quete):
+			return id_quete
+	return ""
+
+# Première quête de la chaîne dont l'objectif est atteint : c'est à ce
+# PNJ que le joueur doit la rendre pour la valider. Renvoie "" sinon.
+func quete_a_valider() -> String:
+	for id_quete in chain_quetes:
+		if QuestManager.est_prete(id_quete):
+			return id_quete
+	return ""
+
 func repere_minicarte() -> Dictionary:
 	var nom := nom_affiche if not nom_affiche.is_empty() else str(name)
 	var quete := quest_suivante()
 	if not quete.is_empty():
 		return {"categorie": "quetes", "nom": nom, "role": str(QuestManager.quetes[quete]["titre"])}
+	var a_valider := quete_a_valider()
+	if not a_valider.is_empty():
+		return {"categorie": "validation", "nom": nom,
+			"role": "À valider · " + str(QuestManager.quetes[a_valider]["titre"])}
 	return {"categorie": "pnj", "nom": nom, "role": "Dialogue"}
 
 func ouvrir_dialogue() -> void:
+	# une quête prête à être rendue passe avant toute nouvelle proposition
+	var a_valider := quete_a_valider()
+	if a_valider != "":
+		dialogue_opened.emit(a_valider, self)
+		return
 	var quest := quest_suivante()
 	if quest != "":
 		dialogue_opened.emit(quest, self)

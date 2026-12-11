@@ -2,6 +2,9 @@
 extends Node
 
 const CHEMIN_PERSO := "user://perso.cfg"
+const SORTS_CLASSE := preload("res://scripts/combat/sorts_classe.gd")
+const POUVOIRS_FRUIT := preload("res://scripts/combat/pouvoirs_fruit.gd")
+const VISUEL_JOUEUR := preload("res://scripts/visuel_joueur.gd")
 
 var nom: String = "Héros"
 var niveau: int = 1
@@ -41,7 +44,10 @@ const EMPLACEMENTS_NAVIRE := {
 	"Figure de proue": "proue",
 }
 const SCENE_NAVIRE := "res://scenes/lanterne.tscn"
-const PORT_NAVIRE_DEFAUT := "res://scenes/fushia.tscn"
+const NAVIRES := preload("res://scripts/world/catalogue_navires.gd")
+const MARITIME := preload("res://scripts/world/navigation_maritime.gd")
+var navigation_maritime := MARITIME.etat({})
+const PORT_NAVIRE_DEFAUT := "res://scenes/village_fushia.tscn"
 const PIECES_NAVIRE := {
 	"atelier": {"nom": "Atelier de bord", "prix": 150, "usage": "Fabriquer et améliorer les objets de ton métier. Installer les pièces du navire."},
 	"cale": {"nom": "Cale de stockage", "prix": 500, "usage": "Déposer le butin et les matériaux dans un coffre personnel."},
@@ -52,8 +58,15 @@ var pieces_navire_ouvertes: Array[String] = []
 var escale_navire: Dictionary = {}
 var repere_navire: Dictionary = {}
 var trophee_navire := ""
+var modele_bateau_perso := NAVIRES.DEPART
+const FINITIONS_PONT := preload("res://scripts/world/finitions_pont.gd")
+var finition_pont_perso := FINITIONS_PONT.DEFAUT
 
 const POINTS_PAR_NIVEAU := 5
+const VIE_BASE := 65
+const PV_PAR_NIVEAU := 5
+const PV_PAR_VITALITE := 5
+const SOLIDITE_PAR_PV := 20
 const EFFET_REATTRIBUTION := "reset_stats"
 # tablette des Flots Calmes : gains du prochain combat doublés
 const EFFET_DOUBLE_COMBAT := "prochain_combat_double"
@@ -62,21 +75,44 @@ const EFFET_DOUBLE_COMBAT := "prochain_combat_double"
 # XP et Berry versés par les victoires y seront doublés
 var prochain_combat_double := false
 
-# impacts des points de caractéristiques (la vitalité donne +5 PV par
-# point, cf. recalculer_stats / depenser_point) ; la caractéristique
-# « chance » s'affiche « Précision » et « agilite » s'affiche « Vitesse »
-# (les clés restent celles de la base et du fichier de sauvegarde)
-const DEGATS_PAR_FORCE := 1.0  # tout sort d'attaque
-const SOIN_PAR_INTELLIGENCE := 1.0  # sorts de type heal
-const BONUS_XP_PAR_SAGESSE := 0.02  # +2% d'XP par point de sagesse
-const PRECISION_PAR_CHANCE := 0.01  # +1% de toucher par point de « Précision »
-const ESQUIVE_PAR_AGILITE := 0.01  # -1% de précision aux attaques ennemies
-const CHANCE_PM_PAR_AGILITE := 0.01  # chance de +1 PM au début du tour (max 50%)
-const FUITE_BASE := 0.5  # chance de fuite de base en combat PvE
-const FUITE_PAR_AGILITE := 0.03  # bonus de fuite par point d'agilité
-const FUITE_MAX := 0.95  # une fuite n'est jamais certaine
-const INITIATIVE_BASE := 0.5  # probabilité de base de commencer le combat
-const INITIATIVE_PAR_AGILITE := 0.01  # +1% par point de « Vitesse »
+# Les clés de sauvegarde « chance » et « agilite » s'affichent comme Précision et Vitesse.
+const DEGATS_PAR_FORCE := 1.0
+const DEGATS_CONTROLE_PAR_INTELLIGENCE := 0.5
+const SOIN_PAR_INTELLIGENCE := 1.0
+const PA_REFERENCE_DEGATS := 2.0
+const BONUS_XP_MAX := 0.75
+const BONUS_PRECISION_MAX := 0.13
+const BONUS_ESQUIVE_MAX := 0.25
+const CHANCE_PM_MAX := 0.50
+const FUITE_BASE := 0.50
+const BONUS_FUITE_MAX := 0.45
+const INITIATIVE_BASE := 0.50
+const BONUS_INITIATIVE_MAX := 0.40
+
+# Appliqués au chargement du catalogue, y compris sur les installations déjà exportées.
+const BONUS_RACES := {
+	"human": {"description": "Race polyvalente aux bonus répartis entre attaque, défense et soutien.",
+		"vie": 5, "attaque": 2, "defense": 3, "force": 2, "intelligence": 3,
+		"agilite": 2, "vitalite": 2, "sagesse": 2, "chance": 2},
+	"mink": {"description": "Race féline rapide et agile, moins protégée contre les coups.",
+		"vie": 5, "attaque": 3, "defense": -3, "vitesse": 12, "force": 1,
+		"agilite": 8, "vitalite": 1, "chance": 4},
+	"fishman": {"vie": 12, "attaque": 4, "defense": 5, "vitesse": -4, "force": 5,
+		"agilite": -3, "vitalite": 3},
+	"giant": {"vie": 18, "attaque": 6, "defense": 6, "vitesse": -8, "force": 6,
+		"intelligence": -4, "agilite": -6, "vitalite": 5, "chance": -3},
+	"longarm": {"vie": 4, "attaque": 0, "vitesse": 4, "force": 0, "intelligence": 6,
+		"agilite": 4, "vitalite": 1, "sagesse": 1, "chance": 7},
+	"three_eyes": {"attaque": 1, "defense": 1, "vitesse": 4, "intelligence": 6,
+		"agilite": 3, "sagesse": 5, "chance": 8},
+}
+const AJUSTEMENTS_CLASSES := {
+	"5": {"attaque": 10},
+	"7": {"attaque": 9},
+	"9": {"attaque": 13},
+	"14": {"defense": 12},
+	"16": {"attaque": 10, "force": 8},
+}
 
 # Race et classe (ids des tables character_races / character_classes)
 var race_id: String = "1"
@@ -100,12 +136,26 @@ const APPARENCES_HUMAINES := {
 	"loguetown": {"nom": "Contrebandiers de Loguetown", "M": "humain_loguetown", "F": "humaine_loguetown"},
 	"large": {"nom": "Duellistes du large", "M": "humain_duelliste", "F": "humaine_duelliste"},
 }
-const VISUELS_AUTRES_RACES := {
-	"mink": {"M": "mink_pirate", "F": "mink_pirate_f"},
-	"fishman": {"M": "fishman_pirate", "F": "femme_poisson_pirate"},
-	"giant": {"M": "geant_pirate", "F": "geante_pirate"},
+const APPARENCE_GEANT_DEFAUT := "brise_quai"
+const APPARENCES_GEANTS := {
+	"garde_du_cap": {"nom": "Garde du cap", "M": "geant_garde_du_cap", "F": "geante_garde_du_cap"},
+	"brise_quai": {"nom": "Brise-quai", "M": "geant_brise_quai", "F": "geante_brise_quai"},
+	"veilleur_des_cretes": {"nom": "Veilleur des crêtes", "M": "geant_veilleur_des_cretes", "F": "geante_veilleur_des_cretes"},
 }
-var apparence_humaine := APPARENCE_HUMAINE_DEFAUT
+const APPARENCE_PIRATE_DEFAUT := "pirate"
+const APPARENCES_MINKS := {
+	"pirate": {"nom": "Pirate de Zou", "M": "mink_pirate", "F": "mink_pirate_f"},
+	"lynx_des_cimes": {"nom": "Lynx des cimes", "M": "mink_lynx", "F": "mink_lynx_f"},
+	"renard_des_quais": {"nom": "Renard des quais", "M": "mink_renard", "F": "mink_renard_f"},
+}
+const APPARENCES_HOMMES_POISSONS := {
+	"pirate": {"nom": "Pirate des profondeurs", "M": "fishman_pirate", "F": "femme_poisson_pirate"},
+	"rascasse_des_recifs": {"nom": "Rascasse des récifs", "M": "fishman_rascasse", "F": "fishman_rascasse_f"},
+	"raie_des_lagons": {"nom": "Raie des lagons", "M": "fishman_raie", "F": "fishman_raie_f"},
+}
+# Clé commune aux sauvegardes locales et en ligne, conservée pour les anciens personnages.
+const CHAMP_APPARENCE := "apparence_humaine"
+var apparence := APPARENCE_HUMAINE_DEFAUT
 var perso_cree := false
 # vrai quand le perso vit sur le serveur (compte connecté) : chaque
 # sauvegarde part immédiatement au serveur et le fichier local
@@ -141,15 +191,12 @@ var barre_objets: Array[String] = []
 # Manger un fruit est définitif : un seul fruit par personnage.
 var fruit_id := ""
 
-# Expérience du fruit mangé : un pouvoir du fruit lancé avec succès en
-# combat vaut 1 point. Le niveau du fruit suit (XP_FRUIT_PAR_PALIER x
-# n x (n+1) / 2 points pour atteindre le niveau n) : niveau 1 à 100
-# lancements, 2 à 300, 3 à 600, 4 (éveil) à 1000 — les pouvoirs se
-# débloquent par niveau de fruit, pas par niveau de personnage.
 var fruit_xp := 0
-# multiplicateur du seuil d'expérience du fruit, ajustable pour la
-# progression voulue (100 -> éveil après 1000 lancements)
-const XP_FRUIT_PAR_PALIER := 100
+const SEUILS_MAITRISE_FRUIT := [0, 20, 60, 120, 220]
+const ANCIENS_SEUILS_FRUIT := [0, 100, 300, 600, 1000]
+const VERSION_MAITRISE_FRUIT := 1
+const XP_FRUIT_VICTOIRE := 4
+const XP_FRUIT_VARIETE := 2
 # pouvoirs du fruit qui ne sont pas des sorts : capacités hors barre
 # et hors combat, lancées depuis l'onglet du fruit (Greffe de Vie et
 # pouvoirs des autres fruits)
@@ -194,6 +241,7 @@ const LIBELLES_EFFETS_FRUIT := {
 # expire: float}] ; expire = temps unix ; les buffs échus sont purgés
 # à chaque recalcul de stats.
 var buffs: Array = []
+var _expiration_buffs: Timer
 
 # Sorts connus (id -> infos) — remplis depuis la table `skills`
 var sorts: Dictionary = {
@@ -216,6 +264,12 @@ signal barre_sorts_modifiee
 signal barre_objets_modifiee
 
 func _ready() -> void:
+	_expiration_buffs = Timer.new()
+	_expiration_buffs.one_shot = true
+	_expiration_buffs.ignore_time_scale = true
+	_expiration_buffs.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_expiration_buffs)
+	_expiration_buffs.timeout.connect(recalculer_stats.bind(false))
 	# sauvegarde automatique du perso à chaque changement de stats
 	caracteristiques_modifiees.connect(_auto_sauvegarder)
 	metiers_modifies.connect(_auto_sauvegarder)
@@ -253,13 +307,24 @@ func charger_sorts() -> void:
 		for effet in BaseDonnees.lire(
 			"SELECT status_effect_id, chance, duration, value FROM skill_status_effects WHERE skill_id = %d;" % int(ligne["id"])
 		):
+			var id_etat := int(effet["status_effect_id"])
+			var chance := float(effet["chance"])
+			var valeur := float(effet["value"])
+			# Les anciennes données mêlent pourcentages et probabilités normalisées.
+			if chance > 1.0:
+				chance /= 100.0
+			# Les dégâts périodiques fractionnaires se rapportent aux dégâts de base du sort.
+			if id_etat in [2, 3] and valeur > 0.0 and valeur < 1.0:
+				valeur = maxf(roundf(valeur * float(ligne["base_damage"])), 1.0)
+			elif id_etat == 6 and valeur <= 0.0:
+				valeur = 0.5
 			effets.append({
-				"id": int(effet["status_effect_id"]),
-				"chance": float(effet["chance"]),
+				"id": id_etat,
+				"chance": clampf(chance, 0.0, 1.0),
 				"duree": int(effet["duration"]),
-				"valeur": float(effet["value"]),
+				"valeur": valeur,
 			})
-		sorts[str(ligne["id"])] = {
+		var sort := {
 			"id": int(ligne["id"]),
 			"nom": ligne["name"],
 			"type": ligne["type"],
@@ -270,6 +335,9 @@ func charger_sorts() -> void:
 			"description": ligne["description"],
 			"effets": effets,
 		}
+		SORTS_CLASSE.completer(sort)
+		POUVOIRS_FRUIT.completer(sort)
+		sorts[str(ligne["id"])] = sort
 
 func charger_races() -> void:
 	races.clear()
@@ -279,7 +347,7 @@ func charger_races() -> void:
 		"FROM character_races WHERE is_playable = 1;"
 	)
 	for ligne in lignes:
-		races[str(ligne["id"])] = {
+		var race := {
 			"id_technique": ligne["name"],
 			"nom": ligne["display_name"],
 			"description": ligne["description"],
@@ -294,6 +362,12 @@ func charger_races() -> void:
 			"sagesse": int(ligne["base_wisdom_bonus"]),
 			"chance": int(ligne["base_luck_bonus"]),
 		}
+		var bonus: Dictionary = BONUS_RACES.get(str(ligne["name"]), {})
+		if not bonus.is_empty():
+			for cle in ["vie", "attaque", "defense", "vitesse", "force", "intelligence", "agilite", "vitalite", "sagesse", "chance"]:
+				race[cle] = int(bonus.get(cle, 0))
+			race["description"] = bonus.get("description", race["description"])
+		races[str(ligne["id"])] = race
 
 func charger_classes() -> void:
 	classes.clear()
@@ -303,7 +377,7 @@ func charger_classes() -> void:
 		"FROM character_classes WHERE is_active = 1;"
 	)
 	for ligne in lignes:
-		classes[str(ligne["id"])] = {
+		var classe := {
 			"nom": ligne["display_name"],
 			"categorie": ligne["category"],
 			"description": ligne["description"],
@@ -319,30 +393,47 @@ func charger_classes() -> void:
 			"chance": int(ligne["base_luck"]),
 			"sorts_initiaux": BaseDonnees.json_tableau(ligne["starting_skills_json"]),
 		}
+		var id := str(ligne["id"])
+		classe.merge(AJUSTEMENTS_CLASSES.get(id, {}), true)
+		classes[id] = classe
 
 func nom_race() -> String:
 	return races.get(race_id, {}).get("nom", race_id)
 
-func a_une_apparence_humaine(id_race: String) -> bool:
-	return str(races.get(id_race, {}).get("id_technique", "human")) == "human"
+func apparences_race(id_race: String) -> Dictionary:
+	match str(races.get(id_race, {}).get("id_technique", "human")):
+		"human":
+			return APPARENCES_HUMAINES
+		"giant":
+			return APPARENCES_GEANTS
+		"mink":
+			return APPARENCES_MINKS
+		"fishman":
+			return APPARENCES_HOMMES_POISSONS
+	return {}
 
-func normaliser_apparence_humaine(id_race: String, apparence: String) -> String:
-	if a_une_apparence_humaine(id_race) and APPARENCES_HUMAINES.has(apparence):
-		return apparence
+func normaliser_apparence(id_race: String, choix: String) -> String:
+	if apparences_race(id_race).has(choix):
+		return choix
+	match str(races.get(id_race, {}).get("id_technique", "human")):
+		"giant":
+			return APPARENCE_GEANT_DEFAUT
+		"mink", "fishman":
+			return APPARENCE_PIRATE_DEFAUT
 	return APPARENCE_HUMAINE_DEFAUT
 
-func prefixe_visuel(id_race: String, variante_sexe: String, apparence: String) -> String:
-	var id_technique := str(races.get(id_race, {}).get("id_technique", "human"))
+func prefixe_visuel(id_race: String, variante_sexe: String, choix: String) -> String:
 	var cle_sexe := "F" if variante_sexe == "F" else "M"
-	if id_technique == "human":
-		return APPARENCES_HUMAINES[normaliser_apparence_humaine(id_race, apparence)][cle_sexe]
-	return VISUELS_AUTRES_RACES.get(id_technique, {}).get(cle_sexe, "humain_pirate")
+	var catalogue := apparences_race(id_race)
+	if not catalogue.is_empty():
+		return catalogue[normaliser_apparence(id_race, choix)][cle_sexe]
+	return "humain_pirate"
 
-func choisir_apparence_humaine(apparence: String) -> void:
-	var choix := normaliser_apparence_humaine(race_id, apparence)
-	if choix == apparence_humaine:
+func choisir_apparence(choix: String) -> void:
+	var apparence_valide := normaliser_apparence(race_id, choix)
+	if apparence_valide == apparence:
 		return
-	apparence_humaine = choix
+	apparence = apparence_valide
 	sauvegarder()
 
 func portrait_visuel(prefixe: String) -> AtlasTexture:
@@ -352,7 +443,8 @@ func portrait_visuel(prefixe: String) -> AtlasTexture:
 	var planche := load(chemin) as Texture2D
 	var portrait := AtlasTexture.new()
 	portrait.atlas = planche
-	portrait.region = Rect2(Vector2.ZERO, planche.get_size() / Vector2(4.0, 4.0))
+	portrait.region = Rect2(Vector2.ZERO,
+		planche.get_size() / Vector2(VISUEL_JOUEUR.COLONNES_REPOS, VISUEL_JOUEUR.RANGS))
 	portrait.filter_clip = true
 	return portrait
 
@@ -396,12 +488,11 @@ func sorts_de_classe_verrouilles() -> Array[Dictionary]:
 			verrouilles.append({"id": id, "niveau": int(ligne["unlock_level"])})
 	return verrouilles
 
-# niveau actuel du fruit mangé (0 tant qu'il n'a pas été utilisé)
 func niveau_fruit() -> int:
-	var niveau := 0
-	while fruit_xp >= XP_FRUIT_PAR_PALIER * (niveau + 1) * (niveau + 2) / 2:
-		niveau += 1
-	return niveau
+	for palier in range(SEUILS_MAITRISE_FRUIT.size() - 1, 0, -1):
+		if fruit_xp >= seuil_xp_fruit(palier):
+			return palier
+	return 0
 
 # nom commercial du fruit mangé (table des items) ; vide sans fruit
 func nom_fruit() -> String:
@@ -412,22 +503,57 @@ func nom_fruit() -> String:
 		return ""
 	return str(lignes[0]["name"])
 
-# seuil cumulé d'XP qu'un niveau de fruit exige (montée en niveau de
-# niveau_fruit) : le niveau 0 ne demande rien, le niveau 1 demande
-# XP_FRUIT_PAR_PALIER, le 2 en exige le triple cumulé, etc.
-func seuil_xp_fruit(niveau: int) -> int:
-	return XP_FRUIT_PAR_PALIER * niveau * (niveau + 1) / 2
+func seuil_xp_fruit(palier: int) -> int:
+	return int(SEUILS_MAITRISE_FRUIT[clampi(palier, 0, SEUILS_MAITRISE_FRUIT.size() - 1)])
+
+func restaurer_maitrise_fruit(experience: int, version: int, recharges: Variant) -> void:
+	fruit_xp = 0
+	recharges_pouvoirs_fruit.clear()
+	if fruit_id.is_empty():
+		return
+	var plafond := seuil_xp_fruit(SEUILS_MAITRISE_FRUIT.size() - 1)
+	var xp_lue := maxi(experience, 0)
+	if version < VERSION_MAITRISE_FRUIT:
+		for palier in range(1, ANCIENS_SEUILS_FRUIT.size()):
+			if xp_lue < int(ANCIENS_SEUILS_FRUIT[palier]):
+				var proportion := inverse_lerp(ANCIENS_SEUILS_FRUIT[palier - 1], ANCIENS_SEUILS_FRUIT[palier], xp_lue)
+				xp_lue = floori(lerpf(seuil_xp_fruit(palier - 1), seuil_xp_fruit(palier), proportion))
+				break
+	fruit_xp = mini(xp_lue, plafond)
+	if recharges is Dictionary:
+		for id_pouvoir in recharges:
+			if POUVOIRS_FRUIT_MENU.has(str(id_pouvoir)):
+				recharges_pouvoirs_fruit[str(id_pouvoir)] = float(recharges[id_pouvoir])
+
+# Plus haut palier du fruit mangé qui débloque un pouvoir.
+func niveau_max_fruit() -> int:
+	if fruit_id == "" or not fruit_id.is_valid_int() or not BaseDonnees.disponible:
+		return 1
+	var lignes := BaseDonnees.lire(
+		("SELECT MAX(unlock_level) AS maxi FROM fruit_skills"
+		+ " WHERE fruit_item_id = %d;") % fruit_id.to_int())
+	if lignes.is_empty() or lignes[0].get("maxi") == null:
+		return 1
+	return maxi(int(lignes[0]["maxi"]), 1)
+
+func peut_tester_maitrise_fruit() -> bool:
+	return OS.has_feature("editor") and not en_ligne and not _est_en_combat()
+
+func monter_fruit_niveau_max() -> void:
+	if not peut_tester_maitrise_fruit() or fruit_id.is_empty():
+		return
+	_ajouter_xp_fruit(seuil_xp_fruit(niveau_max_fruit()) - fruit_xp)
 
 # ids des pouvoirs du fruit du démon mangé (table `fruit_skills`)
 # débloqués au niveau de fruit donné
-func _sorts_fruit_niveau(niveau: int) -> Array[String]:
+func _sorts_fruit_niveau(palier: int) -> Array[String]:
 	var ids: Array[String] = []
 	if fruit_id == "" or not fruit_id.is_valid_int() or not BaseDonnees.disponible:
 		return ids
 	for ligne in BaseDonnees.lire(
 		("SELECT skill_id FROM fruit_skills"
 		+ " WHERE fruit_item_id = %d AND unlock_level <= %d"
-		+ " ORDER BY unlock_level;") % [fruit_id.to_int(), niveau]):
+		+ " ORDER BY unlock_level;") % [fruit_id.to_int(), palier]):
 		var id := str(ligne["skill_id"])
 		if sorts.has(id):
 			ids.append(id)
@@ -470,41 +596,46 @@ func poser_buff_fruit(id_pouvoir: String, effets: Dictionary, duree_minutes: int
 # soin ou un buff temporaire selon EFFETS_POUVOIRS_FRUIT ; renvoie le
 # message à montrer au joueur ("" si le pouvoir n'a pas d'effet ici)
 func activer_pouvoir_fruit(id_pouvoir: String) -> String:
-	if not EFFETS_POUVOIRS_FRUIT.has(id_pouvoir) or not sorts.has(id_pouvoir):
+	if _est_en_combat() or not pouvoirs_fruit_menu().has(id_pouvoir):
 		return ""
 	var effets: Dictionary = EFFETS_POUVOIRS_FRUIT[id_pouvoir]
-	var nom := str(sorts[id_pouvoir].get("nom", "Pouvoir du fruit"))
+	var nom_pouvoir := str(sorts[id_pouvoir].get("nom", "Pouvoir du fruit"))
 	var repos_restant := recharge_restante_pouvoir_fruit(id_pouvoir)
 	if repos_restant > 0:
-		return "%s se repose encore (%d min)." % [nom, maxi(ceili(repos_restant / 60.0), 1)]
+		return "%s se repose encore (%d min)." % [nom_pouvoir, maxi(ceili(repos_restant / 60.0), 1)]
 	var soin := float(effets.get("soin", 0.0))
 	if soin > 0.0:
-		var montant := maxi(roundi(float(vie_max) * soin), 1)
+		var montant := mini(maxi(roundi(float(vie_max) * soin), 1), vie_max - vie)
+		if montant <= 0:
+			return "Tes PV sont déjà au maximum."
+		_fixer_recharge_pouvoir_fruit(id_pouvoir)
 		soigner(montant)
-		amorcer_recharge_pouvoir_fruit(id_pouvoir)
-		return "%s : +%d PV." % [nom, montant]
+		return "%s : +%d PV." % [nom_pouvoir, montant]
 	var buff: Dictionary = effets.get("buff", {})
 	if buff.is_empty():
 		return ""
 	var duree_minutes := maxi(int(effets.get("duree", 5)), 1)
+	_fixer_recharge_pouvoir_fruit(id_pouvoir)
 	poser_buff_fruit(id_pouvoir, buff, duree_minutes)
-	amorcer_recharge_pouvoir_fruit(id_pouvoir)
 	var morceaux: Array[String] = []
 	for cle in buff:
 		morceaux.append("+%d %s" % [int(buff[cle]), str(LIBELLES_EFFETS_FRUIT.get(cle, cle))])
-	return "%s : %s pendant %d min." % [nom, " • ".join(morceaux), duree_minutes]
+	return "%s : %s pendant %d min." % [nom_pouvoir, " • ".join(morceaux), duree_minutes]
 
 # secondes de repos restantes pour un pouvoir du fruit (0 : prêt)
 func recharge_restante_pouvoir_fruit(id_pouvoir: String) -> int:
 	var expire := float(recharges_pouvoirs_fruit.get(id_pouvoir, 0.0))
-	return maxi(int(expire - Time.get_unix_time_from_system()), 0)
+	return maxi(ceili(expire - Time.get_unix_time_from_system()), 0)
 
 # le pouvoir vient d'agir : il part en repos pour la durée prévue par
 # sa définition (EFFETS_POUVOIRS_FRUIT, clé « repos »)
 func amorcer_recharge_pouvoir_fruit(id_pouvoir: String) -> void:
+	_fixer_recharge_pouvoir_fruit(id_pouvoir)
+	sauvegarder()
+
+func _fixer_recharge_pouvoir_fruit(id_pouvoir: String) -> void:
 	var minutes := maxi(int(EFFETS_POUVOIRS_FRUIT.get(id_pouvoir, {}).get("repos", 5)), 1)
 	recharges_pouvoirs_fruit[id_pouvoir] = Time.get_unix_time_from_system() + 60.0 * minutes
-	sauvegarder()
 
 # pouvoirs du fruit mangé pas encore débloqués, du plus tôt au plus
 # tard : [{"id": String, "niveau": int}]
@@ -532,28 +663,27 @@ func sort_est_du_fruit(id_sort: String) -> bool:
 		"SELECT skill_id FROM fruit_skills WHERE fruit_item_id = %d AND skill_id = %d;"
 		% [fruit_id.to_int(), id_sort.to_int()]).is_empty()
 
-# Un pouvoir du fruit vient d'être lancé en combat : le fruit gagne de
-# l'expérience et franchit parfois un niveau — les pouvoirs fraîchement
-# débloqués sont auto-placés dans la barre s'il reste de la place.
-# Renvoie la liste des sorts débloqués par ce lancement.
-func utiliser_pouvoir_fruit(id_sort: String) -> Array[String]:
+func gagner_maitrise_fruit(pouvoirs_utiles: int) -> Array[String]:
+	if fruit_id.is_empty() or pouvoirs_utiles <= 0:
+		return []
+	return _ajouter_xp_fruit(XP_FRUIT_VICTOIRE + (XP_FRUIT_VARIETE if pouvoirs_utiles >= 2 else 0))
+
+func _ajouter_xp_fruit(montant: int) -> Array[String]:
 	var debloques: Array[String] = []
-	if not sort_est_du_fruit(id_sort):
+	var nouvelle_xp := mini(fruit_xp + montant, seuil_xp_fruit(niveau_max_fruit()))
+	if nouvelle_xp <= fruit_xp:
 		return debloques
+	var connus := sorts_fruit()
 	var niveau_avant := niveau_fruit()
-	fruit_xp += 1
-	var niveau_apres := niveau_fruit()
-	if niveau_apres > niveau_avant:
-		var connus := {}
-		for id in _sorts_fruit_niveau(niveau_avant):
-			connus[id] = true
-		for id in _sorts_fruit_niveau(niveau_apres):
-			if not connus.has(id):
-				debloques.append(id)
-				if not sort_dans_barre(id) and not barre_sorts_pleine():
-					barre_sorts.append(id)
-		caracteristiques_modifiees.emit()
-	sauvegarder()
+	fruit_xp = nouvelle_xp
+	if niveau_fruit() > niveau_avant:
+		for id in sorts_fruit():
+			if connus.has(id):
+				continue
+			debloques.append(id)
+			if not sort_dans_barre(id) and not barre_sorts_pleine():
+				barre_sorts.append(id)
+	caracteristiques_modifiees.emit()
 	if not debloques.is_empty():
 		barre_sorts_modifiee.emit()
 	return debloques
@@ -647,6 +777,8 @@ func filtrer_barre_objets() -> void:
 # être trouvé dans le monde (unique_items). Renvoie "" si réussi, sinon
 # un message d'erreur expliquant le refus.
 func manger_fruit(id_fruit: String) -> String:
+	if _est_en_combat():
+		return "Tu peux manger un fruit hors combat."
 	if fruit_id != "":
 		return "Un second fruit serait mortel — tu en as déjà mangé un."
 	if not Inventaire.objets.has(id_fruit):
@@ -662,6 +794,9 @@ func manger_fruit(id_fruit: String) -> String:
 	if BaseDonnees.disponible and id_fruit.is_valid_int():
 		BaseDonnees.lire(
 			"UPDATE unique_items SET is_consumed = 1 WHERE item_id = %d;" % id_fruit.to_int())
+	# en ligne, le registre qui fait foi pour les tirages du monde est
+	# celui du serveur : le prévenir (hors ligne, la base locale suffit)
+	Reseau.signaler_fruit_mange(id_fruit)
 	# les pouvoirs du fruit déjà débloqués rejoignent la barre s'il reste
 	# de la place ; les suivants suivront au fil des niveaux (gagner_xp)
 	var barre_changee := false
@@ -709,8 +844,8 @@ func utiliser_objet(id_objet: String) -> String:
 	# carte au trésor : elle se déchiffre et plante une croix sur la
 	# carte du monde (aucun soin ni buff)
 	if str(details.get("sous_type", "")) == "carte_tresor":
-		var niveau := clampi(int(effets.get("tresor", 1)), 1, 4)
-		if not CartesTresor.creer_croix(niveau):
+		var niveau_tresor := clampi(int(effets.get("tresor", 1)), 1, 4)
+		if not CartesTresor.creer_croix(niveau_tresor):
 			return "Aucun emplacement exploitable sur la carte."
 		Inventaire.retirer_objet(id_objet, 1)
 		sauvegarder()
@@ -779,10 +914,17 @@ func _utiliser_parchemin_reattribution(id_objet: String) -> String:
 	recalculer_stats(false)
 	return ""
 
+func vie_initiale(race: Dictionary, classe: Dictionary) -> int:
+	var vitalite := int(race.get("vitalite", 0)) + int(classe.get("vitalite", 0))
+	var solidite_lanterne := int(NAVIRES.fiche(NAVIRES.DEPART)["solidite"])
+	@warning_ignore("integer_division")
+	return maxi(VIE_BASE + int(race.get("vie", 0)) + int(classe.get("vie", 0))
+		+ vitalite * PV_PAR_VITALITE + solidite_lanterne / SOLIDITE_PAR_PV, 1)
+
 # Applique les bonus de la race et de la classe sur les stats de base,
 # puis réapplique les points de caractéristiques dépensés
 func recalculer_stats(remplir_vie := true) -> void:
-	vie_max = 100
+	vie_max = VIE_BASE
 	attaque = 0
 	defense = 0
 	vitesse = 0
@@ -797,15 +939,10 @@ func recalculer_stats(remplir_vie := true) -> void:
 		for cle in caracteristiques:
 			caracteristiques[cle] += int(donnees.get(cle, 0))
 	for cle in points_depenses:
-		var montant := int(points_depenses[cle])
-		if cle == "vitalite":
-			# 1 point de vitalité = 5 points de vie
-			vie_max += 5 * montant
-		elif caracteristiques.has(cle):
-			caracteristiques[cle] += montant
-	vie_max = maxi(vie_max, 1)
+		if caracteristiques.has(cle):
+			caracteristiques[cle] += int(points_depenses[cle])
 	# bonus de points de vie accumulés par les niveaux gagnés
-	vie_max += 5 * maxi(niveau - 1, 0)
+	vie_max += PV_PAR_NIVEAU * maxi(niveau - 1, 0)
 	# bonus des objets équipés (effects_json des items) — gonflés par
 	# les niveaux d'amélioration de l'atelier du métier
 	for emplacement in equipement:
@@ -819,23 +956,34 @@ func recalculer_stats(remplir_vie := true) -> void:
 	# bonus temporaires des consommables utilisés (buffs non échus)
 	var maintenant := Time.get_unix_time_from_system()
 	var actifs: Array = []
+	var prochaine_expiration := INF
 	for buff in buffs:
 		if buff is Dictionary and float(buff.get("expire", 0.0)) > maintenant:
 			actifs.append(buff)
+			prochaine_expiration = minf(prochaine_expiration, float(buff["expire"]))
 	buffs = actifs
+	if is_instance_valid(_expiration_buffs):
+		if is_finite(prochaine_expiration):
+			_expiration_buffs.start(maxf(prochaine_expiration - maintenant, 0.01))
+		else:
+			_expiration_buffs.stop()
 	for buff in actifs:
 		_appliquer_effets_objet(buff.get("effets", {}))
 	# le navire soutient son capitaine : sa solidité devient vie et
 	# défense (en combat), sa résistance aux tempêtes devient de la
 	# vitesse d'exploration (hors combat)
 	var navire := stats_bateau()
-	vie_max += int(navire["solidite"]) / 20
+	vie_max += int(caracteristiques["vitalite"]) * PV_PAR_VITALITE
+	@warning_ignore("integer_division")
+	vie_max += int(navire["solidite"]) / SOLIDITE_PAR_PV
 	vie_max = maxi(vie_max, 1)
 	vie = vie_max if remplir_vie else clampi(vie, 0, vie_max)
 	# la défense répartie (race, classe, points dépensés) rejoint la
 	# défense des objets et des buffs : c'est le total qui absorbe les
 	# dégâts dans les combats
-	defense += int(caracteristiques.get("defense", 0)) + int(navire["solidite"]) / 200
+	defense += int(caracteristiques.get("defense", 0))
+	@warning_ignore("integer_division")
+	defense += int(navire["solidite"]) / 200
 	caracteristiques_modifiees.emit()
 
 # applique les effets d'un objet (paires clé -> valeur de effects_json)
@@ -852,9 +1000,6 @@ func _appliquer_effets_objet(effets: Dictionary) -> void:
 				vitesse += valeur
 			"vie", "health":
 				vie_max += valeur
-			"vitalite":
-				caracteristiques[cle] += valeur
-				vie_max += 5 * valeur
 			_:
 				if caracteristiques.has(cle):
 					caracteristiques[cle] += valeur
@@ -976,6 +1121,9 @@ func amenagement_navire() -> Dictionary:
 		"escale": escale_navire,
 		"repere": repere_navire,
 		"trophee": trophee_navire,
+		"modele": modele_bateau_perso,
+		"finition_pont": finition_pont_perso,
+		"navigation": navigation_maritime,
 	}
 
 func appliquer_amenagement_navire(donnees: Variant) -> void:
@@ -983,8 +1131,13 @@ func appliquer_amenagement_navire(donnees: Variant) -> void:
 	escale_navire = {}
 	repere_navire = {}
 	trophee_navire = ""
+	modele_bateau_perso = NAVIRES.DEPART
+	finition_pont_perso = FINITIONS_PONT.DEFAUT
+	navigation_maritime = MARITIME.etat({})
 	if not donnees is Dictionary:
 		return
+	modele_bateau_perso = NAVIRES.personnel(str(donnees.get("modele", NAVIRES.DEPART)))
+	finition_pont_perso = FINITIONS_PONT.normaliser(str(donnees.get("finition_pont", "")))
 	var pieces: Variant = donnees.get("pieces", [])
 	if pieces is Array:
 		for id in PIECES_NAVIRE:
@@ -997,14 +1150,31 @@ func appliquer_amenagement_navire(donnees: Variant) -> void:
 	if repere is Dictionary:
 		repere_navire = repere.duplicate()
 	trophee_navire = str(donnees.get("trophee", ""))
+	navigation_maritime = MARITIME.etat(donnees.get("navigation", {}))
 
 func a_portee_poste_navire(id: String) -> bool:
 	var scene := get_tree().current_scene
 	return scene != null and scene.scene_file_path == SCENE_NAVIRE and scene.a_portee_poste(id)
 
+func modele_bateau() -> String:
+	if is_instance_valid(Equipages):
+		return str(Equipages.galion_du_joueur(nom).get("modele", modele_bateau_perso))
+	return modele_bateau_perso
+
+func pieces_possibles_navire() -> Array:
+	var pieces: Array = NAVIRES.fiche(modele_bateau_perso)["pieces"].duplicate()
+	# Les pièces déjà payées dans une ancienne partie restent accessibles.
+	for id in pieces_navire_ouvertes:
+		if id not in pieces:
+			pieces.append(id)
+	return pieces
+
+func capacite_cale_navire() -> int:
+	return int(NAVIRES.fiche(modele_bateau_perso)["cale"])
+
 func debloquer_piece_navire(id: String) -> bool:
 	var scene := get_tree().current_scene
-	if not PIECES_NAVIRE.has(id) or id in pieces_navire_ouvertes or scene == null \
+	if id not in pieces_possibles_navire() or id in pieces_navire_ouvertes or scene == null \
 			or scene.scene_file_path != SCENE_NAVIRE or not scene.a_portee_porte(id):
 		return false
 	if id != "atelier" and "atelier" not in pieces_navire_ouvertes:
@@ -1030,22 +1200,44 @@ func emplacement_navire(id: String) -> String:
 
 # une pièce de navire est-elle déjà installée sur l'emplacement ?
 func piece_navire_installee(id: String) -> bool:
-	return bateau.values().has(id)
+	return equipement_navire().values().has(id)
+
+func equipement_navire() -> Dictionary:
+	var modele := modele_bateau()
+	if modele not in NAVIRES.GALIONS:
+		return bateau
+	var equipement_actif := {}
+	if modele == "navigation":
+		for emplacement in EMPLACEMENTS_NAVIRE.values() + ["mat2", "coque2"]:
+			equipement_actif[emplacement] = ""
+		if is_instance_valid(Navires):
+			equipement_actif.merge(Navires.equipement_galion(), true)
+	return equipement_actif
+
+func emplacement_installation_navire(id: String) -> String:
+	var modele := modele_bateau()
+	var emplacement := emplacement_navire(id)
+	if modele != "navigation" or emplacement not in ["mat", "coque"]:
+		return emplacement
+	var modules := equipement_navire()
+	return emplacement + "2" if modules[emplacement] != "" and modules[emplacement + "2"] == "" else emplacement
 
 # installe une pièce de navire possédée : l'ancienne pièce de
 # l'emplacement rejoint l'inventaire ; renvoie l'emplacement, "" en
 # cas de refus
 func installer_piece_navire(id: String) -> String:
-	if not a_portee_poste_navire("atelier"):
+	if not peut_equiper_navire():
 		return ""
-	var emplacement := emplacement_navire(id)
-	if emplacement == "" or emplacement not in bateau or int(Inventaire.objets.get(id, 0)) <= 0:
+	var emplacement := emplacement_installation_navire(id)
+	if emplacement not in equipement_navire() or int(Inventaire.objets.get(id, 0)) <= 0:
 		return ""
 	# une pièce trop exigeante pour le capitaine ne s'installe pas,
 	# comme pour l'équipement porté
 	var details := Inventaire.details_objet(id)
 	if int(details.get("niveau_min", 1)) > niveau:
 		return ""
+	if modele_bateau() == "navigation":
+		return emplacement if Navires.modifier_module(emplacement, id) else ""
 	var ancienne := str(bateau[emplacement])
 	Inventaire.retirer_objet(id, 1)
 	if ancienne != "":
@@ -1058,19 +1250,25 @@ func installer_piece_navire(id: String) -> String:
 # retire la pièce installée d'un emplacement : elle rejoint
 # l'inventaire
 func retirer_piece_navire(emplacement: String) -> bool:
-	if not a_portee_poste_navire("atelier") or not bateau.has(emplacement) or str(bateau[emplacement]) == "":
+	if not peut_equiper_navire() or str(equipement_navire().get(emplacement, "")) == "":
 		return false
+	if modele_bateau() == "navigation":
+		return Navires.modifier_module(emplacement, "")
 	Inventaire.ajouter_objet(str(bateau[emplacement]), 1)
 	bateau[emplacement] = ""
 	recalculer_stats(false)
 	sauvegarder()
 	return true
 
+func peut_equiper_navire() -> bool:
+	var scene := get_tree().current_scene
+	return scene != null and scene.scene_file_path == SCENE_NAVIRE and scene.a_portee_etabli_navire()
+
 # lit la description d'une pièce (« Navire : +25 solidité et +0 % de
 # résistance aux tempêtes ») ; non reconnue → 0/0
 var _regex_navire: RegEx
 
-func _stats_piece_bateau(id: String) -> Dictionary:
+func _stats_piece_bateau(id: String, niveau_piece: int) -> Dictionary:
 	var stats := {"solidite": 0, "tempete": 0.0}
 	var description := str(Inventaire.details_objet(id).get("description", ""))
 	if _regex_navire == null:
@@ -1082,7 +1280,7 @@ func _stats_piece_bateau(id: String) -> Dictionary:
 		stats["tempete"] = float(analyse.get_string(2))
 	# une pièce améliorée par le charpentier encaisse davantage :
 	# ses niveaux gonflent la solidité comme les stats d'un équipement
-	var facteur := facteur_amelioration(id)
+	var facteur := 1.0 + AMELIORATION_BONUS * float(niveau_piece)
 	if facteur != 1.0:
 		stats["solidite"] = roundi(float(stats["solidite"]) * facteur)
 		stats["tempete"] = float(stats["tempete"]) * facteur
@@ -1091,13 +1289,17 @@ func _stats_piece_bateau(id: String) -> Dictionary:
 # solidité et résistance aux tempêtes du navire : la somme des
 # pièces installées
 func stats_bateau() -> Dictionary:
-	var solidite := 0
-	var tempete := 0.0
-	for emplacement in bateau:
-		var id := str(bateau[emplacement])
+	return calculer_stats_bateau(modele_bateau(), equipement_navire(), ameliorations)
+
+func calculer_stats_bateau(modele: String, pieces: Dictionary, niveaux: Dictionary) -> Dictionary:
+	var fiche := NAVIRES.fiche(modele)
+	var solidite := int(fiche["solidite"])
+	var tempete := float(fiche["tempete"])
+	for piece in pieces.values():
+		var id := str(piece)
 		if id == "":
 			continue
-		var stats := _stats_piece_bateau(id)
+		var stats := _stats_piece_bateau(id, int(niveaux.get(id, 0)))
 		solidite += int(stats["solidite"])
 		tempete += float(stats["tempete"])
 	return {"solidite": solidite, "tempete": tempete}
@@ -1107,11 +1309,12 @@ func stats_bateau() -> Dictionary:
 func bonus_vitesse_navire() -> float:
 	return clampf(stats_bateau()["tempete"] * 0.01, 0.0, 0.30)
 
-# attaque totale affichée : la base (race, classe, équipement, buffs)
-# plus la contribution de la Force — c'est exactement ce que chaque
-# coup reçoit dans la formule de dégâts (attaque + bonus de Force)
+func bonus_vitesse_exploration() -> float:
+	return clampf((vitesse - 10) * 0.005, -0.10, 0.20)
+
+# Attaque affichée pour un sort d'attaque à 2 PA.
 func attaque_effective() -> int:
-	return attaque + int(caracteristiques.get("force", 0))
+	return attaque + roundi(bonus_degats_sort("attack", 1))
 
 # --- améliorations d'équipement (atelier du métier) ---
 
@@ -1178,14 +1381,14 @@ func objet_ameliorable(id_objet: String) -> bool:
 # engage le prochain niveau d'amélioration ; renvoie un message
 # d'explication en cas de refus, "" si l'atelier a travaillé
 func ameliorer_objet(id_objet: String) -> String:
-	if not a_portee_poste_navire("atelier"):
-		return "Approche-toi de l’établi de la Lanterne."
+	if not a_portee_atelier(metier_perso()):
+		return "Approche-toi d’un établi de ton métier."
 	if int(Inventaire.objets.get(id_objet, 0)) <= 0:
 		return "Tu ne possèdes pas cet objet."
 	if not objet_ameliorable(id_objet):
 		return "Ton métier ne sait pas améliorer cet objet."
-	var niveau := niveau_amelioration(id_objet)
-	if niveau >= AMELIORATION_MAX:
+	var niveau_actuel := niveau_amelioration(id_objet)
+	if niveau_actuel >= AMELIORATION_MAX:
 		return "Cet objet est déjà au sommet de l'art de ton métier."
 	var cout := cout_amelioration(id_objet)
 	for id_ressource in cout:
@@ -1193,7 +1396,7 @@ func ameliorer_objet(id_objet: String) -> String:
 			return "Il te manque des ressources pour ce niveau."
 	for id_ressource in cout:
 		Inventaire.retirer_objet(str(id_ressource), int(cout[id_ressource]))
-	ameliorations[id_objet] = niveau + 1
+	ameliorations[id_objet] = niveau_actuel + 1
 	# les effets de l'objet porté changent : les stats suivent
 	recalculer_stats(false)
 	sauvegarder()
@@ -1340,7 +1543,11 @@ func _equiper_sur_emplacement(emplacement: String, id: String) -> bool:
 # Création définitive du personnage (depuis l'interface de création)
 func creer(nouveau_nom: String, nouvelle_race: String, nouvelle_classe: String,
 		id_profession: String = "", nouveau_sexe: String = "M",
-		nouvelle_apparence: String = APPARENCE_HUMAINE_DEFAUT) -> void:
+		nouvelle_apparence: String = APPARENCE_HUMAINE_DEFAUT) -> bool:
+	# Les anciennes versions pouvaient laisser une affiliation sous un nom réutilisé.
+	if not en_ligne and Equipages.disponible and not Equipages.effacer_personnage(nouveau_nom):
+		return false
+	Navires.reinitialiser()
 	# le nouveau perso ne garde rien de l'ancien : l'inventaire et
 	# l'historique des quêtes (fichiers locaux) repartent de zéro,
 	# pas plus sa dernière position d'exploration
@@ -1351,7 +1558,7 @@ func creer(nouveau_nom: String, nouvelle_race: String, nouvelle_classe: String,
 	race_id = nouvelle_race
 	classe_id = nouvelle_classe
 	sexe = nouveau_sexe if VALEURS_SEXES_VALIDES.has(nouveau_sexe) else "M"
-	apparence_humaine = normaliser_apparence_humaine(race_id, nouvelle_apparence)
+	apparence = normaliser_apparence(race_id, nouvelle_apparence)
 	niveau = 1
 	xp = 0
 	berry = 0
@@ -1383,8 +1590,12 @@ func creer(nouveau_nom: String, nouvelle_race: String, nouvelle_classe: String,
 	appliquer_amenagement_navire({})
 	recalculer_stats()
 	perso_cree = true
+	if not en_ligne:
+		Equipages.recharger_etat_local()
 	sauvegarder()
 	barre_sorts_modifiee.emit()
+	return true
+
 func sauvegarder() -> void:
 	# en ligne, le serveur est l'unique référence du perso : la
 	# sauvegarde locale n'est plus touchée pendant la session
@@ -1405,7 +1616,7 @@ func _ecrire_fichier_perso() -> void:
 	cfg.set_value("perso", "race", race_id)
 	cfg.set_value("perso", "classe", classe_id)
 	cfg.set_value("perso", "sexe", sexe)
-	cfg.set_value("perso", "apparence_humaine", apparence_humaine)
+	cfg.set_value("perso", CHAMP_APPARENCE, apparence)
 	cfg.set_value("perso", "berry", berry)
 	cfg.set_value("perso", "niveau", niveau)
 	cfg.set_value("perso", "xp", xp)
@@ -1420,6 +1631,7 @@ func _ecrire_fichier_perso() -> void:
 	cfg.set_value("perso", "barre_objets", barre_objets)
 	cfg.set_value("perso", "fruit", fruit_id)
 	cfg.set_value("perso", "fruit_xp", fruit_xp)
+	cfg.set_value("perso", "version_maitrise_fruit", VERSION_MAITRISE_FRUIT)
 	cfg.set_value("perso", "buffs", buffs)
 	cfg.set_value("perso", "prochain_combat_double", prochain_combat_double)
 	cfg.set_value("perso", "ameliorations", ameliorations)
@@ -1444,8 +1656,7 @@ func charger_perso() -> void:
 		classe_remplacee = true
 	var sexe_lu := str(cfg.get_value("perso", "sexe", "M"))
 	sexe = sexe_lu if VALEURS_SEXES_VALIDES.has(sexe_lu) else "M"
-	apparence_humaine = normaliser_apparence_humaine(
-		race_id, str(cfg.get_value("perso", "apparence_humaine", APPARENCE_HUMAINE_DEFAUT)))
+	apparence = normaliser_apparence(race_id, str(cfg.get_value("perso", CHAMP_APPARENCE, "")))
 	berry = int(cfg.get_value("perso", "berry", 0))
 	points_statistique = int(cfg.get_value("perso", "points_statistique", 0))
 	prochain_combat_double = bool(cfg.get_value("perso", "prochain_combat_double", false))
@@ -1453,10 +1664,6 @@ func charger_perso() -> void:
 	var ameliorations_sauvees: Dictionary = cfg.get_value("perso", "ameliorations", {})
 	for id_ameliore in ameliorations_sauvees:
 		ameliorations[str(id_ameliore)] = int(ameliorations_sauvees[id_ameliore])
-	recharges_pouvoirs_fruit = {}
-	var recharges_lues: Dictionary = cfg.get_value("perso", "recharges_pouvoirs_fruit", {})
-	for id_pouvoir in recharges_lues:
-		recharges_pouvoirs_fruit[str(id_pouvoir)] = float(recharges_lues[id_pouvoir])
 	var depenses = cfg.get_value("perso", "points_depenses", {})
 	if depenses is Dictionary:
 		points_depenses = depenses
@@ -1479,7 +1686,8 @@ func charger_perso() -> void:
 				barre_objets.append(id_item)
 	filtrer_barre_objets()
 	fruit_id = str(cfg.get_value("perso", "fruit", ""))
-	fruit_xp = maxi(int(cfg.get_value("perso", "fruit_xp", 0)), 0)
+	restaurer_maitrise_fruit(int(cfg.get_value("perso", "fruit_xp", 0)),
+		int(cfg.get_value("perso", "version_maitrise_fruit", 0)), cfg.get_value("perso", "recharges_pouvoirs_fruit", {}))
 	buffs = []
 	var buffs_lus = cfg.get_value("perso", "buffs", [])
 	if buffs_lus is Array:
@@ -1540,7 +1748,7 @@ func reinitialiser() -> void:
 	nom = "Héros"
 	race_id = "1"
 	classe_id = "1"
-	apparence_humaine = APPARENCE_HUMAINE_DEFAUT
+	apparence = APPARENCE_HUMAINE_DEFAUT
 	niveau = 1
 	xp = 0
 	berry = 0
@@ -1566,76 +1774,121 @@ func reinitialiser() -> void:
 	# la barre repart à vide : l'interface suit
 	barre_sorts_modifiee.emit()
 
-func supprimer_perso() -> void:
+func supprimer_perso() -> bool:
+	if en_ligne:
+		return Reseau.demander_effacement_perso()
+	var fichier := ProjectSettings.globalize_path(CHEMIN_PERSO)
+	var temporaire := fichier + ".effacement"
+	var sauvegarde_presente := FileAccess.file_exists(fichier)
+	if sauvegarde_presente and DirAccess.rename_absolute(fichier, temporaire) != OK:
+		return false
+	if Equipages.disponible and not Equipages.effacer_personnage(nom):
+		if sauvegarde_presente:
+			DirAccess.rename_absolute(temporaire, fichier)
+		return false
+	if sauvegarde_presente:
+		DirAccess.remove_absolute(temporaire)
+	repartir_en_creation()
+	return true
+
+func repartir_en_creation() -> void:
+	Navires.reinitialiser()
 	reinitialiser()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(CHEMIN_PERSO))
+	if en_ligne:
+		Equipages.appliquer_snapshot("{}")
+		CartesTresor.appliquer_croix_serveur([])
+	else:
+		Equipages.recharger_etat_local()
+		HotelVentes.reinitialiser()
+		Coffres.reinitialiser()
+	QuestManager.reinitialiser()
+	Inventaire.reinitialiser()
+	Reseau.oublier_position_memorisee()
+	get_tree().paused = false
+	get_tree().change_scene_to_file.call_deferred(PORT_NAVIRE_DEFAUT)
 
 func xp_prochain_niveau() -> int:
 	return niveau * 100
 
 # --- bonus de caractéristiques au gameplay ---
 
-# dégâts ajoutés à tout sort d'attaque : la Force muscle chaque coup,
-# au corps à corps comme à distance (l'Intelligence, elle, soigne)
+# La Force renforce les attaques. L'Intelligence renforce les dégâts des entraves.
 func bonus_degats_sort(type_sort: String, _portee_sort: int) -> float:
-	if type_sort.to_lower() != "attack":
-		return 0.0
-	return float(caracteristiques.get("force", 0)) * DEGATS_PAR_FORCE
+	match type_sort.to_lower():
+		"attack":
+			return float(caracteristiques.get("force", 0)) * DEGATS_PAR_FORCE
+		"control", "debuff":
+			return float(caracteristiques.get("intelligence", 0)) * DEGATS_CONTROLE_PAR_INTELLIGENCE
+	return 0.0
 
 # soin ajouté aux sorts de type heal (intelligence)
 func bonus_soin_sort() -> float:
 	return float(caracteristiques.get("intelligence", 0)) * SOIN_PAR_INTELLIGENCE
 
-# la caractéristique qui augmente les effets d'un sort ("" si aucune) :
-# la Force muscle toutes les attaques, l'Intelligence les soins —
-# c'est elle qu'il faut améliorer pour renforcer ce sort
+# Les statistiques offensives sont exprimées pour un sort à 2 PA.
+func coefficient_degats_sort(cout_pa: int) -> float:
+	return float(maxi(cout_pa, 1)) / PA_REFERENCE_DEGATS
+
 func stat_booster_sort(sort: Dictionary) -> String:
+	if sort.has("degats_fiche"):
+		return ""
 	var type := str(sort.get("type", "")).to_lower()
-	if type == "attack":
-		return "Force"
 	if type == "heal" or type == "healing":
 		return "Intelligence"
+	if int(sort.get("degats", 0)) > 0:
+		if type == "attack":
+			return "Force"
+		if type == "control" or type == "debuff":
+			return "Intelligence"
 	return ""
 
 # bonus actuel de la caractéristique du sort sur ses effets (dégâts ou
 # soin), avec les stats courantes du personnage
 func bonus_sort_actuel(sort: Dictionary) -> float:
+	var ratio_seisme := float(POUVOIRS_FRUIT.RATIO_FORCE_SEISME.get(int(sort.get("id", 0)), 0.0))
+	if ratio_seisme > 0.0:
+		return float(caracteristiques.get("force", 0)) * ratio_seisme
 	var type := str(sort.get("type", "")).to_lower()
-	if type == "attack":
-		return bonus_degats_sort(type, int(sort.get("portee", 1)))
 	if type == "heal" or type == "healing":
 		return bonus_soin_sort()
-	return 0.0
+	if int(sort.get("degats", 0)) <= 0:
+		return 0.0
+	return bonus_degats_sort(type, int(sort.get("portee", 1))) * coefficient_degats_sort(int(sort.get("cout_pa", 2)))
+
+# À mi_effet points, la caractéristique a fourni la moitié du bonus maximal.
+func _bonus_progressif(cle: String, plafond: float, mi_effet: float) -> float:
+	var points := maxf(float(caracteristiques.get(cle, 0)), 0.0)
+	return plafond * points / (points + mi_effet)
 
 # récompense d'XP avec le bonus de sagesse appliqué (pour gagner_xp
 # et l'affichage des récompenses de victoire)
 func xp_effectif(montant: int) -> int:
-	return roundi(float(montant) * (1.0 + float(caracteristiques.get("sagesse", 0)) * BONUS_XP_PAR_SAGESSE))
+	return roundi(float(montant) * (1.0 + _bonus_progressif("sagesse", BONUS_XP_MAX, 40.0)))
 
 # précision ajoutée aux attaques du personnage (caractéristique
 # « chance », affichée « Précision »)
 func bonus_precision() -> float:
-	return float(caracteristiques.get("chance", 0)) * PRECISION_PAR_CHANCE
+	return _bonus_progressif("chance", BONUS_PRECISION_MAX, 25.0)
 
 # esquive du personnage : retranchée à la précision des attaques
 # ennemies qui le ciblent (caractéristique « agilite », « Vitesse »)
 func bonus_esquive() -> float:
-	return float(caracteristiques.get("agilite", 0)) * ESQUIVE_PAR_AGILITE
+	return _bonus_progressif("agilite", BONUS_ESQUIVE_MAX, 50.0)
 
 # chance de gagner un PM supplémentaire au début de son tour
 func chance_pm_supplementaire() -> float:
-	return clampf(float(caracteristiques.get("agilite", 0)) * CHANCE_PM_PAR_AGILITE, 0.0, 0.5)
+	return _bonus_progressif("agilite", CHANCE_PM_MAX, 40.0)
 
 # chance de réussir sa fuite d'un combat contre des ennemis : une
 # base accueillante grandit avec l'agilité, plafonnée pour garder
 # un risque
 func chance_fuite() -> float:
-	return clampf(FUITE_BASE + float(caracteristiques.get("agilite", 0)) * FUITE_PAR_AGILITE, 0.0, FUITE_MAX)
+	return FUITE_BASE + _bonus_progressif("agilite", BONUS_FUITE_MAX, 25.0)
 
 # probabilité de prendre l'initiative à l'ouverture du combat
 # (jouer avant les ennemis)
 func chance_initiative() -> float:
-	return clampf(INITIATIVE_BASE + float(caracteristiques.get("agilite", 0)) * INITIATIVE_PAR_AGILITE, 0.0, 0.95)
+	return INITIATIVE_BASE + _bonus_progressif("agilite", BONUS_INITIATIVE_MAX, 35.0)
 
 func gagner_xp(montant: int) -> void:
 	xp += xp_effectif(montant)
@@ -1643,7 +1896,7 @@ func gagner_xp(montant: int) -> void:
 	while xp >= xp_prochain_niveau():
 		xp -= xp_prochain_niveau()
 		niveau += 1
-		vie_max += 5
+		vie_max += PV_PAR_NIVEAU
 		# pas de soin au passage de niveau : les points de vie
 		# actuels ne bougent pas
 		points_statistique += POINTS_PAR_NIVEAU
@@ -1675,17 +1928,7 @@ func monter_niveau(cible: int) -> void:
 func depenser_point(cle: String) -> bool:
 	if points_statistique <= 0 or not caracteristiques.has(cle):
 		return false
-	points_statistique -= 1
-	points_depenses[cle] = int(points_depenses.get(cle, 0)) + 1
-	if cle == "vitalite":
-		vie_max += 5
-		vie += 5
-	else:
-		caracteristiques[cle] += 1
-	# la défense dépensée s'applique immédiatement (le total absorbs les
-	# dégâts) ; recalculer_stats la reconfirme au prochain passage
-	if cle == "defense":
-		defense += 1
+	_attribuer_points(cle, 1)
 	caracteristiques_modifiees.emit()
 	return true
 
@@ -1698,17 +1941,19 @@ func appliquer_points(repartition: Dictionary) -> void:
 		montant = mini(montant, points_statistique)
 		if montant <= 0:
 			continue
-		points_statistique -= montant
-		points_depenses[cle] = int(points_depenses.get(cle, 0)) + montant
-		if cle == "vitalite":
-			vie_max += 5 * montant
-			vie += 5 * montant
-		else:
-			caracteristiques[cle] += montant
-		if cle == "defense":
-			defense += montant
+		_attribuer_points(cle, montant)
 	sauvegarder()
 	caracteristiques_modifiees.emit()
+
+func _attribuer_points(cle: String, montant: int) -> void:
+	points_statistique -= montant
+	points_depenses[cle] = int(points_depenses.get(cle, 0)) + montant
+	caracteristiques[cle] += montant
+	if cle == "vitalite":
+		vie_max += PV_PAR_VITALITE * montant
+		vie += PV_PAR_VITALITE * montant
+	elif cle == "defense":
+		defense += montant
 
 func soigner(montant: int) -> void:
 	vie = clampi(vie + montant, 0, vie_max)
@@ -1837,10 +2082,17 @@ func professions_pour_classe(id_classe: String) -> Array:
 
 func recettes(id_profession: String = "") -> Array:
 	if id_profession == "":
-		return _recettes
-	return _recettes.filter(func(r): return r["profession"] == id_profession)
+		return _recettes + MARITIME.recettes(navigation_maritime)
+	var disponibles := _recettes.filter(func(r): return r["profession"] == id_profession)
+	if id_profession == MARITIME.METIER_NAVIGATEUR:
+		disponibles.append_array(MARITIME.recettes(navigation_maritime))
+	return disponibles
 
 func recette(id_recette: String) -> Dictionary:
+	if id_recette.begins_with("navigation/"):
+		for recette_maritime: Dictionary in MARITIME.recettes(navigation_maritime):
+			if recette_maritime["id"] == id_recette:
+				return recette_maritime
 	return _recettes_par_id.get(id_recette, {})
 
 func a_metier(id_profession: String) -> bool:
@@ -1919,10 +2171,20 @@ func verifier_recette(id_recette: String) -> String:
 			return "Ingrédient manquant : %s" % Inventaire.nom_objet(ing["id"])
 	return ""
 
-# fabrique l'objet de la recette : consomme Berry et ingrédients,
-# ajoute le résultat à l'inventaire et donne l'XP de métier
+func a_portee_atelier(id_profession: String) -> bool:
+	if a_portee_poste_navire("atelier"):
+		return true
+	var scene := get_tree().current_scene
+	return scene != null and scene.has_method("a_portee_etabli_metier") \
+		and scene.a_portee_etabli_metier(id_profession)
+
+func a_portee_recette(id_recette: String) -> bool:
+	return a_portee_atelier(str(recette(id_recette).get("profession", ""))) \
+		or (id_recette.begins_with("navigation/") and a_portee_poste_navire("cartes"))
+
+# Consomme les ingrédients et les Berry, puis ajoute le produit et l'XP.
 func artisaner(id_recette: String) -> bool:
-	if not a_portee_poste_navire("atelier") or verifier_recette(id_recette) != "":
+	if not a_portee_recette(id_recette) or verifier_recette(id_recette) != "":
 		return false
 	var r := recette(id_recette)
 	berry -= int(r["cout_berry"])

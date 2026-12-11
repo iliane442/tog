@@ -57,10 +57,19 @@ func _afficher(titre: String, description: String) -> void:
 	_btn_secondaire.hide()
 	var a_quete := quest_id_actuel != ""
 	var a_choix := _rappel_choix.is_valid()
+	# une quête déjà en cours ne peut plus être acceptée : on la rend
+	var a_validation := a_quete and QuestManager.quetes_actives.has(quest_id_actuel)
 	btn_accepter.visible = a_quete or a_choix
-	btn_accepter.text = _libelle_choix if a_choix else "Accepter"
+	if a_choix:
+		btn_accepter.text = _libelle_choix
+	elif a_validation:
+		btn_accepter.text = "Valider la quête"
+	else:
+		btn_accepter.text = "Accepter"
 	btn_refuser.text = "Refuser" if btn_accepter.visible else "Fermer"
 	panel.visible = true
+	if a_validation:
+		description += "\n\nObjectif atteint : rends cette quête à %s." % pnj_actuel.nom_affiche
 	texte.text = titre + "\n\n" + description
 	get_tree().paused = true
 
@@ -71,7 +80,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_accepter() -> void:
 	if quest_id_actuel != "":
-		QuestManager.accepter_quete(quest_id_actuel)
+		if QuestManager.quetes_actives.has(quest_id_actuel):
+			QuestManager.valider_quete(quest_id_actuel)
+		else:
+			QuestManager.accepter_quete(quest_id_actuel)
 		fermer()
 		return
 	var rappel := _rappel_choix

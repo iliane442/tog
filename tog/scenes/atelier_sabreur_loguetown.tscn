@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/loguetown/interieurs/atelier.tscn" id="Atelier"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/interieurs/etablis.png" id="Etablis"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pnj/shanksette.png" id="Marchand"]
+
+[sub_resource type="AtlasTexture" id="Etabli"]
+atlas = ExtResource("Etablis")
+region = Rect2(1180, 417, 399, 370)
+filter_clip = true
+
+[node name="AtelierSabreurLoguetown" instance=ExtResource("Atelier")]
+profession_id = 31
+enseigne = "Atelier du sabreur"
+retour = &"Sabreur"
+etabli = SubResource("Etabli")
+marchand = "Alix, coutelière"
+portrait_marchand = ExtResource("Marchand")
+couleur_tapis = Color(0.2941, 0.3412, 0.4471, 1)

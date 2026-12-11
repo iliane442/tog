@@ -1,0 +1,167 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/marine/escalier.png" id="Escalier"]
+[ext_resource type="Script" path="res://scripts/world/zone_isometrique.gd" id="Projection"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/tuiles/bois.png" id="Bois"]
+[ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
+[ext_resource type="Script" path="res://scripts/world/terrain_donjon_arlong.gd" id="Terrain"]
+[ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
+[ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/tuiles/calcaire.png" id="Calcaire"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/brasero_vigie.png" id="Brasero"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/etendard_recif.png" id="Etendard"]
+[ext_resource type="Texture2D" path="res://assets/sprites/iles/arlong.png" id="Arlong"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/manoir/bibliotheque.png" id="Bibliotheque"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/decors/table_cartes.png" id="Table"]
+[ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="Lecture"]
+
+[sub_resource type="Gradient" id="GradientDonjon"]
+offsets = PackedFloat32Array(0, 0.58, 1)
+colors = PackedColorArray(0.30, 0.20, 0.15, 1, 0.17, 0.105, 0.105, 1, 0.07, 0.045, 0.065, 1)
+
+[sub_resource type="GradientTexture2D" id="FondDonjon"]
+gradient = SubResource("GradientDonjon")
+fill = 1
+fill_from = Vector2(0.42, 0.45)
+fill_to = Vector2(1, 0.82)
+
+[node name="SalleCartesNami" instance=ExtResource("Zone")]
+script = ExtResource("Projection")
+renouveler_rencontres = false
+
+[node name="TerrainZone" parent="." index="0"]
+script = ExtResource("Terrain")
+souterrain = true
+dallage = ExtResource("Bois")
+maconnerie = ExtResource("Calcaire")
+fond_arene = SubResource("FondDonjon")
+parquet = true
+teinte_tapis = Color(0.38, 0.17, 0.17, 1)
+tapis = Array[Rect2]([Rect2(612, 310, 183, 305)])
+emprises_decors = Array[Rect2i]([Rect2i(7, 4, 2, 1), Rect2i(13, 4, 2, 1), Rect2i(14, 6, 2, 1)])
+plan = PackedStringArray(
+	"######################",
+	"######################",
+	"######################",
+	"#####============#####",
+	"#####============#####",
+	"#####============#####",
+	"#####============#####",
+	"#####============#####",
+	"#####============#####",
+	"#####============#####",
+	"#########====#########",
+	"#########====#########",
+	"######################"
+)
+
+[node name="player" parent="." index="5"]
+position = Vector2(736, 640)
+
+[node name="Titre" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="0"]
+text = "Pagode d’Arlong · Salle de cartographie"
+
+[node name="Carte" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="1"]
+stretch_mode = 5
+reperes = Dictionary[Vector2, String]({
+Vector2(736, 704): "Escalier vers la galerie des vannes",
+Vector2(928, 480): "Table de cartographie",
+Vector2(736, 416): "Arlong"
+})
+
+[node name="DepuisLaPagode" type="Marker2D" parent="Arrivees"]
+position = Vector2(736, 640)
+
+[node name="RedescendreDansLaPagode" type="Area2D" parent="."]
+position = Vector2(736, 704)
+collision_layer = 0
+monitoring = false
+monitorable = false
+script = ExtResource("Passage")
+destination = "res://scenes/donjon_tour_des_marees.tscn"
+arrivee = &"DepuisSalleDesCartes"
+zone_clic = Rect2(-104, -154, 208, 184)
+
+[node name="Etiquette" type="Label" parent="RedescendreDansLaPagode"]
+mouse_filter = 2
+text = "Redescendre dans la galerie"
+
+[node name="DeboucheDeLescalier" type="Sprite2D" parent="Paysage"]
+position = Vector2(736, 705)
+scale = Vector2(0.39, 0.39)
+texture = ExtResource("Escalier")
+offset = Vector2(0, -184)
+metadata/toit = true
+
+[node name="RayonnageOuest" type="Sprite2D" parent="Paysage"]
+position = Vector2(512, 281.6)
+scale = Vector2(1.01, 1.01)
+texture = ExtResource("Bibliotheque")
+offset = Vector2(0, -74)
+metadata/toit = true
+
+[node name="RayonnageEst" type="Sprite2D" parent="Paysage"]
+position = Vector2(896, 281.6)
+scale = Vector2(1.01, 1.01)
+texture = ExtResource("Bibliotheque")
+offset = Vector2(0, -74)
+metadata/toit = true
+
+[node name="TableDeNami" type="Sprite2D" parent="Paysage"]
+position = Vector2(947.2, 416)
+scale = Vector2(0.86, 0.86)
+texture = ExtResource("Table")
+offset = Vector2(0, -72.5)
+
+[node name="BraseroArchives" type="Sprite2D" parent="Paysage"]
+position = Vector2(403.2, 409.6)
+scale = Vector2(0.65, 0.65)
+texture = ExtResource("Brasero")
+offset = Vector2(0, -54)
+
+[node name="EtendardArchives" type="Sprite2D" parent="Paysage"]
+position = Vector2(787.2, 243.2)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("Etendard")
+offset = Vector2(0, -64)
+
+[node name="CartesDeNami" type="Node2D" parent="."]
+position = Vector2(928, 480)
+script = ExtResource("Lecture")
+titre = "Les cartes de Nami"
+description = "Des cartes marines couvrent la table. Nami y a tracé les hauts-fonds de l’île et le chenal par lequel la mer entre dans le bassin. Sur le registre, Arlong a noté la somme exigée de chaque famille et les itinéraires d’une acheteuse vêtue de gris."
+
+[node name="Sprite2D" type="Sprite2D" parent="CartesDeNami"]
+visible = false
+position = Vector2(64.9, -80)
+texture = ExtResource("Table")
+scale = Vector2(0.86, 0.86)
+
+[node name="Etiquette" type="Label" parent="CartesDeNami"]
+z_index = 0
+offset_left = -155.0
+offset_top = -165.0
+offset_right = 155.0
+offset_bottom = -130.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.73, 1)
+theme_override_colors/font_outline_color = Color(0.10, 0.09, 0.10, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 19
+text = ""
+horizontal_alignment = 1
+
+[node name="Arlong" parent="Rencontres" instance=ExtResource("Ennemi")]
+position = Vector2(736, 416)
+nom = "Arlong"
+pv_max = 560
+degats_attaque = 34
+portee_attaque = 2
+pm_max = 3
+mob_id = 12
+quetes_a_progresser = Array[String](["trm_c4_arlong"])
+niveau_personnalise = 25
+groupe = "arlong"
+rayon_patrouille = 0.0
+texture_personnalisee = ExtResource("Arlong")
+attaques_par_tour = 3

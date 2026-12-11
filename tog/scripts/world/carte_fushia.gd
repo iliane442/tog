@@ -11,14 +11,17 @@ const CATEGORIES := {
 	"voyages": {"libelle": "Passages", "symbole": "›", "couleur": Color("#8ddce3"), "rayon": 5.5},
 	"marchands": {"libelle": "Marchands", "symbole": "B", "couleur": Color("#76deb2"), "rayon": 6.0},
 	"quetes": {"libelle": "Quêtes", "symbole": "!", "couleur": Color("#ffda74"), "rayon": 6.0},
+	"validation": {"libelle": "À valider", "symbole": "✓", "couleur": Color("#8ce99a"), "rayon": 6.0},
+	"objectif": {"libelle": "Objectifs de quête", "symbole": "◎", "couleur": Color("#ffa94d"), "rayon": 6.5},
 }
-const ORDRE_LEGENDE := ["quetes", "marchands", "pnj", "ennemis", "voyages", "ressources", "butin", "joueurs"]
+const ORDRE_LEGENDE := ["objectif", "validation", "quetes", "marchands", "pnj", "ennemis", "voyages", "ressources", "butin", "joueurs"]
 const CONTOUR := Color("#231b18")
 const INTERVALLE_ACTUALISATION := 0.12
 const SCRIPT_CARTE_AGRANDIE := preload("res://scripts/world/carte_agrandie.gd")
 
 @export var dimensions_monde := Vector2.ONE
 @export var reperes: Dictionary[Vector2, String] = {}
+var position_vers_plan: Callable
 
 @onready var joueur: Node2D = get_tree().get_first_node_in_group("player")
 
@@ -112,6 +115,8 @@ func _basculer_filtre(visible_sur_carte: bool, categorie: String, bouton: Button
 	_actualiser_marqueurs()
 
 func _actualiser_marqueurs() -> void:
+	if not is_inside_tree():
+		return
 	var par_categorie := {}
 	for categorie in CATEGORIES:
 		par_categorie[categorie] = []
@@ -187,7 +192,12 @@ func _dessiner_pointe(point: Vector2, rayon: float, couleur: Color, losange: boo
 	_calque.draw_colored_polygon(coeur, couleur)
 
 func _position_carte(position_monde: Vector2) -> Vector2:
-	return position_monde / dimensions_monde * size
+	var point: Vector2 = position_vers_plan.call(position_monde) if position_vers_plan.is_valid() else position_monde
+	var taille := size
+	if stretch_mode == STRETCH_KEEP_ASPECT_CENTERED and texture != null:
+		var format_texture := texture.get_size()
+		taille = format_texture * minf(size.x / format_texture.x, size.y / format_texture.y)
+	return (size - taille) * 0.5 + point / dimensions_monde * taille
 
 func _get_tooltip(point: Vector2) -> String:
 	var proches: Array[Dictionary] = []

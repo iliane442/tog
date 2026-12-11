@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/loguetown/interieurs/atelier.tscn" id="Atelier"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/interieurs/etablis.png" id="Etablis"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pnj/compteuse.png" id="Marchand"]
+
+[sub_resource type="AtlasTexture" id="Etabli"]
+atlas = ExtResource("Etablis")
+region = Rect2(1582, 413, 401, 372)
+filter_clip = true
+
+[node name="AtelierTireurLoguetown" instance=ExtResource("Atelier")]
+profession_id = 32
+enseigne = "Armurerie"
+retour = &"Tireur"
+etabli = SubResource("Etabli")
+marchand = "Maud, armurière"
+portrait_marchand = ExtResource("Marchand")
+couleur_tapis = Color(0.4000, 0.3176, 0.2431, 1)

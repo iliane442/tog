@@ -1,0 +1,2595 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/shells_town/terrain/arche_rempart_shells_town.tscn" id="arche_marine"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/terrain/paves.png" id="paves"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/terrain/terre.png" id="terre"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/terrain/herbe.png" id="herbe"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/terrain/sentier.png" id="sentier"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/terrain/mer.png" id="mer"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/nature/pin_maritime.png" id="pin"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/nature/sapin.png" id="sapin"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/nature/feuillu_cotier.png" id="feuillu_cotier"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/nature/pin_parasol.png" id="pin_parasol"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/nature/arbuste_vert.png" id="arbuste_vert"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/nature/arbuste_fleuri.png" id="arbuste_fleuri"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/nature/rochers_calcaires.png" id="rochers"]
+[ext_resource type="Shader" path="res://assets/shaders/mer_alabasta.gdshader" id="mer_shader"]
+[ext_resource type="Script" path="res://scripts/world/rives_shells_town.gd" id="rives"]
+
+[sub_resource type="ShaderMaterial" id="Eau"]
+shader = ExtResource("mer_shader")
+shader_parameter/mer = ExtResource("mer")
+shader_parameter/dimensions = Vector2(8208, 6672)
+shader_parameter/origine = Vector2(1800, 1800)
+
+[node name="Terrain" type="Node2D"]
+z_index = -10
+texture_filter = 1
+
+[node name="Mer" type="ColorRect" parent="."]
+material = SubResource("Eau")
+offset_left = -1800.0
+offset_top = -1800.0
+offset_right = 6408.0
+offset_bottom = 4872.0
+mouse_filter = 2
+
+[node name="Escarpements" type="Node2D" parent="."]
+script = ExtResource("rives")
+
+[node name="Surfaces" type="Node2D" parent="."]
+
+[node name="Littoral" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("herbe")
+texture_scale = Vector2(0.806, 0.806)
+color = Color(0.816, 0.812, 0.659, 1)
+polygon = PackedVector2Array(585, -24, 609, 72, 693, 126, 762, 159, 792, 237, 882, 267, 930, 327, 852, 375, 753, 387, 693, 441, 579, 450, 516, 486, 435, 453, 378, 468, 282, 534, 222, 591, 240, 675, 333, 729, 390, 777, 444, 822, 453, 897, 501, 990, 504, 1062, 558, 1146, 534, 1197, 648, 1287, 747, 1419, 834, 1569, 851, 1658, 866, 1745, 858, 1832, 843, 1912, 831, 1989, 828, 2058, 840, 2118, 906, 2244, 945, 2346, 924, 2448, 906, 2547, 936, 2619, 1041, 2688, 1116, 2760, 1197, 2808, 1260, 2883, 1395, 2961, 1527, 2991, 1614, 3087, 1710, 3204, 1884, 3240, 2088, 3222, 2250, 3132, 2394, 3024, 2490, 2910, 2580, 2808, 2634, 2712, 2766, 2646, 2892, 2634, 3378, 2634, 3528, 2676, 3654, 2736, 3780, 2886, 3912, 2982, 4122, 3084, 4284, 3198, 4470, 3306, 4674, 3384, 5010, 3540, 5424, 3834, 6408, 4260, 6408, -1800, 660, -1800, 621, -1110, 555, -555, 585, -156)
+metadata/couleur_carte = Color(0.529, 0.651, 0.431, 1)
+
+[node name="BoisDuNord" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("herbe")
+texture_scale = Vector2(0.806, 0.806)
+color = Color(0.647, 0.718, 0.537, 1)
+polygon = PackedVector2Array(936, 327, 1248, 168, 1494, 42, 1587, -30, 1539, -318, 1440, -690, 1575, -1800, 6408, -1800, 6408, 1050, 4608, 912, 4416, 1002, 4314, 837, 3879, 879, 3771, 630, 3552, 519, 3330, 444, 3018, 417, 2763, 321, 2436, 366, 2103, 333, 1845, 273, 1545, 354, 1221, 513, 1092, 627)
+metadata/couleur_carte = Color(0.357, 0.506, 0.357, 1)
+
+[node name="ForetDeLEst" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("herbe")
+texture_scale = Vector2(0.82, 0.82)
+color = Color(0.608, 0.678, 0.49, 1)
+polygon = PackedVector2Array(3714, 567, 4608, 396, 6408, 309, 6408, 2400, 5244, 2343, 4608, 2091, 4413, 2184, 4206, 2202, 4086, 2097, 4050, 1914, 4020, 1692, 3924, 1629, 3747, 1620, 3642, 1464, 3750, 1308, 3822, 1062, 3780, 837)
+metadata/couleur_carte = Color(0.322, 0.471, 0.329, 1)
+
+[node name="Esplanade" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("terre")
+texture_scale = Vector2(0.654, 0.654)
+color = Color(0.945, 0.894, 0.769, 1)
+polygon = PackedVector2Array(2145.897, 1325.897, 1992, 1311, 1776, 1302, 1572, 1254, 1390, 1232, 1118, 1203, 900, 1131, 728, 1064, 630, 1008, 602, 914, 631, 758, 712, 574, 816, 407, 1030, 88, 1360, 55, 1838, 46, 2298, 49, 2952, 45, 3450, 79, 3864, 331.496, 4038, 564, 4152, 805, 4152, 975, 4108, 1088, 3998, 1190, 3868, 1303, 3500, 1370, 3110, 1380, 2780, 1350, 2481.897, 1325.897)
+metadata/couleur_carte = Color(0.851, 0.718, 0.525, 1)
+metadata/praticable = true
+
+[node name="RueDuPort" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.965, 0.91, 0.804, 1)
+polygon = PackedVector2Array(2448, 2316, 2576, 2316, 2630, 2374, 2700, 2438, 2832, 2512, 2892, 2580, 2738, 2630, 2660, 2552, 2556, 2476, 2490, 2408)
+metadata/couleur_carte = Color(0.843, 0.749, 0.596, 1)
+metadata/praticable = true
+
+[node name="QuaiSud" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.965, 0.91, 0.804, 1)
+polygon = PackedVector2Array(2660, 2570, 2820, 2510, 3408, 2510, 3536, 2572, 3536, 2704, 3448, 2776, 2770, 2776, 2660, 2704)
+metadata/couleur_carte = Color(0.843, 0.749, 0.596, 1)
+metadata/praticable = true
+
+[node name="JeteeDeLaChaloupe" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.965, 0.91, 0.804, 1)
+polygon = PackedVector2Array(2720, 2720, 2896, 2720, 2896, 2944, 2864, 2978, 2736, 2978, 2708, 2944)
+metadata/couleur_carte = Color(0.843, 0.749, 0.596, 1)
+metadata/praticable = true
+
+[node name="JeteeDuFerry" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.965, 0.91, 0.804, 1)
+polygon = PackedVector2Array(3296, 2710, 3456, 2710, 3456, 2880, 3424, 2918, 3300, 2918)
+metadata/couleur_carte = Color(0.843, 0.749, 0.596, 1)
+metadata/praticable = true
+
+[node name="PlaceEtRues" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.965, 0.91, 0.804, 1)
+polygon = PackedVector2Array(888, 1740, 972, 1665, 1146, 1698, 2082, 1698, 2214, 1746, 2706, 1746, 2772, 1704, 3951, 1698, 4062, 1755, 4095, 1914, 4230, 1947, 4299, 2010, 4200, 2085, 4071, 2094, 3981, 2193, 3981, 2307, 2823, 2310, 2682, 2310, 2613, 2361, 2424, 2364, 2325, 2316, 996, 2322, 942, 2247, 900, 2166)
+metadata/couleur_carte = Color(0.843, 0.749, 0.596, 1)
+metadata/praticable = true
+
+[node name="RuelleDesChamps" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.965, 0.91, 0.804, 1)
+polygon = PackedVector2Array(1671, 2232, 1842, 2232, 1854, 2427, 1815, 2457, 1788, 2475, 1707, 2475, 1671, 2442, 1656, 2391)
+metadata/couleur_carte = Color(0.843, 0.749, 0.596, 1)
+metadata/praticable = true
+
+[node name="AccesMaisonQuaiSud" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.965, 0.91, 0.804, 1)
+polygon = PackedVector2Array(1002, 2085, 1095, 2034, 1095, 2280, 1059, 2316, 999, 2295, 1017, 2178)
+metadata/couleur_carte = Color(0.843, 0.749, 0.596, 1)
+metadata/praticable = true
+
+[node name="AccesMaisonRouteEst" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.965, 0.91, 0.804, 1)
+polygon = PackedVector2Array(3972, 2088, 4098, 2022, 4179, 2037, 4104, 2187, 4107, 2325, 4065, 2364, 3984, 2364, 3987, 2205)
+metadata/couleur_carte = Color(0.843, 0.749, 0.596, 1)
+metadata/praticable = true
+
+[node name="AccesMaisonFontaine" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.965, 0.91, 0.804, 1)
+polygon = PackedVector2Array(3258, 2268, 3366, 2268, 3384, 2367, 3357, 2388, 3276, 2388, 3249, 2355)
+metadata/couleur_carte = Color(0.843, 0.749, 0.596, 1)
+metadata/praticable = true
+
+[node name="AccesMaisonDesChamps" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.965, 0.91, 0.804, 1)
+polygon = PackedVector2Array(1740, 2265, 2016, 2265, 2034, 2376, 2001, 2403, 1797, 2412, 1743, 2376)
+metadata/couleur_carte = Color(0.843, 0.749, 0.596, 1)
+metadata/praticable = true
+
+[node name="Champ1" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("terre")
+texture_scale = Vector2(0.667, 0.667)
+color = Color(0.78, 0.62, 0.405, 1)
+polygon = PackedVector2Array(1791, 2451, 1878, 2412, 2418, 2394, 2457, 2481, 2439, 2589, 2358, 2631, 1818, 2628, 1752, 2562)
+metadata/couleur_carte = Color(0.851, 0.706, 0.341, 1)
+metadata/ble = true
+
+[node name="Champ2" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("terre")
+texture_scale = Vector2(0.667, 0.667)
+color = Color(0.78, 0.62, 0.405, 1)
+polygon = PackedVector2Array(2904, 2398, 3003, 2350, 3378, 2343, 3507, 2373, 3525, 2451, 3465, 2490, 2982, 2484, 2910, 2454)
+metadata/couleur_carte = Color(0.851, 0.706, 0.341, 1)
+metadata/ble = true
+
+[node name="Champ3" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("terre")
+texture_scale = Vector2(0.667, 0.667)
+color = Color(0.78, 0.62, 0.405, 1)
+polygon = PackedVector2Array(1731, 2703, 2118, 2685, 2271, 2733, 2292, 2844, 1905, 2916, 1722, 2898, 1653, 2820)
+metadata/couleur_carte = Color(0.851, 0.706, 0.341, 1)
+metadata/ble = true
+
+[node name="Champ4" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("terre")
+texture_scale = Vector2(0.667, 0.667)
+color = Color(0.78, 0.62, 0.405, 1)
+polygon = PackedVector2Array(3588, 2580, 3657, 2529, 3990, 2538, 4086, 2625, 4056, 2718, 3684, 2715, 3612, 2676)
+metadata/couleur_carte = Color(0.851, 0.706, 0.341, 1)
+metadata/ble = true
+
+[node name="Champ5" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("terre")
+texture_scale = Vector2(0.667, 0.667)
+color = Color(0.78, 0.62, 0.405, 1)
+polygon = PackedVector2Array(4242, 2292, 4611, 2199, 4611, 2460, 4281, 2535, 4197, 2451)
+metadata/couleur_carte = Color(0.851, 0.706, 0.341, 1)
+metadata/ble = true
+
+[node name="Champ6" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("terre")
+texture_scale = Vector2(0.667, 0.667)
+color = Color(0.78, 0.62, 0.405, 1)
+polygon = PackedVector2Array(4233, 2556, 4611, 2517, 4611, 2721, 4173, 2736, 4134, 2637)
+metadata/couleur_carte = Color(0.851, 0.706, 0.341, 1)
+metadata/ble = true
+
+[node name="Clairiere" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("herbe")
+texture_scale = Vector2(0.769, 0.769)
+color = Color(0.929, 0.894, 0.722, 1)
+polygon = PackedVector2Array(4071, 579, 4143, 486, 4242, 453, 4386, 444, 4524, 483, 4554, 570, 4479, 669, 4344, 708, 4224, 732, 4116, 657)
+metadata/couleur_carte = Color(0.663, 0.718, 0.459, 1)
+metadata/praticable = true
+
+[node name="SentierEst" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("sentier")
+texture_scale = Vector2(0.781, 0.781)
+color = Color(0.949, 0.89, 0.749, 1)
+polygon = PackedVector2Array(4137.615, 624.276, 4201.734, 779.785, 4283.362, 926.871, 4285.876, 1012.71, 4245.672, 1053.519, 4159.822, 1118.638, 4085.664, 1253.231, 4078.382, 1367.435, 4128.28, 1451.737, 4183.878, 1556.349, 4258.927, 1650.183, 4268.24, 1698.509, 4199.123, 1794.884, 4207.433, 1919.642, 4247.067, 1967.534, 4194.127, 1968.361, 4071, 1968, 4071, 2064, 4205.873, 2063.639, 4332.933, 2010.466, 4300.567, 1896.358, 4290.877, 1823.116, 4359.76, 1727.491, 4345.073, 1607.817, 4264.122, 1503.651, 4211.72, 1404.263, 4171.618, 1344.565, 4176.336, 1284.769, 4234.178, 1179.362, 4310.328, 1124.481, 4378.124, 1039.29, 4374.638, 897.129, 4288.266, 738.215, 4226.385, 587.724)
+metadata/couleur_carte = Color(0.796, 0.698, 0.518, 1)
+metadata/praticable = true
+
+[node name="SentierDesChamps" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("sentier")
+texture_scale = Vector2(0.781, 0.781)
+color = Color(0.949, 0.89, 0.749, 1)
+polygon = PackedVector2Array(2433, 2334, 2519, 2334, 2578, 2442, 2538, 2550, 2514, 2610, 2474, 2690, 2460, 2805, 2352, 2782, 2384, 2674, 2420, 2570, 2460, 2468)
+metadata/couleur_carte = Color(0.796, 0.698, 0.518, 1)
+metadata/praticable = true
+
+[node name="MonteeVersLaMarine" type="Polygon2D" parent="Surfaces"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.965, 0.91, 0.804, 1)
+polygon = PackedVector2Array(2166.897, 1297.897, 2460.897, 1297.897, 2625, 1785, 2331, 1785)
+metadata/couleur_carte = Color(0.89, 0.788, 0.631, 1)
+metadata/praticable = true
+
+[node name="Murets" type="Node2D" parent="."]
+
+[node name="MurChamp1_1" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(1794.927, 2459.76, 1881.927, 2420.76, 1874.073, 2403.24, 1787.073, 2442.24)
+
+[node name="MurChamp1_2" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(1878.32, 2421.595, 2418.32, 2403.595, 2417.68, 2384.405, 1877.68, 2402.405)
+
+[node name="MurChamp1_3" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(2409.24, 2397.927, 2448.24, 2484.927, 2465.76, 2477.073, 2426.76, 2390.073)
+
+[node name="MurChamp1_4" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(2447.531, 2479.422, 2429.531, 2587.422, 2448.469, 2590.578, 2466.469, 2482.578)
+
+[node name="MurChamp1_5" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(2434.581, 2580.478, 2353.581, 2622.478, 2362.419, 2639.522, 2443.419, 2597.522)
+
+[node name="MurChamp1_6" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(2358.053, 2621.4, 1818.053, 2618.4, 1817.947, 2637.6, 2357.947, 2640.6)
+
+[node name="MurChamp1_7" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(1824.788, 2621.212, 1758.788, 2555.212, 1745.212, 2568.788, 1811.212, 2634.788)
+
+[node name="MurChamp1_8" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(1761.057, 2565.182, 1800.057, 2454.182, 1781.943, 2447.818, 1742.943, 2558.818)
+
+[node name="CreteChamp1" type="Line2D" parent="Murets"]
+points = PackedVector2Array(1791, 2442, 1878, 2403, 2418, 2385, 2457, 2472, 2439, 2580, 2358, 2622, 1818, 2619, 1752, 2553, 1791, 2442)
+width = 4.5
+default_color = Color(0.875, 0.827, 0.682, 1)
+joint_mode = 1
+begin_cap_mode = 1
+end_cap_mode = 1
+
+[node name="MurChamp2_1" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(2907.49, 2405.199, 3006.49, 2357.199, 2999.51, 2342.801, 2900.51, 2390.801)
+
+[node name="MurChamp2_2" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(3003.149, 2357.999, 3378.149, 2350.999, 3377.851, 2335.001, 3002.851, 2342.001)
+
+[node name="MurChamp2_3" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(3376.188, 2350.792, 3505.188, 2380.792, 3508.812, 2365.208, 3379.812, 2335.208)
+
+[node name="MurChamp2_4" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(3499.205, 2374.799, 3517.205, 2452.799, 3532.795, 2449.201, 3514.795, 2371.201)
+
+[node name="MurChamp2_5" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(3520.64, 2444.292, 3460.64, 2483.292, 3469.36, 2496.708, 3529.36, 2457.708)
+
+[node name="MurChamp2_6" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(3465.099, 2482.001, 2982.099, 2476.001, 2981.901, 2491.999, 3464.901, 2497.999)
+
+[node name="MurChamp2_7" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(2985.077, 2476.615, 2913.077, 2446.615, 2906.923, 2461.385, 2978.923, 2491.385)
+
+[node name="MurChamp2_8" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(2917.954, 2453.148, 2911.954, 2397.148, 2896.046, 2398.852, 2902.046, 2454.852)
+
+[node name="CreteChamp2" type="Line2D" parent="Murets"]
+points = PackedVector2Array(2904, 2398, 3003, 2350, 3378, 2343, 3507, 2373, 3525, 2451, 3465, 2490, 2982, 2484, 2910, 2454, 2904, 2398)
+width = 4.5
+default_color = Color(0.875, 0.827, 0.682, 1)
+joint_mode = 1
+begin_cap_mode = 1
+end_cap_mode = 1
+
+[node name="MurChamp3_1" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(1731.446, 2712.59, 2118.446, 2694.59, 2117.554, 2675.41, 1730.554, 2693.41)
+
+[node name="MurChamp3_2" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(2115.126, 2694.16, 2268.126, 2742.16, 2273.874, 2723.84, 2120.874, 2675.84)
+
+[node name="MurChamp3_3" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(2261.567, 2734.785, 2282.567, 2845.785, 2301.433, 2842.215, 2280.433, 2731.215)
+
+[node name="MurChamp3_4" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(2290.244, 2834.562, 1903.244, 2906.562, 1906.756, 2925.438, 2293.756, 2853.438)
+
+[node name="MurChamp3_5" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(1905.94, 2906.446, 1722.94, 2888.446, 1721.06, 2907.554, 1904.06, 2925.554)
+
+[node name="MurChamp3_6" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(1729.19, 2891.639, 1660.19, 2813.639, 1645.81, 2826.361, 1714.81, 2904.361)
+
+[node name="MurChamp3_7" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(1660.988, 2825.325, 1738.988, 2708.325, 1723.012, 2697.675, 1645.012, 2814.675)
+
+[node name="CreteChamp3" type="Line2D" parent="Murets"]
+points = PackedVector2Array(1731, 2694, 2118, 2676, 2271, 2724, 2292, 2835, 1905, 2907, 1722, 2889, 1653, 2811, 1731, 2694)
+width = 4.5
+default_color = Color(0.875, 0.827, 0.682, 1)
+joint_mode = 1
+begin_cap_mode = 1
+end_cap_mode = 1
+
+[node name="MurChamp4_1" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(3592.755, 2586.433, 3661.755, 2535.433, 3652.245, 2522.567, 3583.245, 2573.567)
+
+[node name="MurChamp4_2" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(3656.784, 2536.997, 3989.784, 2545.997, 3990.216, 2530.003, 3657.216, 2521.003)
+
+[node name="MurChamp4_3" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(3984.628, 2543.928, 4080.628, 2630.928, 4091.372, 2619.072, 3995.372, 2532.072)
+
+[node name="MurChamp4_4" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(4078.386, 2622.544, 4048.386, 2715.544, 4063.614, 2720.456, 4093.614, 2627.456)
+
+[node name="MurChamp4_5" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(4056.065, 2710, 3684.065, 2707, 3683.935, 2723, 4055.935, 2726)
+
+[node name="MurChamp4_6" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(3687.81, 2707.966, 3615.81, 2668.966, 3608.19, 2683.034, 3680.19, 2722.034)
+
+[node name="MurChamp4_7" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(3619.761, 2674.06, 3595.761, 2578.06, 3580.239, 2581.94, 3604.239, 2677.94)
+
+[node name="CreteChamp4" type="Line2D" parent="Murets"]
+points = PackedVector2Array(3588, 2580, 3657, 2529, 3990, 2538, 4086, 2625, 4056, 2718, 3684, 2715, 3612, 2676, 3588, 2580)
+width = 4.5
+default_color = Color(0.875, 0.827, 0.682, 1)
+joint_mode = 1
+begin_cap_mode = 1
+end_cap_mode = 1
+
+[node name="MurChamp5_1" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(4244.346, 2301.309, 4613.346, 2208.309, 4608.654, 2189.691, 4239.654, 2282.691)
+
+[node name="MurChamp5_2" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(4601.4, 2199, 4601.4, 2460, 4620.6, 2460, 4620.6, 2199)
+
+[node name="MurChamp5_3" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(4608.872, 2450.639, 4278.872, 2525.639, 4283.128, 2544.361, 4613.128, 2469.361)
+
+[node name="MurChamp5_4" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(4287.788, 2528.212, 4203.788, 2444.212, 4190.212, 2457.788, 4274.212, 2541.788)
+
+[node name="MurChamp5_5" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(4206.237, 2453.614, 4251.237, 2294.614, 4232.763, 2289.386, 4187.763, 2448.386)
+
+[node name="CreteChamp5" type="Line2D" parent="Murets"]
+points = PackedVector2Array(4242, 2283, 4611, 2190, 4611, 2451, 4281, 2526, 4197, 2442, 4242, 2283)
+width = 4.5
+default_color = Color(0.875, 0.827, 0.682, 1)
+joint_mode = 1
+begin_cap_mode = 1
+end_cap_mode = 1
+
+[node name="MurChamp6_1" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(4233.985, 2565.549, 4611.985, 2526.549, 4610.015, 2507.451, 4232.015, 2546.451)
+
+[node name="MurChamp6_2" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(4601.4, 2517, 4601.4, 2721, 4620.6, 2721, 4620.6, 2517)
+
+[node name="MurChamp6_3" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(4610.671, 2711.406, 4172.671, 2726.406, 4173.329, 2745.594, 4611.329, 2730.594)
+
+[node name="MurChamp6_4" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(4181.932, 2732.481, 4142.932, 2633.481, 4125.068, 2640.519, 4164.068, 2739.519)
+
+[node name="MurChamp6_5" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.694, 0.694)
+color = Color(0.769, 0.702, 0.592, 1)
+polygon = PackedVector2Array(4140.079, 2644.43, 4239.079, 2563.43, 4226.921, 2548.57, 4127.921, 2629.57)
+
+[node name="CreteChamp6" type="Line2D" parent="Murets"]
+points = PackedVector2Array(4233, 2547, 4611, 2508, 4611, 2712, 4173, 2727, 4134, 2628, 4233, 2547)
+width = 4.5
+default_color = Color(0.875, 0.827, 0.682, 1)
+joint_mode = 1
+begin_cap_mode = 1
+end_cap_mode = 1
+
+[node name="AlleeDeLaMarine" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.91, 0.85, 0.73, 1)
+polygon = PackedVector2Array(2246, 1325, 2390, 1325, 2400, 1255, 2568, 1205, 2585, 1048, 2245, 1048, 2225, 1194)
+
+[node name="CourDeRassemblement" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.842, 0.79, 0.69, 1)
+polygon = PackedVector2Array(1302, 1028, 1390, 977, 1890, 977, 2000, 1037, 2000, 1117, 1920, 1192, 1400, 1170, 1302, 1107)
+
+[node name="BordCourDeRassemblement" type="Line2D" parent="Murets"]
+points = PackedVector2Array(1302, 1028, 1390, 977, 1890, 977, 2000, 1037, 2000, 1117, 1920, 1192, 1400, 1170, 1302, 1107)
+width = 6.0
+default_color = Color(0.71, 0.62, 0.46, 1)
+joint_mode = 1
+closed = true
+
+[node name="CourDeLaStatue" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.878, 0.814, 0.688, 1)
+polygon = PackedVector2Array(3198, 1008, 3292, 915, 3670, 908, 3774, 1005, 3774, 1147, 3678, 1235, 3294, 1235, 3198, 1168)
+
+[node name="BordCourDeLaStatue" type="Line2D" parent="Murets"]
+points = PackedVector2Array(3198, 1008, 3292, 915, 3670, 908, 3774, 1005, 3774, 1147, 3678, 1235, 3294, 1235, 3198, 1168)
+width = 6.0
+default_color = Color(0.71, 0.62, 0.46, 1)
+joint_mode = 1
+closed = true
+
+[node name="CheminDerriereLaBase" type="Polygon2D" parent="Murets"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.775, 0.775)
+color = Color(0.852, 0.791, 0.678, 1)
+polygon = PackedVector2Array(1176, 454, 1208, 334, 1214, 195, 1238, 145, 1289, 128, 3263, 128, 3320, 149, 3441, 226, 3590, 352, 3682, 478, 3638, 509, 3522, 385, 3390, 278, 3281, 202, 3229, 193, 1296, 193, 1276, 211, 1272, 334, 1223, 487)
+
+[node name="Rempart" type="Node2D" parent="Murets"]
+
+[node name="ParementEst1" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 178.506, 0, 178.506, 87, 0, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(2481.897, 1325.897, 2780, 1350, 2944.103, 1514.103, 2646, 1490)
+
+[node name="ParementEst2" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(178.506, 0, 374.986, 0, 374.986, 87, 178.506, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(2780, 1350, 3110, 1380, 3274.103, 1544.103, 2944.103, 1514.103)
+
+[node name="ParementEst3" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(374.986, 0, 623.68, 0, 623.68, 87, 374.986, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(3110, 1380, 3500, 1370, 3664.103, 1534.103, 3274.103, 1544.103)
+
+[node name="ParementEst4" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(623.68, 0, 882.184, 0, 882.184, 87, 623.68, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(3500, 1370, 3868, 1303, 4032.103, 1467.103, 3664.103, 1534.103)
+
+[node name="ParementEst5" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(882.184, 0, 1018.736, 0, 1018.736, 87, 882.184, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(3868, 1303, 3998, 1190, 4162.103, 1354.103, 4032.103, 1467.103)
+
+[node name="ParementEst6" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(1018.736, 0, 1137.817, 0, 1137.817, 87, 1018.736, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(3998, 1190, 4108, 1088, 4272.103, 1252.103, 4162.103, 1354.103)
+
+[node name="ParementEst7" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(1137.817, 0, 1228.092, 0, 1228.092, 87, 1137.817, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(4108, 1088, 4152, 975, 4316.103, 1139.103, 4272.103, 1252.103)
+
+[node name="ParementEst8" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(1228.092, 0, 1334.832, 0, 1334.832, 87, 1228.092, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(4152, 975, 4152, 805, 4316.103, 969.103, 4316.103, 1139.103)
+
+[node name="ParementEst9" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(1334.832, 0, 1457.405, 0, 1457.405, 87, 1334.832, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(4152, 805, 4038, 564, 4202.103, 728.103, 4316.103, 969.103)
+
+[node name="ParementOuest4" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(3967.508, 0, 4016.766, 0, 4016.766, 87, 3967.508, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(630, 1008, 728, 1064, 892.103, 1228.103, 794.103, 1172.103)
+
+[node name="ParementOuest5" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4016.766, 0, 4106.103, 0, 4106.103, 87, 4016.766, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(728, 1064, 900, 1131, 1064.103, 1295.103, 892.103, 1228.103)
+
+[node name="ParementOuest6" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4106.103, 0, 4221.663, 0, 4221.663, 87, 4106.103, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(900, 1131, 1118, 1203, 1282.103, 1367.103, 1064.103, 1295.103)
+
+[node name="ParementOuest7" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4221.663, 0, 4382.186, 0, 4382.186, 87, 4221.663, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(1118, 1203, 1390, 1232, 1554.103, 1396.103, 1282.103, 1367.103)
+
+[node name="ParementOuest8" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4382.186, 0, 4488.748, 0, 4488.748, 87, 4382.186, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(1390, 1232, 1572, 1254, 1736.103, 1418.103, 1554.103, 1396.103)
+
+[node name="ParementOuest9" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4488.748, 0, 4601.365, 0, 4601.365, 87, 4488.748, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(1572, 1254, 1776, 1302, 1940.103, 1466.103, 1736.103, 1418.103)
+
+[node name="ParementOuest10" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4601.365, 0, 4733.675, 0, 4733.675, 87, 4601.365, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(1776, 1302, 1992, 1311, 2156.103, 1475.103, 1940.103, 1466.103)
+
+[node name="ParementOuest11" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4733.675, 0, 4825, 0, 4825, 87, 4733.675, 87)
+color = Color(0.70, 0.615, 0.51, 1)
+polygon = PackedVector2Array(1992, 1311, 2145.897, 1325.897, 2310, 1490, 2156.103, 1475.103)
+
+[node name="PiedAvantNord1" type="Line2D" parent="Murets/Rempart"]
+points = PackedVector2Array(2646, 1490, 2944.103, 1514.103, 3274.103, 1544.103, 3664.103, 1534.103, 4032.103, 1467.103, 4162.103, 1354.103, 4272.103, 1252.103, 4316.103, 1139.103, 4316.103, 969.103, 4202.103, 728.103)
+width = 8.0
+default_color = Color(0.39, 0.32, 0.23, 0.6)
+joint_mode = 1
+
+[node name="PiedOuest" type="Line2D" parent="Murets/Rempart"]
+points = PackedVector2Array(794.103, 1172.103, 892.103, 1228.103, 1064.103, 1295.103, 1282.103, 1367.103, 1554.103, 1396.103, 1736.103, 1418.103, 1940.103, 1466.103, 2156.103, 1475.103, 2310, 1490)
+width = 8.0
+default_color = Color(0.39, 0.32, 0.23, 0.6)
+joint_mode = 1
+
+[node name="ParapetEst1" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 178.506, 0, 178.506, 23, 0, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(2444.718, 1288.718, 2742.821, 1312.821, 2780, 1350, 2481.897, 1325.897)
+
+[node name="ParapetEst2" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(178.506, 0, 374.986, 0, 374.986, 23, 178.506, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(2742.821, 1312.821, 3072.821, 1342.821, 3110, 1380, 2780, 1350)
+
+[node name="ParapetEst3" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(374.986, 0, 623.68, 0, 623.68, 23, 374.986, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(3072.821, 1342.821, 3462.821, 1332.821, 3500, 1370, 3110, 1380)
+
+[node name="ParapetEst4" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(623.68, 0, 882.184, 0, 882.184, 23, 623.68, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(3462.821, 1332.821, 3830.821, 1265.821, 3868, 1303, 3500, 1370)
+
+[node name="ParapetEst5" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(882.184, 0, 1018.736, 0, 1018.736, 23, 882.184, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(3830.821, 1265.821, 3960.821, 1152.821, 3998, 1190, 3868, 1303)
+
+[node name="ParapetEst6" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(1018.736, 0, 1137.817, 0, 1137.817, 23, 1018.736, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(3960.821, 1152.821, 4070.821, 1050.821, 4108, 1088, 3998, 1190)
+
+[node name="ParapetEst7" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(1137.817, 0, 1228.092, 0, 1228.092, 23, 1137.817, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(4070.821, 1050.821, 4114.821, 937.821, 4152, 975, 4108, 1088)
+
+[node name="ParapetEst8" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(1228.092, 0, 1334.832, 0, 1334.832, 23, 1228.092, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(4114.821, 937.821, 4114.821, 767.821, 4152, 805, 4152, 975)
+
+[node name="ParapetEst9" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(1334.832, 0, 1457.405, 0, 1457.405, 23, 1334.832, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(4114.821, 767.821, 4000.821, 519.636, 4038, 564, 4152, 805)
+
+[node name="ParapetNord1" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(1457.405, 0, 1550.618, 0, 1550.618, 23, 1457.405, 23)
+color = Color(0.77, 0.68, 0.55, 1)
+polygon = PackedVector2Array(3976.289, 535.534, 3810.932, 305.402, 3848.111, 364.212, 4013.468, 580.38)
+
+[node name="ParapetNord2" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(1550.618, 0, 1766.182, 0, 1766.182, 23, 1550.618, 23)
+color = Color(0.77, 0.68, 0.55, 1)
+polygon = PackedVector2Array(3810.932, 305.402, 3404.543, 76.523, 3441.723, 108.999, 3848.111, 364.212)
+
+[node name="ParapetNord3" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(1766.182, 0, 2046.593, 0, 2046.593, 23, 1766.182, 23)
+color = Color(0.77, 0.68, 0.55, 1)
+polygon = PackedVector2Array(3404.543, 76.523, 2911.994, 37.895, 2949.174, 75.017, 3441.723, 108.999)
+
+[node name="ParapetNord4" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(2046.593, 0, 2458.364, 0, 2458.364, 23, 2046.593, 23)
+color = Color(0.77, 0.68, 0.55, 1)
+polygon = PackedVector2Array(2911.994, 37.895, 2259.977, 43.891, 2297.157, 79.05, 2949.174, 75.017)
+
+[node name="ParapetNord5" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(2458.364, 0, 2736.999, 0, 2736.999, 23, 2458.364, 23)
+color = Color(0.77, 0.68, 0.55, 1)
+polygon = PackedVector2Array(2259.977, 43.891, 1800.974, 36.948, 1838.154, 76.057, 2297.157, 79.05)
+
+[node name="ParapetNord6" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(2736.999, 0, 3050.404, 0, 3050.404, 23, 2736.999, 23)
+color = Color(0.77, 0.68, 0.55, 1)
+polygon = PackedVector2Array(1800.974, 36.948, 1328.72, 40.178, 1365.9, 84.965, 1838.154, 76.057)
+
+[node name="ParapetNord7" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(3050.404, 0, 3305.113, 0, 3305.113, 23, 3050.404, 23)
+color = Color(0.77, 0.68, 0.55, 1)
+polygon = PackedVector2Array(1328.72, 40.178, 1005.754, 98.979, 1042.934, 118.33, 1365.9, 84.965)
+
+[node name="ParapetNord8" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(3305.113, 0, 3502.363, 0, 3502.363, 23, 3305.113, 23)
+color = Color(0.77, 0.68, 0.55, 1)
+polygon = PackedVector2Array(1005.754, 98.979, 800.648, 391.522, 837.827, 413.092, 1042.934, 118.33)
+
+[node name="ParapetNord9" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(3502.363, 0, 3655.581, 0, 3655.581, 23, 3502.363, 23)
+color = Color(0.77, 0.68, 0.55, 1)
+polygon = PackedVector2Array(800.648, 391.522, 701.416, 550.864, 738.596, 588.044, 837.827, 413.092)
+
+[node name="ParapetOuest1" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(3655.581, 0, 3807.19, 0, 3807.19, 23, 3655.581, 23)
+color = Color(0.77, 0.68, 0.55, 1)
+polygon = PackedVector2Array(701.416, 550.864, 622.679, 729.724, 659.859, 766.903, 738.596, 588.044)
+
+[node name="ParapetOuest2" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(3807.19, 0, 3917.036, 0, 3917.036, 23, 3807.19, 23)
+color = Color(0.77, 0.68, 0.55, 1)
+polygon = PackedVector2Array(622.679, 729.724, 595.638, 875.19, 632.817, 912.37, 659.859, 766.903)
+
+[node name="ParapetOuest3" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(3917.036, 0, 3967.508, 0, 3967.508, 23, 3917.036, 23)
+color = Color(0.77, 0.68, 0.55, 1)
+polygon = PackedVector2Array(595.638, 875.19, 618.141, 950.737, 655.32, 987.916, 632.817, 912.37)
+
+[node name="ParapetOuest4" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(3967.508, 0, 4016.766, 0, 4016.766, 23, 3967.508, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(592.821, 970.821, 690.821, 1026.821, 728, 1064, 630, 1008)
+
+[node name="ParapetOuest5" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4016.766, 0, 4106.103, 0, 4106.103, 23, 4016.766, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(690.821, 1026.821, 862.821, 1093.821, 900, 1131, 728, 1064)
+
+[node name="ParapetOuest6" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4106.103, 0, 4221.663, 0, 4221.663, 23, 4106.103, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(862.821, 1093.821, 1080.821, 1165.821, 1118, 1203, 900, 1131)
+
+[node name="ParapetOuest7" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4221.663, 0, 4382.186, 0, 4382.186, 23, 4221.663, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(1080.821, 1165.821, 1352.821, 1194.821, 1390, 1232, 1118, 1203)
+
+[node name="ParapetOuest8" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4382.186, 0, 4488.748, 0, 4488.748, 23, 4382.186, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(1352.821, 1194.821, 1534.821, 1216.821, 1572, 1254, 1390, 1232)
+
+[node name="ParapetOuest9" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4488.748, 0, 4601.365, 0, 4601.365, 23, 4488.748, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(1534.821, 1216.821, 1738.821, 1264.821, 1776, 1302, 1572, 1254)
+
+[node name="ParapetOuest10" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4601.365, 0, 4733.675, 0, 4733.675, 23, 4601.365, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(1738.821, 1264.821, 1954.821, 1273.821, 1992, 1311, 1776, 1302)
+
+[node name="ParapetOuest11" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(4733.675, 0, 4825, 0, 4825, 23, 4733.675, 23)
+color = Color(0.825, 0.735, 0.60, 1)
+polygon = PackedVector2Array(1954.821, 1273.821, 2108.718, 1288.718, 2145.897, 1325.897, 1992, 1311)
+
+[node name="RetourPalierEst" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 19, 0, 19, 23, 0, 23)
+color = Color(0.81, 0.72, 0.58, 1)
+polygon = PackedVector2Array(2444.718, 1288.718, 2447.135, 1258.815, 2484.315, 1295.995, 2481.897, 1325.897)
+
+[node name="RetourPalierOuest" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 19, 0, 19, 23, 0, 23)
+color = Color(0.81, 0.72, 0.58, 1)
+polygon = PackedVector2Array(2108.718, 1288.718, 2111.608, 1258.857, 2148.787, 1296.037, 2145.897, 1325.897)
+
+[node name="CouronnementEst1" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(2444.718, 1288.718, 2742.821, 1312.821, 2745.387, 1282.93, 2447.135, 1258.815)
+
+[node name="CouronnementEst2" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(2742.821, 1312.821, 3072.821, 1342.821, 3073.797, 1312.786, 2745.387, 1282.93)
+
+[node name="CouronnementEst3" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(3072.821, 1342.821, 3462.821, 1332.821, 3459.731, 1302.89, 3073.797, 1312.786)
+
+[node name="CouronnementEst4" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(3462.821, 1332.821, 3830.821, 1265.821, 3817.351, 1237.78, 3459.731, 1302.89)
+
+[node name="CouronnementEst5" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(3830.821, 1265.821, 3960.821, 1152.821, 3940.776, 1130.495, 3817.351, 1237.78)
+
+[node name="CouronnementEst6" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(3960.821, 1152.821, 4070.821, 1050.821, 4045.367, 1033.51, 3940.776, 1130.495)
+
+[node name="CouronnementEst7" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(4070.821, 1050.821, 4114.821, 937.821, 4084.821, 932.186, 4045.367, 1033.51)
+
+[node name="CouronnementEst8" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(4114.821, 937.821, 4114.821, 767.821, 4084.821, 774.558, 4084.821, 932.186)
+
+[node name="CouronnementEst9" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(4114.821, 767.821, 4000.821, 519.636, 3976.289, 535.534, 4084.821, 774.558)
+
+[node name="CouronnementNord1" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(4000.821, 519.636, 3826.821, 279.918, 3810.932, 305.402, 3976.289, 535.534)
+
+[node name="CouronnementNord2" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(3826.821, 279.918, 3412.821, 46.524, 3404.543, 76.523, 3810.932, 305.402)
+
+[node name="CouronnementNord3" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(3412.821, 46.524, 2914.821, 7.878, 2911.994, 37.895, 3404.543, 76.523)
+
+[node name="CouronnementNord4" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(2914.821, 7.878, 2260.821, 13.842, 2259.977, 43.891, 2911.994, 37.895)
+
+[node name="CouronnementNord5" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(2260.821, 13.842, 1800.821, 6.876, 1800.974, 36.948, 2259.977, 43.891)
+
+[node name="CouronnementNord6" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(1800.821, 6.876, 1322.821, 9.146, 1328.72, 40.178, 1800.974, 36.948)
+
+[node name="CouronnementNord7" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(1322.821, 9.146, 992.821, 82.788, 1005.754, 98.979, 1328.72, 40.178)
+
+[node name="CouronnementNord8" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(992.821, 82.788, 778.821, 369.821, 800.648, 391.522, 1005.754, 98.979)
+
+[node name="CouronnementNord9" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(778.821, 369.821, 674.821, 536.821, 701.416, 550.864, 800.648, 391.522)
+
+[node name="CouronnementOuest1" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(674.821, 536.821, 593.821, 720.821, 622.679, 729.724, 701.416, 550.864)
+
+[node name="CouronnementOuest2" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(593.821, 720.821, 564.821, 876.821, 595.638, 875.19, 622.679, 729.724)
+
+[node name="CouronnementOuest3" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(564.821, 876.821, 592.821, 970.821, 618.141, 950.737, 595.638, 875.19)
+
+[node name="CouronnementOuest4" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(592.821, 970.821, 690.821, 1026.821, 703.778, 999.672, 618.141, 950.737)
+
+[node name="CouronnementOuest5" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(690.821, 1026.821, 862.821, 1093.821, 872.976, 1065.581, 703.778, 999.672)
+
+[node name="CouronnementOuest6" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(862.821, 1093.821, 1080.821, 1165.821, 1087.187, 1136.329, 872.976, 1065.581)
+
+[node name="CouronnementOuest7" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(1080.821, 1165.821, 1352.821, 1194.821, 1356.211, 1165.012, 1087.187, 1136.329)
+
+[node name="CouronnementOuest8" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(1352.821, 1194.821, 1534.821, 1216.821, 1540.072, 1187.237, 1356.211, 1165.012)
+
+[node name="CouronnementOuest9" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(1534.821, 1216.821, 1738.821, 1264.821, 1742.917, 1234.965, 1540.072, 1187.237)
+
+[node name="CouronnementOuest10" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(1738.821, 1264.821, 1954.821, 1273.821, 1956.892, 1243.881, 1742.917, 1234.965)
+
+[node name="CouronnementOuest11" type="Polygon2D" parent="Murets/Rempart"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.90, 0.74, 1)
+polygon = PackedVector2Array(1954.821, 1273.821, 2108.718, 1288.718, 2111.608, 1258.857, 1956.892, 1243.881)
+
+[node name="RiveExterieure" type="Line2D" parent="Murets/Rempart"]
+points = PackedVector2Array(2444.718, 1288.718, 2742.821, 1312.821, 3072.821, 1342.821, 3462.821, 1332.821, 3830.821, 1265.821, 3960.821, 1152.821, 4070.821, 1050.821, 4114.821, 937.821, 4114.821, 767.821, 4000.821, 519.636, 3826.821, 279.918, 3412.821, 46.524, 2914.821, 7.878, 2260.821, 13.842, 1800.821, 6.876, 1322.821, 9.146, 992.821, 82.788, 778.821, 369.821, 674.821, 536.821, 593.821, 720.821, 564.821, 876.821, 592.821, 970.821, 690.821, 1026.821, 862.821, 1093.821, 1080.821, 1165.821, 1352.821, 1194.821, 1534.821, 1216.821, 1738.821, 1264.821, 1954.821, 1273.821, 2108.718, 1288.718)
+width = 4.0
+default_color = Color(0.94, 0.84, 0.66, 1)
+joint_mode = 1
+
+[node name="Escalier" type="Node2D" parent="Murets"]
+
+[node name="Marche1" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.63, 0.63)
+color = Color(0.94, 0.88, 0.754, 1)
+polygon = PackedVector2Array(2145.897, 1325.897, 2481.897, 1325.897, 2481.897, 1352.897, 2145.897, 1352.897)
+
+[node name="Contremarche1" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 218.4, 0, 218.4, 10.24, 0, 10.24)
+color = Color(0.62, 0.525, 0.416, 1)
+polygon = PackedVector2Array(2145.897, 1352.897, 2481.897, 1352.897, 2498.308, 1369.308, 2162.308, 1369.308)
+
+[node name="Nez1" type="Line2D" parent="Murets/Escalier"]
+points = PackedVector2Array(2145.897, 1352.897, 2481.897, 1352.897)
+width = 4.0
+default_color = Color(0.94, 0.84, 0.66, 1)
+joint_mode = 1
+
+[node name="Marche2" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.63, 0.63)
+color = Color(0.94, 0.88, 0.754, 1)
+polygon = PackedVector2Array(2162.308, 1369.308, 2498.308, 1369.308, 2498.308, 1396.308, 2162.308, 1396.308)
+
+[node name="Contremarche2" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(36, 0, 254.4, 0, 254.4, 10.24, 36, 10.24)
+color = Color(0.62, 0.525, 0.416, 1)
+polygon = PackedVector2Array(2162.308, 1396.308, 2498.308, 1396.308, 2514.718, 1412.718, 2178.718, 1412.718)
+
+[node name="Nez2" type="Line2D" parent="Murets/Escalier"]
+points = PackedVector2Array(2162.308, 1396.308, 2498.308, 1396.308)
+width = 4.0
+default_color = Color(0.94, 0.84, 0.66, 1)
+joint_mode = 1
+
+[node name="Marche3" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.63, 0.63)
+color = Color(0.94, 0.88, 0.754, 1)
+polygon = PackedVector2Array(2178.718, 1412.718, 2514.718, 1412.718, 2514.718, 1439.718, 2178.718, 1439.718)
+
+[node name="Contremarche3" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(72, 0, 290.4, 0, 290.4, 10.24, 72, 10.24)
+color = Color(0.62, 0.525, 0.416, 1)
+polygon = PackedVector2Array(2178.718, 1439.718, 2514.718, 1439.718, 2531.128, 1456.128, 2195.128, 1456.128)
+
+[node name="Nez3" type="Line2D" parent="Murets/Escalier"]
+points = PackedVector2Array(2178.718, 1439.718, 2514.718, 1439.718)
+width = 4.0
+default_color = Color(0.94, 0.84, 0.66, 1)
+joint_mode = 1
+
+[node name="Marche4" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.63, 0.63)
+color = Color(0.94, 0.88, 0.754, 1)
+polygon = PackedVector2Array(2195.128, 1456.128, 2531.128, 1456.128, 2531.128, 1483.128, 2195.128, 1483.128)
+
+[node name="Contremarche4" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(108, 0, 326.4, 0, 326.4, 10.24, 108, 10.24)
+color = Color(0.62, 0.525, 0.416, 1)
+polygon = PackedVector2Array(2195.128, 1483.128, 2531.128, 1483.128, 2547.538, 1499.538, 2211.538, 1499.538)
+
+[node name="Nez4" type="Line2D" parent="Murets/Escalier"]
+points = PackedVector2Array(2195.128, 1483.128, 2531.128, 1483.128)
+width = 4.0
+default_color = Color(0.94, 0.84, 0.66, 1)
+joint_mode = 1
+
+[node name="Marche5" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.63, 0.63)
+color = Color(0.94, 0.88, 0.754, 1)
+polygon = PackedVector2Array(2211.538, 1499.538, 2547.538, 1499.538, 2547.538, 1526.538, 2211.538, 1526.538)
+
+[node name="Contremarche5" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(144, 0, 362.4, 0, 362.4, 10.24, 144, 10.24)
+color = Color(0.62, 0.525, 0.416, 1)
+polygon = PackedVector2Array(2211.538, 1526.538, 2547.538, 1526.538, 2563.949, 1542.949, 2227.949, 1542.949)
+
+[node name="Nez5" type="Line2D" parent="Murets/Escalier"]
+points = PackedVector2Array(2211.538, 1526.538, 2547.538, 1526.538)
+width = 4.0
+default_color = Color(0.94, 0.84, 0.66, 1)
+joint_mode = 1
+
+[node name="Marche6" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.63, 0.63)
+color = Color(0.94, 0.88, 0.754, 1)
+polygon = PackedVector2Array(2227.949, 1542.949, 2563.949, 1542.949, 2563.949, 1569.949, 2227.949, 1569.949)
+
+[node name="Contremarche6" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(180, 0, 398.4, 0, 398.4, 10.24, 180, 10.24)
+color = Color(0.62, 0.525, 0.416, 1)
+polygon = PackedVector2Array(2227.949, 1569.949, 2563.949, 1569.949, 2580.359, 1586.359, 2244.359, 1586.359)
+
+[node name="Nez6" type="Line2D" parent="Murets/Escalier"]
+points = PackedVector2Array(2227.949, 1569.949, 2563.949, 1569.949)
+width = 4.0
+default_color = Color(0.94, 0.84, 0.66, 1)
+joint_mode = 1
+
+[node name="Marche7" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.63, 0.63)
+color = Color(0.94, 0.88, 0.754, 1)
+polygon = PackedVector2Array(2244.359, 1586.359, 2580.359, 1586.359, 2580.359, 1613.359, 2244.359, 1613.359)
+
+[node name="Contremarche7" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(216, 0, 434.4, 0, 434.4, 10.24, 216, 10.24)
+color = Color(0.62, 0.525, 0.416, 1)
+polygon = PackedVector2Array(2244.359, 1613.359, 2580.359, 1613.359, 2596.769, 1629.769, 2260.769, 1629.769)
+
+[node name="Nez7" type="Line2D" parent="Murets/Escalier"]
+points = PackedVector2Array(2244.359, 1613.359, 2580.359, 1613.359)
+width = 4.0
+default_color = Color(0.94, 0.84, 0.66, 1)
+joint_mode = 1
+
+[node name="Marche8" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.63, 0.63)
+color = Color(0.94, 0.88, 0.754, 1)
+polygon = PackedVector2Array(2260.769, 1629.769, 2596.769, 1629.769, 2596.769, 1656.769, 2260.769, 1656.769)
+
+[node name="Contremarche8" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(252, 0, 470.4, 0, 470.4, 10.24, 252, 10.24)
+color = Color(0.62, 0.525, 0.416, 1)
+polygon = PackedVector2Array(2260.769, 1656.769, 2596.769, 1656.769, 2613.179, 1673.179, 2277.179, 1673.179)
+
+[node name="Nez8" type="Line2D" parent="Murets/Escalier"]
+points = PackedVector2Array(2260.769, 1656.769, 2596.769, 1656.769)
+width = 4.0
+default_color = Color(0.94, 0.84, 0.66, 1)
+joint_mode = 1
+
+[node name="Marche9" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.63, 0.63)
+color = Color(0.94, 0.88, 0.754, 1)
+polygon = PackedVector2Array(2277.179, 1673.179, 2613.179, 1673.179, 2613.179, 1700.179, 2277.179, 1700.179)
+
+[node name="Contremarche9" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(288, 0, 506.4, 0, 506.4, 10.24, 288, 10.24)
+color = Color(0.62, 0.525, 0.416, 1)
+polygon = PackedVector2Array(2277.179, 1700.179, 2613.179, 1700.179, 2629.59, 1716.59, 2293.59, 1716.59)
+
+[node name="Nez9" type="Line2D" parent="Murets/Escalier"]
+points = PackedVector2Array(2277.179, 1700.179, 2613.179, 1700.179)
+width = 4.0
+default_color = Color(0.94, 0.84, 0.66, 1)
+joint_mode = 1
+
+[node name="Marche10" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.63, 0.63)
+color = Color(0.94, 0.88, 0.754, 1)
+polygon = PackedVector2Array(2293.59, 1716.59, 2629.59, 1716.59, 2629.59, 1743.59, 2293.59, 1743.59)
+
+[node name="Contremarche10" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(324, 0, 542.4, 0, 542.4, 10.24, 324, 10.24)
+color = Color(0.62, 0.525, 0.416, 1)
+polygon = PackedVector2Array(2293.59, 1743.59, 2629.59, 1743.59, 2646, 1760, 2310, 1760)
+
+[node name="Nez10" type="Line2D" parent="Murets/Escalier"]
+points = PackedVector2Array(2293.59, 1743.59, 2629.59, 1743.59)
+width = 4.0
+default_color = Color(0.94, 0.84, 0.66, 1)
+joint_mode = 1
+
+[node name="FlancOuest" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 160.111, 0, 160.111, 28, 0, 105)
+color = Color(0.72, 0.63, 0.506, 1)
+polygon = PackedVector2Array(2101.026, 1281.026, 2265.128, 1715.128, 2310, 1760, 2310, 1490)
+
+[node name="ChaperonOuest" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.92, 0.79, 1)
+polygon = PackedVector2Array(2053.026, 1281.026, 2101.026, 1281.026, 2265.128, 1715.128, 2217.128, 1715.128)
+
+[node name="AboutOuest" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 30, 0, 30, 28, 0, 28)
+color = Color(0.78, 0.66, 0.52, 1)
+polygon = PackedVector2Array(2217.128, 1715.128, 2265.128, 1715.128, 2310, 1760, 2262, 1760)
+
+[node name="PilierOuestHautCote" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 28, 0, 28, 52, 0, 52)
+color = Color(0.67, 0.574, 0.466, 1)
+polygon = PackedVector2Array(2064.846, 1221.846, 2064.846, 1265.846, 2146.897, 1347.897, 2146.897, 1303.897)
+
+[node name="PilierOuestHautFace" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 35, 0, 35, 52, 0, 52)
+color = Color(0.82, 0.72, 0.58, 1)
+polygon = PackedVector2Array(2064.846, 1265.846, 2014.846, 1265.846, 2096.897, 1347.897, 2146.897, 1347.897)
+
+[node name="PilierOuestHautTete" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.67, 0.67)
+color = Color(0.99, 0.927, 0.795, 1)
+polygon = PackedVector2Array(2014.846, 1221.846, 2064.846, 1221.846, 2064.846, 1265.846, 2014.846, 1265.846)
+
+[node name="PilierOuestBasCote" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 28, 0, 28, 52, 0, 52)
+color = Color(0.67, 0.574, 0.466, 1)
+polygon = PackedVector2Array(2228.949, 1655.949, 2228.949, 1699.949, 2311, 1782, 2311, 1738)
+
+[node name="PilierOuestBasFace" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 35, 0, 35, 52, 0, 52)
+color = Color(0.82, 0.72, 0.58, 1)
+polygon = PackedVector2Array(2228.949, 1699.949, 2178.949, 1699.949, 2261, 1782, 2311, 1782)
+
+[node name="PilierOuestBasTete" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.67, 0.67)
+color = Color(0.99, 0.927, 0.795, 1)
+polygon = PackedVector2Array(2178.949, 1655.949, 2228.949, 1655.949, 2228.949, 1699.949, 2178.949, 1699.949)
+
+[node name="FlancEst" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 160.111, 0, 160.111, 28, 0, 105)
+color = Color(0.72, 0.63, 0.506, 1)
+polygon = PackedVector2Array(2485.026, 1281.026, 2649.128, 1715.128, 2694, 1760, 2694, 1490)
+
+[node name="ChaperonEst" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.62, 0.62)
+color = Color(0.98, 0.92, 0.79, 1)
+polygon = PackedVector2Array(2485.026, 1281.026, 2437.026, 1281.026, 2601.128, 1715.128, 2649.128, 1715.128)
+
+[node name="AboutEst" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 30, 0, 30, 28, 0, 28)
+color = Color(0.78, 0.66, 0.52, 1)
+polygon = PackedVector2Array(2649.128, 1715.128, 2601.128, 1715.128, 2646, 1760, 2694, 1760)
+
+[node name="PilierEstHautCote" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 28, 0, 28, 52, 0, 52)
+color = Color(0.67, 0.574, 0.466, 1)
+polygon = PackedVector2Array(2448.846, 1221.846, 2448.846, 1265.846, 2530.897, 1347.897, 2530.897, 1303.897)
+
+[node name="PilierEstHautFace" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 35, 0, 35, 52, 0, 52)
+color = Color(0.82, 0.72, 0.58, 1)
+polygon = PackedVector2Array(2448.846, 1265.846, 2398.846, 1265.846, 2480.897, 1347.897, 2530.897, 1347.897)
+
+[node name="PilierEstHautTete" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.67, 0.67)
+color = Color(0.99, 0.927, 0.795, 1)
+polygon = PackedVector2Array(2398.846, 1221.846, 2448.846, 1221.846, 2448.846, 1265.846, 2398.846, 1265.846)
+
+[node name="PilierEstBasCote" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 28, 0, 28, 52, 0, 52)
+color = Color(0.67, 0.574, 0.466, 1)
+polygon = PackedVector2Array(2612.949, 1655.949, 2612.949, 1699.949, 2695, 1782, 2695, 1738)
+
+[node name="PilierEstBasFace" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+uv = PackedVector2Array(0, 0, 35, 0, 35, 52, 0, 52)
+color = Color(0.82, 0.72, 0.58, 1)
+polygon = PackedVector2Array(2612.949, 1699.949, 2562.949, 1699.949, 2645, 1782, 2695, 1782)
+
+[node name="PilierEstBasTete" type="Polygon2D" parent="Murets/Escalier"]
+texture_repeat = 2
+texture = ExtResource("paves")
+texture_scale = Vector2(0.67, 0.67)
+color = Color(0.99, 0.927, 0.795, 1)
+polygon = PackedVector2Array(2562.949, 1655.949, 2612.949, 1655.949, 2612.949, 1699.949, 2562.949, 1699.949)
+
+[node name="ArcheDuRempart" parent="." instance=ExtResource("arche_marine")]
+position = Vector2(2313.9, 1325.9)
+
+[node name="Bosquets" type="Node2D" parent="."]
+
+[node name="Vegetation1" type="Sprite2D" parent="Bosquets"]
+position = Vector2(654, 36)
+scale = Vector2(0.923, 0.923)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation2" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1980, 1)
+scale = Vector2(0.91, 0.91)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation3" type="Sprite2D" parent="Bosquets"]
+position = Vector2(2124, 1)
+scale = Vector2(0.581, 0.581)
+texture = ExtResource("pin_parasol")
+offset = Vector2(15, -144.5)
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation4" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3186, 57)
+scale = Vector2(0.821, 0.821)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+
+[node name="Vegetation5" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4320, 60)
+scale = Vector2(0.747, 0.747)
+texture = ExtResource("pin")
+offset = Vector2(66.5, -125)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation6" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4578, 66)
+scale = Vector2(0.852, 0.852)
+texture = ExtResource("arbuste_fleuri")
+offset = Vector2(4.5, -56)
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation7" type="Sprite2D" parent="Bosquets"]
+position = Vector2(2727, -2)
+scale = Vector2(0.682, 0.682)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(-2, -54.5)
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation8" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3049, 7)
+scale = Vector2(1.028, 1.028)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(7, -137)
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation9" type="Sprite2D" parent="Bosquets"]
+position = Vector2(2502, 2)
+scale = Vector2(0.667, 0.667)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation10" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3540, 90)
+scale = Vector2(0.869, 0.869)
+texture = ExtResource("arbuste_fleuri")
+offset = Vector2(-4.5, -56)
+flip_h = true
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation11" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1395, 5)
+scale = Vector2(0.705, 0.705)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation12" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3303, 21)
+scale = Vector2(0.538, 0.538)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation13" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1728, 0)
+scale = Vector2(0.976, 0.976)
+texture = ExtResource("pin")
+offset = Vector2(66.5, -125)
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation14" type="Sprite2D" parent="Bosquets"]
+position = Vector2(2850, -2)
+scale = Vector2(0.679, 0.679)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation15" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1881, 1)
+scale = Vector2(0.82, 0.82)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(-7, -137)
+flip_h = true
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation16" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3654, 105)
+scale = Vector2(0.913, 0.913)
+texture = ExtResource("pin")
+offset = Vector2(-66.5, -125)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation17" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3969, 108)
+scale = Vector2(0.7333, 0.7333)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(7, -137)
+
+[node name="Vegetation18" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4110, 108)
+scale = Vector2(0.612, 0.612)
+texture = ExtResource("pin")
+offset = Vector2(-66.5, -125)
+flip_h = true
+
+[node name="Vegetation19" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3825, 114)
+scale = Vector2(1.028, 1.028)
+texture = ExtResource("pin")
+offset = Vector2(66.5, -125)
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation20" type="Sprite2D" parent="Bosquets"]
+position = Vector2(2247, 3)
+scale = Vector2(0.731, 0.731)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+
+[node name="Vegetation21" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4227, 123)
+scale = Vector2(0.913, 0.913)
+texture = ExtResource("pin_parasol")
+offset = Vector2(-15, -144.5)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation22" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4428, 132)
+scale = Vector2(0.615, 0.615)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation23" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1560, 3)
+scale = Vector2(0.679, 0.679)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+
+[node name="Vegetation24" type="Sprite2D" parent="Bosquets"]
+position = Vector2(720, 102)
+scale = Vector2(0.597, 0.597)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(2, -54.5)
+flip_h = true
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation25" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3679, 165)
+scale = Vector2(0.581, 0.581)
+texture = ExtResource("pin")
+offset = Vector2(66.5, -125)
+
+[node name="Vegetation30" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3366, 28)
+scale = Vector2(0.744, 0.744)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation31" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4371, 219)
+scale = Vector2(0.882, 0.882)
+texture = ExtResource("pin_parasol")
+offset = Vector2(-15, -144.5)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation36" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3954, 231)
+scale = Vector2(0.648, 0.648)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(2, -54.5)
+flip_h = true
+
+[node name="Vegetation37" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4065, 234)
+scale = Vector2(0.789, 0.789)
+texture = ExtResource("pin")
+offset = Vector2(-66.5, -125)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation38" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3855, 237)
+scale = Vector2(0.9688, 0.9688)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(-7, -137)
+flip_h = true
+
+[node name="Vegetation39" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3496, 52)
+scale = Vector2(0.706, 0.706)
+texture = ExtResource("pin")
+offset = Vector2(66.5, -125)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation42" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4200, 243)
+scale = Vector2(0.623, 0.623)
+texture = ExtResource("pin_parasol")
+offset = Vector2(-15, -144.5)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation43" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4539, 243)
+scale = Vector2(0.679, 0.679)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Vegetation46" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3738, 201)
+scale = Vector2(0.679, 0.679)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation49" type="Sprite2D" parent="Bosquets"]
+position = Vector2(831, 195)
+scale = Vector2(0.965, 0.965)
+texture = ExtResource("pin_parasol")
+offset = Vector2(-15, -144.5)
+flip_h = true
+
+[node name="Vegetation57" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4359, 342)
+scale = Vector2(0.551, 0.551)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation58" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3792, 230)
+scale = Vector2(0.923, 0.923)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation61" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4467, 369)
+scale = Vector2(0.795, 0.795)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Vegetation63" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4086, 375)
+scale = Vector2(0.727, 0.727)
+texture = ExtResource("pin_parasol")
+offset = Vector2(15, -144.5)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation64" type="Sprite2D" parent="Bosquets"]
+position = Vector2(795, 414)
+scale = Vector2(0.528, 0.528)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(-2, -54.5)
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation65" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4548, 426)
+scale = Vector2(0.779, 0.779)
+texture = ExtResource("pin")
+offset = Vector2(-66.5, -125)
+flip_h = true
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation67" type="Sprite2D" parent="Bosquets"]
+position = Vector2(687, 483)
+scale = Vector2(0.705, 0.705)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation71" type="Sprite2D" parent="Bosquets"]
+position = Vector2(567, 519)
+scale = Vector2(0.976, 0.976)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(7, -137)
+
+[node name="Vegetation73" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3993, 483)
+scale = Vector2(0.903, 0.903)
+texture = ExtResource("pin_parasol")
+offset = Vector2(15, -144.5)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation74" type="Sprite2D" parent="Bosquets"]
+position = Vector2(441, 534)
+scale = Vector2(0.779, 0.779)
+texture = ExtResource("pin")
+offset = Vector2(66.5, -125)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation75" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4602, 558)
+scale = Vector2(0.665, 0.665)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(2, -54.5)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation77" type="Sprite2D" parent="Bosquets"]
+position = Vector2(348, 630)
+scale = Vector2(0.682, 0.682)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(-2, -54.5)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation79" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4092, 548)
+scale = Vector2(0.718, 0.718)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation80" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4419, 705)
+scale = Vector2(0.665, 0.665)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(-2, -54.5)
+
+[node name="Vegetation81" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4542, 723)
+scale = Vector2(0.886, 0.886)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(2, -54.5)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation82" type="Sprite2D" parent="Bosquets"]
+position = Vector2(393, 711)
+scale = Vector2(0.779, 0.779)
+texture = ExtResource("pin")
+offset = Vector2(66.5, -125)
+
+[node name="Vegetation85" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4422, 837)
+scale = Vector2(0.768, 0.768)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(-7, -137)
+flip_h = true
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation86" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4560, 846)
+scale = Vector2(0.665, 0.665)
+texture = ExtResource("arbuste_fleuri")
+offset = Vector2(4.5, -56)
+
+[node name="Vegetation88" type="Sprite2D" parent="Bosquets"]
+position = Vector2(522, 915)
+scale = Vector2(0.731, 0.731)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Vegetation91" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4464, 1023)
+scale = Vector2(0.692, 0.692)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation93" type="Sprite2D" parent="Bosquets"]
+position = Vector2(597, 1059)
+scale = Vector2(0.511, 0.511)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(2, -54.5)
+flip_h = true
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation94" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4578, 1062)
+scale = Vector2(0.9418, 0.9418)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(-7, -137)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation96" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4452, 1137)
+scale = Vector2(0.733, 0.733)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(2, -54.5)
+flip_h = true
+
+[node name="Vegetation98" type="Sprite2D" parent="Bosquets"]
+position = Vector2(627, 1167)
+scale = Vector2(0.592, 0.592)
+texture = ExtResource("pin_parasol")
+offset = Vector2(15, -144.5)
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation99" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4341, 1176)
+scale = Vector2(0.846, 0.846)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Vegetation100" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4602, 1191)
+scale = Vector2(0.758, 0.758)
+texture = ExtResource("pin")
+offset = Vector2(-66.5, -125)
+flip_h = true
+
+[node name="Vegetation102" type="Sprite2D" parent="Bosquets"]
+position = Vector2(864, 1257)
+scale = Vector2(0.631, 0.631)
+texture = ExtResource("arbuste_fleuri")
+offset = Vector2(4.5, -56)
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation103" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4419, 1266)
+scale = Vector2(0.603, 0.603)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation104" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4581, 1314)
+scale = Vector2(0.614, 0.614)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(2, -54.5)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation105" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3950, 1517)
+scale = Vector2(0.551, 0.551)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation106" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4317, 1335)
+scale = Vector2(0.862, 0.862)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(-7, -137)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation107" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3744, 1572)
+scale = Vector2(0.747, 0.747)
+texture = ExtResource("pin")
+offset = Vector2(66.5, -125)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation108" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4452, 1389)
+scale = Vector2(0.6642, 0.6642)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(7, -137)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation109" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1059, 1395)
+scale = Vector2(0.821, 0.821)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation110" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1347, 1407)
+scale = Vector2(0.602, 0.602)
+texture = ExtResource("pin")
+offset = Vector2(-66.5, -125)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation111" type="Sprite2D" parent="Bosquets"]
+position = Vector2(2076, 1534)
+scale = Vector2(0.869, 0.869)
+texture = ExtResource("arbuste_fleuri")
+offset = Vector2(4.5, -56)
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation112" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4032, 1512)
+scale = Vector2(0.737, 0.737)
+texture = ExtResource("pin_parasol")
+offset = Vector2(15, -144.5)
+
+[node name="Vegetation113" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3846, 1542)
+scale = Vector2(0.699, 0.699)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(-2, -54.5)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation114" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3678, 1584)
+scale = Vector2(0.923, 0.923)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation115" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4560, 1452)
+scale = Vector2(0.716, 0.716)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(2, -54.5)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation116" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1674, 1452)
+scale = Vector2(0.82, 0.82)
+texture = ExtResource("pin")
+offset = Vector2(-66.5, -125)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation117" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3360, 1595)
+scale = Vector2(0.758, 0.758)
+texture = ExtResource("pin")
+offset = Vector2(-66.5, -125)
+flip_h = true
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation118" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3909, 1568)
+scale = Vector2(0.628, 0.628)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation119" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4431, 1518)
+scale = Vector2(0.769, 0.769)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation120" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4098, 1524)
+scale = Vector2(0.923, 0.923)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation121" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3804, 1592)
+scale = Vector2(0.886, 0.886)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(2, -54.5)
+flip_h = true
+
+[node name="Vegetation122" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4581, 1653)
+scale = Vector2(0.633, 0.633)
+texture = ExtResource("pin_parasol")
+offset = Vector2(15, -144.5)
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation123" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4095, 1662)
+scale = Vector2(0.644, 0.644)
+texture = ExtResource("pin")
+offset = Vector2(-66.5, -125)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation124" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4458, 1668)
+scale = Vector2(0.718, 0.718)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation125" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4560, 1752)
+scale = Vector2(0.859, 0.859)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation126" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4434, 1773)
+scale = Vector2(0.955, 0.955)
+texture = ExtResource("pin_parasol")
+offset = Vector2(15, -144.5)
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation127" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4476, 1869)
+scale = Vector2(0.976, 0.976)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(7, -137)
+
+[node name="Vegetation128" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4554, 1932)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("arbuste_vert")
+offset = Vector2(-2, -54.5)
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation129" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4464, 2028)
+scale = Vector2(0.7474, 0.7474)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(-7, -137)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation130" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4563, 2052)
+scale = Vector2(1.028, 1.028)
+texture = ExtResource("pin")
+offset = Vector2(66.5, -125)
+
+[node name="Vegetation131" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4365, 2118)
+scale = Vector2(0.882, 0.882)
+texture = ExtResource("pin")
+offset = Vector2(-66.5, -125)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation132" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4344, 2157)
+scale = Vector2(0.821, 0.821)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation133" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4245, 2163)
+scale = Vector2(0.833, 0.833)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation134" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4194, 2169)
+scale = Vector2(0.679, 0.679)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation135" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1134, 2490)
+scale = Vector2(0.768, 0.768)
+texture = ExtResource("pin")
+offset = Vector2(-66.5, -125)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation136" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1590, 2595)
+scale = Vector2(0.8586, 0.8586)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(7, -137)
+
+[node name="Vegetation137" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1398, 2505)
+scale = Vector2(0.59, 0.59)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation138" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1128, 2601)
+scale = Vector2(0.665, 0.665)
+texture = ExtResource("arbuste_fleuri")
+offset = Vector2(4.5, -56)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation139" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1320, 2733)
+scale = Vector2(0.564, 0.564)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Vegetation140" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1425, 2742)
+scale = Vector2(0.965, 0.965)
+texture = ExtResource("pin_parasol")
+offset = Vector2(15, -144.5)
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation141" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4038, 2811)
+scale = Vector2(0.965, 0.965)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(7, -137)
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation142" type="Sprite2D" parent="Bosquets"]
+position = Vector2(2649, 2658)
+scale = Vector2(0.706, 0.706)
+texture = ExtResource("pin_parasol")
+offset = Vector2(-15, -144.5)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation143" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1482, 2889)
+scale = Vector2(0.9137, 0.9137)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(-7, -137)
+flip_h = true
+self_modulate = Color(0.953, 0.961, 0.851, 1)
+
+[node name="Vegetation144" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1587, 2889)
+scale = Vector2(0.551, 0.551)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+self_modulate = Color(0.949, 0.937, 0.8, 1)
+
+[node name="Vegetation145" type="Sprite2D" parent="Bosquets"]
+position = Vector2(2379, 2919)
+scale = Vector2(0.679, 0.679)
+texture = ExtResource("sapin")
+offset = Vector2(2, -179)
+flip_h = true
+self_modulate = Color(1, 0.941, 0.8, 1)
+
+[node name="Rochers1" type="Sprite2D" parent="Bosquets"]
+position = Vector2(621, 96)
+scale = Vector2(0.476, 0.476)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+flip_h = true
+
+[node name="Rochers2" type="Sprite2D" parent="Bosquets"]
+position = Vector2(816, 291)
+scale = Vector2(0.485, 0.485)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+
+[node name="Rochers3" type="Sprite2D" parent="Bosquets"]
+position = Vector2(883, 227)
+scale = Vector2(0.476, 0.476)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+flip_h = true
+
+[node name="Rochers4" type="Sprite2D" parent="Bosquets"]
+position = Vector2(411, 546)
+scale = Vector2(0.548, 0.548)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+
+[node name="Rochers5" type="Sprite2D" parent="Bosquets"]
+position = Vector2(231, 654)
+scale = Vector2(0.521, 0.521)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+flip_h = true
+
+[node name="Rochers6" type="Sprite2D" parent="Bosquets"]
+position = Vector2(324, 747)
+scale = Vector2(0.548, 0.548)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+
+[node name="Rochers7" type="Sprite2D" parent="Bosquets"]
+position = Vector2(447, 888)
+scale = Vector2(0.584, 0.584)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+flip_h = true
+
+[node name="Rochers8" type="Sprite2D" parent="Bosquets"]
+position = Vector2(486, 1062)
+scale = Vector2(0.503, 0.503)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+
+[node name="Rochers9" type="Sprite2D" parent="Bosquets"]
+position = Vector2(555, 1176)
+scale = Vector2(0.494, 0.494)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+flip_h = true
+
+[node name="Rochers10" type="Sprite2D" parent="Bosquets"]
+position = Vector2(984, 2667)
+scale = Vector2(0.656, 0.656)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+
+[node name="Rochers11" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1161, 2829)
+scale = Vector2(0.602, 0.602)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+flip_h = true
+
+[node name="Rochers12" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1344, 2961)
+scale = Vector2(0.781, 0.781)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+
+[node name="Rochers13" type="Sprite2D" parent="Bosquets"]
+position = Vector2(1530, 3048)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+flip_h = true
+
+[node name="Rochers14" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3582, 1582)
+scale = Vector2(0.494, 0.494)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+
+[node name="Rochers15" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3990, 1680)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+flip_h = true
+
+[node name="Rochers16" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4374, 1578)
+scale = Vector2(0.458, 0.458)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+
+[node name="Rochers17" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4458, 1962)
+scale = Vector2(0.44, 0.44)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+flip_h = true
+
+[node name="Rochers18" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4137, 2838)
+scale = Vector2(0.503, 0.503)
+texture = ExtResource("rochers")
+offset = Vector2(0, -125)
+
+[node name="Lisiere1" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4752, 456)
+scale = Vector2(0.97, 0.97)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere2" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4752, 864)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere3" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4788, 1272)
+scale = Vector2(0.9828, 0.9828)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(7, -137)
+
+[node name="Lisiere4" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4770, 1830)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere5" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4926, 174)
+scale = Vector2(0.83, 0.83)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere6" type="Sprite2D" parent="Bosquets"]
+position = Vector2(5028, 618)
+scale = Vector2(1.11, 1.11)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere7" type="Sprite2D" parent="Bosquets"]
+position = Vector2(5004, 1056)
+scale = Vector2(1, 1)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere8" type="Sprite2D" parent="Bosquets"]
+position = Vector2(5061, 1500)
+scale = Vector2(0.94, 0.94)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere9" type="Sprite2D" parent="Bosquets"]
+position = Vector2(5124, 1872)
+scale = Vector2(0.81, 0.81)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere10" type="Sprite2D" parent="Bosquets"]
+position = Vector2(5358, 408)
+scale = Vector2(1.0908, 1.0908)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(7, -137)
+
+[node name="Lisiere11" type="Sprite2D" parent="Bosquets"]
+position = Vector2(5310, 837)
+scale = Vector2(0.94, 0.94)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere12" type="Sprite2D" parent="Bosquets"]
+position = Vector2(5373, 1251)
+scale = Vector2(1.05, 1.05)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere13" type="Sprite2D" parent="Bosquets"]
+position = Vector2(5568, 678)
+scale = Vector2(0.84, 0.84)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere14" type="Sprite2D" parent="Bosquets"]
+position = Vector2(5556, 1689)
+scale = Vector2(0.94, 0.94)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere15" type="Sprite2D" parent="Bosquets"]
+position = Vector2(5742, 1128)
+scale = Vector2(0.93, 0.93)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere16" type="Sprite2D" parent="Bosquets"]
+position = Vector2(2202, -96)
+scale = Vector2(1.1, 1.1)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere17" type="Sprite2D" parent="Bosquets"]
+position = Vector2(2559, -152)
+scale = Vector2(1.0044, 1.0044)
+texture = ExtResource("feuillu_cotier")
+offset = Vector2(7, -137)
+
+[node name="Lisiere18" type="Sprite2D" parent="Bosquets"]
+position = Vector2(2952, -114)
+scale = Vector2(1.12, 1.12)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere19" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3468, -132)
+scale = Vector2(0.84, 0.84)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere20" type="Sprite2D" parent="Bosquets"]
+position = Vector2(3864, -105)
+scale = Vector2(0.95, 0.95)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="Lisiere21" type="Sprite2D" parent="Bosquets"]
+position = Vector2(4332, -84)
+scale = Vector2(0.99, 0.99)
+texture = ExtResource("sapin")
+offset = Vector2(-2, -179)
+
+[node name="CollisionsOuvrages" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Muraille" type="CollisionPolygon2D" parent="CollisionsOuvrages"]
+polygon = PackedVector2Array(2481.897, 1325.897, 2780, 1350, 3110, 1380, 3500, 1370, 3868, 1303, 3998, 1190, 4108, 1088, 4152, 975, 4152, 805, 4038, 564, 3864, 331.496, 3450, 79, 2952, 45, 2298, 49, 1838, 46, 1360, 55, 1030, 88, 816, 407, 712, 574, 631, 758, 602, 914, 630, 1008, 728, 1064, 900, 1131, 1118, 1203, 1390, 1232, 1572, 1254, 1776, 1302, 1992, 1311, 2145.897, 1325.897, 2148.787, 1296.037, 1994.071, 1281.06, 1780.097, 1272.145, 1577.252, 1224.416, 1393.391, 1202.191, 1124.366, 1173.509, 910.156, 1102.76, 740.957, 1036.852, 655.32, 987.916, 632.817, 912.37, 659.859, 766.903, 738.596, 588.044, 837.827, 413.092, 1042.934, 118.33, 1365.9, 84.965, 1838.154, 76.057, 2297.157, 79.05, 2949.174, 75.017, 3441.723, 108.999, 3848.111, 364.212, 4013.468, 580.38, 4122, 811.738, 4122, 969.365, 4082.546, 1070.69, 3977.955, 1167.674, 3854.53, 1274.959, 3496.91, 1340.069, 3110.977, 1349.965, 2782.567, 1320.11, 2484.315, 1295.995)
+
+[node name="PilierOuest" type="CollisionPolygon2D" parent="CollisionsOuvrages"]
+polygon = PackedVector2Array(2145.897, 1269.897, 2218.897, 1269.897, 2218.897, 1329.897, 2145.897, 1329.897)
+
+[node name="PilierEst" type="CollisionPolygon2D" parent="CollisionsOuvrages"]
+polygon = PackedVector2Array(2408.897, 1269.897, 2481.897, 1269.897, 2481.897, 1329.897, 2408.897, 1329.897)
+
+[node name="QuartierGeneral" type="CollisionPolygon2D" parent="CollisionsOuvrages"]
+polygon = PackedVector2Array(1342.528, 251.223, 1342.528, 977.353, 2111.118, 977.353, 2111.118, 1037.253, 2674.58, 1034.714, 2674.58, 977.353, 3211.758, 977.353, 3211.758, 251.223)
+
+[node name="Statue" type="CollisionPolygon2D" parent="CollisionsOuvrages"]
+polygon = PackedVector2Array(3343.026, 1235.385, 3335.333, 1171.282, 3478.923, 1020.0, 3612.256, 950.769, 3632.769, 971.282, 3572.513, 1049.487, 3417.385, 1204.615, 3364.821, 1252.051)
+
+[node name="Obstacles" type="Node2D" parent="."]
+visible = false
+
+[node name="MaisonsOuestNord" type="Polygon2D" parent="Obstacles"]
+color = Color(0.839, 0.482, 0.396, 0.627)
+polygon = PackedVector2Array(1011, 1458, 1722, 1458, 1722, 1860, 1011, 1860)
+
+[node name="MaisonsEstNord" type="Polygon2D" parent="Obstacles"]
+color = Color(0.839, 0.482, 0.396, 0.627)
+polygon = PackedVector2Array(2793, 1470, 3966, 1470, 3966, 1923, 2793, 1923)
+
+[node name="MaisonQuai" type="Polygon2D" parent="Obstacles"]
+color = Color(0.839, 0.482, 0.396, 0.627)
+polygon = PackedVector2Array(1083, 1932, 1407, 1932, 1407, 2304, 1083, 2304)
+
+[node name="MaisonSud" type="Polygon2D" parent="Obstacles"]
+color = Color(0.839, 0.482, 0.396, 0.627)
+polygon = PackedVector2Array(1401, 2055, 1686, 2055, 1686, 2418, 1401, 2418)
+
+[node name="MaisonChamps" type="Polygon2D" parent="Obstacles"]
+color = Color(0.839, 0.482, 0.396, 0.627)
+polygon = PackedVector2Array(1863, 2124, 2079, 2124, 2079, 2325, 1863, 2325)
+
+[node name="MaisonFontaine" type="Polygon2D" parent="Obstacles"]
+color = Color(0.839, 0.482, 0.396, 0.627)
+polygon = PackedVector2Array(3330, 1986, 3702, 1986, 3702, 2382, 3330, 2382)
+
+[node name="MaisonEst" type="Polygon2D" parent="Obstacles"]
+color = Color(0.839, 0.482, 0.396, 0.627)
+polygon = PackedVector2Array(3690, 1989, 3990, 1989, 3990, 2346, 3690, 2346)
+
+[node name="EtalOuest" type="Polygon2D" parent="Obstacles"]
+color = Color(0.839, 0.482, 0.396, 0.627)
+polygon = PackedVector2Array(2151, 1860, 2403, 1860, 2403, 1971, 2151, 1971)
+
+[node name="EtalEst" type="Polygon2D" parent="Obstacles"]
+color = Color(0.839, 0.482, 0.396, 0.627)
+polygon = PackedVector2Array(2529, 1863, 2781, 1863, 2781, 1980, 2529, 1980)
+
+[node name="EtalSud" type="Polygon2D" parent="Obstacles"]
+color = Color(0.839, 0.482, 0.396, 0.627)
+polygon = PackedVector2Array(2097, 2046, 2379, 2046, 2379, 2154, 2097, 2154)
+
+[node name="Fontaine" type="Polygon2D" parent="Obstacles"]
+color = Color(0.839, 0.482, 0.396, 0.627)
+polygon = PackedVector2Array(2775, 2040, 3090, 2040, 3090, 2199, 2775, 2199)

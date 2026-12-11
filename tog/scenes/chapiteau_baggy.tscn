@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
+[ext_resource type="Script" path="res://scripts/world/zone_isometrique.gd" id="Projection"]
+[ext_resource type="Script" path="res://scripts/world/terrain_chapiteau_baggy.gd" id="Terrain"]
+[ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
+[ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/iles/baggy.png" id="Baggy"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/tuiles/bois.png" id="Bois"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/caisse_agrumes.png" id="Caisse"]
+
+[sub_resource type="Gradient" id="GradientChapiteau"]
+offsets = PackedFloat32Array(0, 0.63, 1)
+colors = PackedColorArray(0.39, 0.21, 0.19, 1, 0.21, 0.1, 0.16, 1, 0.1, 0.05, 0.09, 1)
+
+[sub_resource type="GradientTexture2D" id="FondChapiteau"]
+gradient = SubResource("GradientChapiteau")
+fill = 1
+fill_from = Vector2(0.5, 0.47)
+fill_to = Vector2(0.94, 0.7)
+
+[node name="ChapiteauBaggy" instance=ExtResource("Zone")]
+script = ExtResource("Projection")
+renouveler_rencontres = false
+
+[node name="TerrainZone" parent="." index="0"]
+script = ExtResource("Terrain")
+souterrain = true
+dallage = ExtResource("Bois")
+maconnerie = ExtResource("Bois")
+fond_arene = SubResource("FondChapiteau")
+emprises_decors = Array[Rect2i]([Rect2i(6, 5, 1, 1), Rect2i(17, 5, 1, 1), Rect2i(18, 11, 1, 1)])
+plan = PackedStringArray(
+	"########################",
+	"########################",
+	"########################",
+	"######============######",
+	"######============######",
+	"######============######",
+	"######============######",
+	"######============######",
+	"######============######",
+	"######============######",
+	"#####==============#####",
+	"####================####",
+	"####================####",
+	"####================####",
+	"####================####",
+	"#####==============#####",
+	"#######==========#######",
+	"##########====##########",
+	"##########====##########",
+	"##########====##########",
+	"##########====##########",
+	"########################"
+)
+
+[node name="player" parent="." index="5"]
+position = Vector2(736, 1184)
+
+[node name="Titre" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="0"]
+text = "Chapiteau de Baggy"
+
+[node name="Carte" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="1"]
+stretch_mode = 5
+reperes = Dictionary[Vector2, String]({
+Vector2(736, 1312): "Sortie",
+Vector2(768, 826): "Piste du cirque",
+Vector2(800, 480): "Estrade de Baggy"
+})
+
+[node name="DepuisOrangeTown" type="Marker2D" parent="Arrivees"]
+position = Vector2(736, 1184)
+
+[node name="SortieVersOrangeTown" type="Area2D" parent="."]
+position = Vector2(736, 1312)
+collision_layer = 0
+monitoring = false
+monitorable = false
+script = ExtResource("Passage")
+destination = "res://scenes/orange_town.tscn"
+arrivee = &"DepuisChapiteau"
+zone_clic = Rect2(-92, -54, 184, 96)
+
+[node name="Etiquette" type="Label" parent="SortieVersOrangeTown"]
+z_index = 24
+offset_left = -102.0
+offset_top = -27.0
+offset_right = 102.0
+offset_bottom = 3.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.67, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.08, 0.10, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 19
+text = "Sortir du chapiteau"
+horizontal_alignment = 1
+
+[node name="CaisseCoulissesOuest" type="Sprite2D" parent="Paysage"]
+position = Vector2(416, 352)
+texture = ExtResource("Caisse")
+offset = Vector2(0, -31)
+
+[node name="CaisseCoulissesEst" type="Sprite2D" parent="Paysage"]
+position = Vector2(1120, 352)
+texture = ExtResource("Caisse")
+offset = Vector2(0, -31)
+
+[node name="CaisseSousLesGradins" type="Sprite2D" parent="Paysage"]
+position = Vector2(1184, 736)
+texture = ExtResource("Caisse")
+offset = Vector2(0, -31)
+
+[node name="Baggy" parent="Rencontres" instance=ExtResource("Ennemi")]
+position = Vector2(800, 480)
+nom = "Baggy le Clown"
+pv_max = 285
+degats_attaque = 21
+portee_attaque = 3
+pm_max = 3
+mob_id = 8
+quetes_a_progresser = Array[String](["orange_baggy"])
+niveau_personnalise = 15
+groupe = "baggy"
+rayon_patrouille = 0.0
+texture_personnalisee = ExtResource("Baggy")

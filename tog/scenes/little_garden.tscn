@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_whisky.tscn" id="FerryWhisky"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_drum.tscn" id="FerryDrum"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="PNJ"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="Recolte"]
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/nature/chene_ancien.png" id="Chene"]
@@ -12,13 +11,11 @@
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/ruines_mine/stele_de_la_vague.png" id="Stele"]
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/ruines_mine/arche_de_pierre.png" id="Arche"]
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/ruines_mine/monument_a_l_ancre.png" id="Monument"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/barque_de_peche.png" id="Barque"]
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/borne_amarrage.png" id="Borne"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-panneau-bois.png" id="Panneau"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-coffre-de-marin.png" id="Coffre"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-caisses-empilees.png" id="Caisses"]
 [ext_resource type="Texture2D" path="res://assets/world/world-planches-ressource-grandline-baies.png" id="Baies"]
-[ext_resource type="Texture2D" path="res://assets/world/world-ship-sloop-v1.png" id="Sloop"]
 [ext_resource type="Texture2D" path="res://assets/sprites/fauna/cerf-statique.png" id="tex_cerf"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/dorry.png" id="sprite_ile_dorry"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/agent_baroque.png" id="sprite_ile_agent_baroque"]
@@ -33,6 +30,8 @@
 radius = 47.0
 
 [node name="LittleGarden" instance=ExtResource("Zone")]
+mouillage_chaloupe = Vector2(1328, 2287)
+quai_chaloupe = Vector2(1312, 2144)
 
 [node name="TerrainZone" parent="." index="0"]
 plan = PackedStringArray(
@@ -102,28 +101,6 @@ paroles = "Retour à la ville des fêtes ? Prends un bout de rhum pour la traver
 destination = "res://scenes/whisky_peak.tscn"
 arrivee = &"DepuisLittleGarden"
 libelle_traversee = "Embarquer pour Whisky Peak"
-
-[node name="CapitaineAlize" parent="." instance=ExtResource("FerryDrum")]
-position = Vector2(1620.0, 2020.0)
-paroles = "Le royaume de Drum est plus au nord : des cimes, des cèdres, un château vissé sur un rocher. Salue Dalton si tu le croises, c'est le seul roi que le peuple ait vraiment eu."
-destination = "res://scenes/drum.tscn"
-arrivee = &"DepuisLittleGarden"
-libelle_traversee = "Embarquer pour le royaume de Drum"
-
-[node name="SloopDuFerry" type="Sprite2D" parent="Paysage"]
-position = Vector2(900.0, 2420.0)
-texture = ExtResource("Sloop")
-offset = Vector2(0, -250.0)
-scale = Vector2(0.7, 0.7)
-z_index = -3
-
-[node name="BarqueDuRivage" type="Sprite2D" parent="Paysage"]
-position = Vector2(2700.0, 2380.0)
-texture = ExtResource("Barque")
-offset = Vector2(0, -70.0)
-scale = Vector2(1.1, 1.1)
-flip_h = true
-z_index = -3
 
 [node name="BorneDuQuai" type="Sprite2D" parent="Paysage"]
 position = Vector2(1400.0, 2120.0)
@@ -595,7 +572,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="RamasseurDeLaJungle" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(2200.0, 1800.0)
+position = Vector2(2208, 1824)
 nom = "Agent de Baroque Works"
 pv_max = 640
 degats_attaque = 35

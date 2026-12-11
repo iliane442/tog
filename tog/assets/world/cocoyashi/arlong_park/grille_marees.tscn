@@ -1,0 +1,208 @@
+[gd_scene format=3]
+
+[node name="GrilleDesMarees" type="Node2D"]
+z_as_relative = false
+
+[node name="Barreau01" type="Line2D" parent="."]
+points = PackedVector2Array(8, 0, -128, -136)
+width = 8.0
+default_color = Color(0.20, 0.28, 0.32, 1)
+antialiased = true
+
+[node name="Rivet01" type="Line2D" parent="."]
+points = PackedVector2Array(-14, -20, -17, -23)
+width = 3.0
+default_color = Color(0.72, 0.53, 0.33, 1)
+antialiased = true
+
+[node name="Barreau02" type="Line2D" parent="."]
+points = PackedVector2Array(28, 0, -108, -136)
+width = 8.0
+default_color = Color(0.20, 0.28, 0.32, 1)
+antialiased = true
+
+[node name="Rivet02" type="Line2D" parent="."]
+points = PackedVector2Array(6, -20, 3, -23)
+width = 3.0
+default_color = Color(0.72, 0.53, 0.33, 1)
+antialiased = true
+
+[node name="Barreau03" type="Line2D" parent="."]
+points = PackedVector2Array(48, 0, -88, -136)
+width = 8.0
+default_color = Color(0.20, 0.28, 0.32, 1)
+antialiased = true
+
+[node name="Rivet03" type="Line2D" parent="."]
+points = PackedVector2Array(26, -20, 23, -23)
+width = 3.0
+default_color = Color(0.72, 0.53, 0.33, 1)
+antialiased = true
+
+[node name="Barreau04" type="Line2D" parent="."]
+points = PackedVector2Array(68, 0, -68, -136)
+width = 8.0
+default_color = Color(0.20, 0.28, 0.32, 1)
+antialiased = true
+
+[node name="Rivet04" type="Line2D" parent="."]
+points = PackedVector2Array(46, -20, 43, -23)
+width = 3.0
+default_color = Color(0.72, 0.53, 0.33, 1)
+antialiased = true
+
+[node name="Barreau05" type="Line2D" parent="."]
+points = PackedVector2Array(88, 0, -48, -136)
+width = 8.0
+default_color = Color(0.20, 0.28, 0.32, 1)
+antialiased = true
+
+[node name="Rivet05" type="Line2D" parent="."]
+points = PackedVector2Array(66, -20, 63, -23)
+width = 3.0
+default_color = Color(0.72, 0.53, 0.33, 1)
+antialiased = true
+
+[node name="Barreau06" type="Line2D" parent="."]
+points = PackedVector2Array(108, 0, -28, -136)
+width = 8.0
+default_color = Color(0.20, 0.28, 0.32, 1)
+antialiased = true
+
+[node name="Rivet06" type="Line2D" parent="."]
+points = PackedVector2Array(86, -20, 83, -23)
+width = 3.0
+default_color = Color(0.72, 0.53, 0.33, 1)
+antialiased = true
+
+[node name="Barreau07" type="Line2D" parent="."]
+points = PackedVector2Array(128, 0, -8, -136)
+width = 8.0
+default_color = Color(0.20, 0.28, 0.32, 1)
+antialiased = true
+
+[node name="Rivet07" type="Line2D" parent="."]
+points = PackedVector2Array(106, -20, 103, -23)
+width = 3.0
+default_color = Color(0.72, 0.53, 0.33, 1)
+antialiased = true
+
+[node name="Barreau08" type="Line2D" parent="."]
+points = PackedVector2Array(148, 0, 12, -136)
+width = 8.0
+default_color = Color(0.20, 0.28, 0.32, 1)
+antialiased = true
+
+[node name="Rivet08" type="Line2D" parent="."]
+points = PackedVector2Array(126, -20, 123, -23)
+width = 3.0
+default_color = Color(0.72, 0.53, 0.33, 1)
+antialiased = true
+
+[node name="Barreau09" type="Line2D" parent="."]
+points = PackedVector2Array(168, 0, 32, -136)
+width = 8.0
+default_color = Color(0.20, 0.28, 0.32, 1)
+antialiased = true
+
+[node name="Rivet09" type="Line2D" parent="."]
+points = PackedVector2Array(146, -20, 143, -23)
+width = 3.0
+default_color = Color(0.72, 0.53, 0.33, 1)
+antialiased = true
+
+[node name="Barreau10" type="Line2D" parent="."]
+points = PackedVector2Array(188, 0, 52, -136)
+width = 8.0
+default_color = Color(0.20, 0.28, 0.32, 1)
+antialiased = true
+
+[node name="Rivet10" type="Line2D" parent="."]
+points = PackedVector2Array(166, -20, 163, -23)
+width = 3.0
+default_color = Color(0.72, 0.53, 0.33, 1)
+antialiased = true
+
+[node name="Barreau11" type="Line2D" parent="."]
+points = PackedVector2Array(208, 0, 72, -136)
+width = 8.0
+default_color = Color(0.20, 0.28, 0.32, 1)
+antialiased = true
+
+[node name="Rivet11" type="Line2D" parent="."]
+points = PackedVector2Array(186, -20, 183, -23)
+width = 3.0
+default_color = Color(0.72, 0.53, 0.33, 1)
+antialiased = true
+
+[node name="Barreau12" type="Line2D" parent="."]
+points = PackedVector2Array(228, 0, 92, -136)
+width = 8.0
+default_color = Color(0.20, 0.28, 0.32, 1)
+antialiased = true
+
+[node name="Rivet12" type="Line2D" parent="."]
+points = PackedVector2Array(206, -20, 203, -23)
+width = 3.0
+default_color = Color(0.72, 0.53, 0.33, 1)
+antialiased = true
+
+[node name="Barreau13" type="Line2D" parent="."]
+points = PackedVector2Array(248, 0, 112, -136)
+width = 8.0
+default_color = Color(0.20, 0.28, 0.32, 1)
+antialiased = true
+
+[node name="Rivet13" type="Line2D" parent="."]
+points = PackedVector2Array(226, -20, 223, -23)
+width = 3.0
+default_color = Color(0.72, 0.53, 0.33, 1)
+antialiased = true
+
+[node name="Traverse01" type="Line2D" parent="."]
+points = PackedVector2Array(-18, -16, 242, -16)
+width = 11.0
+default_color = Color(0.25, 0.34, 0.40, 1)
+antialiased = true
+
+[node name="Liseret01" type="Line2D" parent="."]
+points = PackedVector2Array(-19, -18, 241, -18)
+width = 2.0
+default_color = Color(0.58, 0.58, 0.51, 1)
+antialiased = true
+
+[node name="Traverse02" type="Line2D" parent="."]
+points = PackedVector2Array(-58, -56, 202, -56)
+width = 11.0
+default_color = Color(0.25, 0.34, 0.40, 1)
+antialiased = true
+
+[node name="Liseret02" type="Line2D" parent="."]
+points = PackedVector2Array(-59, -58, 201, -58)
+width = 2.0
+default_color = Color(0.58, 0.58, 0.51, 1)
+antialiased = true
+
+[node name="Traverse03" type="Line2D" parent="."]
+points = PackedVector2Array(-133, -131, 127, -131)
+width = 11.0
+default_color = Color(0.25, 0.34, 0.40, 1)
+antialiased = true
+
+[node name="Liseret03" type="Line2D" parent="."]
+points = PackedVector2Array(-134, -133, 126, -133)
+width = 2.0
+default_color = Color(0.58, 0.58, 0.51, 1)
+antialiased = true
+
+[node name="MontantGauche" type="Line2D" parent="."]
+points = PackedVector2Array(2, 0, -141, -143)
+width = 14.0
+default_color = Color(0.38, 0.28, 0.21, 1)
+antialiased = true
+
+[node name="MontantDroit" type="Line2D" parent="."]
+points = PackedVector2Array(254, 0, 111, -143)
+width = 14.0
+default_color = Color(0.38, 0.28, 0.21, 1)
+antialiased = true

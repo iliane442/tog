@@ -1,0 +1,1152 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
+[ext_resource type="Script" path="res://scripts/world/donjon_morgan.gd" id="Donjon"]
+[ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
+[ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ennemis/officier_marine.png" id="Morgan"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ennemis/moussaillon.png" id="Garde"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/terrain/paves.png" id="Paves"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/terrain/calcaire.png" id="Calcaire"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/marine/donjon/bureau.png" id="Bureau"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/marine/donjon/ratelier.png" id="Ratelier"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/marine/donjon/banniere.png" id="Banniere"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/marine/donjon/provisions.png" id="Provisions"]
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/port/lanterne.png" id="Lanterne"]
+
+[sub_resource type="RectangleShape2D" id="PassageSortie"]
+size = Vector2(114, 38)
+
+[node name="BaseMarineShellsTown" instance=ExtResource("Zone")]
+script = ExtResource("Donjon")
+renouveler_rencontres = false
+
+[node name="TerrainZone" parent="." index="0"]
+visible = false
+souterrain = true
+dallage = ExtResource("Paves")
+maconnerie = ExtResource("Calcaire")
+plan = PackedStringArray(
+	"################################",
+	"################################",
+	"################################",
+	"########================########",
+	"########======#####=====########",
+	"########======#####=====########",
+	"########======#####=====########",
+	"########================########",
+	"########================########",
+	"########================########",
+	"########================########",
+	"########================########",
+	"########================########",
+	"##############====##############",
+	"##############====##############",
+	"########================########",
+	"########==============##########",
+	"########==============##########",
+	"########================########",
+	"##########==============########",
+	"##########==============########",
+	"########================########",
+	"########================########",
+	"########================########",
+	"##############====##############",
+	"##############====##############",
+	"###########==========###########",
+	"###########==========###########",
+	"###########========#############",
+	"###########========#############",
+	"###############==###############",
+	"################################",
+	"################################"
+)
+
+[node name="player" parent="." index="5"]
+position = Vector2(1056, 1824)
+
+[node name="Titre" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="0"]
+text = "Base de la Marine"
+
+[node name="Carte" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="1"]
+reperes = Dictionary[Vector2, String]({Vector2(1024, 1952): "Sortie vers Shells Town", Vector2(1056, 1248): "Garnison", Vector2(1024, 864): "Grille des officiers", Vector2(1056, 544): "Salle de commandement"})
+
+[node name="DepuisShellsTown" type="Marker2D" parent="Arrivees"]
+position = Vector2(1056, 1824)
+
+[node name="RetourShellsTown" type="Area2D" parent="."]
+position = Vector2(1024, 1952)
+collision_layer = 0
+script = ExtResource("Passage")
+destination = "res://scenes/shells_town.tscn"
+arrivee = &"DepuisBaseMarine"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RetourShellsTown"]
+shape = SubResource("PassageSortie")
+
+[node name="Etiquette" type="Label" parent="RetourShellsTown"]
+z_index = 24
+offset_left = -140.0
+offset_top = 8.0
+offset_right = 140.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.67, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.12, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+text = "Retour à Shells Town"
+horizontal_alignment = 1
+
+[node name="Fond" type="Polygon2D" parent="Paysage"]
+z_index = -30
+color = Color(0.043, 0.055, 0.081, 1)
+polygon = PackedVector2Array(-2300, -2300, 4348, -2300, 4348, 4412, -2300, 4412)
+
+[node name="Dallage" type="Node2D" parent="Paysage"]
+z_index = -20
+
+[node name="Commandement" type="Polygon2D" parent="Paysage/Dallage"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.74, 0.74)
+color = Color(0.77, 0.77, 0.76, 1)
+polygon = PackedVector2Array(512, 192, 1536, 192, 1536, 832, 512, 832)
+
+[node name="Garnison" type="Polygon2D" parent="Paysage/Dallage"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.74, 0.74)
+color = Color(0.64, 0.65, 0.66, 1)
+polygon = PackedVector2Array(512, 960, 1536, 960, 1536, 1536, 512, 1536)
+
+[node name="Vestibule" type="Polygon2D" parent="Paysage/Dallage"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.74, 0.74)
+color = Color(0.63, 0.632, 0.64, 1)
+polygon = PackedVector2Array(704, 1664, 1344, 1664, 1344, 1920, 704, 1920)
+
+[node name="SeuilOfficiers" type="Polygon2D" parent="Paysage/Dallage"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.74, 0.74)
+color = Color(0.61, 0.655, 0.705, 1)
+polygon = PackedVector2Array(896, 832, 1152, 832, 1152, 960, 896, 960)
+
+[node name="Couloir" type="Polygon2D" parent="Paysage/Dallage"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.74, 0.74)
+color = Color(0.59, 0.626, 0.67, 1)
+polygon = PackedVector2Array(896, 1536, 1152, 1536, 1152, 1664, 896, 1664)
+
+[node name="Sortie" type="Polygon2D" parent="Paysage/Dallage"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.74, 0.74)
+color = Color(0.55, 0.586, 0.63, 1)
+polygon = PackedVector2Array(960, 1920, 1088, 1920, 1088, 1984, 960, 1984)
+
+[node name="GeolesOuest" type="Polygon2D" parent="Paysage/Dallage"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.74, 0.74)
+color = Color(0.35, 0.405, 0.47, 1)
+polygon = PackedVector2Array(256, 1088, 512, 1088, 512, 1472, 256, 1472)
+
+[node name="GeolesEst" type="Polygon2D" parent="Paysage/Dallage"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.74, 0.74)
+color = Color(0.35, 0.405, 0.47, 1)
+polygon = PackedVector2Array(1536, 1088, 1792, 1088, 1792, 1472, 1536, 1472)
+
+[node name="TapisSalon" type="Polygon2D" parent="Paysage/Dallage"]
+color = Color(0.09, 0.19, 0.34, 1)
+polygon = PackedVector2Array(890, 408, 1158, 408, 1158, 807, 890, 807)
+
+[node name="LisiereSalon" type="Line2D" parent="Paysage/Dallage"]
+points = PackedVector2Array(890, 408, 1158, 408, 1158, 807, 890, 807)
+width = 8.0
+default_color = Color(0.63, 0.43, 0.23, 1)
+joint_mode = 1
+closed = true
+
+[node name="FilDoreSalon" type="Line2D" parent="Paysage/Dallage"]
+points = PackedVector2Array(902, 421, 1146, 421, 1146, 794, 902, 794)
+width = 2.4
+default_color = Color(0.9, 0.7, 0.36, 1)
+joint_mode = 1
+closed = true
+
+[node name="TapisEntree" type="Polygon2D" parent="Paysage/Dallage"]
+color = Color(0.09, 0.19, 0.34, 1)
+polygon = PackedVector2Array(960, 1728, 1088, 1728, 1088, 1916, 960, 1916)
+
+[node name="LisiereEntree" type="Line2D" parent="Paysage/Dallage"]
+points = PackedVector2Array(960, 1728, 1088, 1728, 1088, 1916, 960, 1916)
+width = 8.0
+default_color = Color(0.63, 0.43, 0.23, 1)
+joint_mode = 1
+closed = true
+
+[node name="FilDoreEntree" type="Line2D" parent="Paysage/Dallage"]
+points = PackedVector2Array(972, 1741, 1076, 1741, 1076, 1903, 972, 1903)
+width = 2.4
+default_color = Color(0.9, 0.7, 0.36, 1)
+joint_mode = 1
+closed = true
+
+[node name="Murs" type="Node2D" parent="Paysage"]
+z_index = -12
+
+[node name="FondCommandement" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 571.518, 0, 571.518, 115.32, 0, 115.32)
+color = Color(0.73, 0.68, 0.60, 1)
+polygon = PackedVector2Array(273.538, -46.462, 1297.538, -46.462, 1536, 192, 512, 192)
+
+[node name="ChaperonFondCommandement" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(273.538, -46.462, 1297.538, -46.462, 1297.538, -77.462, 273.538, -77.462)
+
+[node name="RiveFondCommandement" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(273.538, -46.462, 1297.538, -46.462)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="OuestCommandement" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 357.198, 0, 357.198, 96.1, 0, 96.1)
+color = Color(0.59, 0.58, 0.57, 1)
+polygon = PackedVector2Array(313.282, -6.718, 313.282, 633.282, 512, 832, 512, 192)
+
+[node name="ChaperonOuestCommandement" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(313.282, -6.718, 313.282, 633.282, 284.282, 633.282, 284.282, -6.718)
+
+[node name="RiveOuestCommandement" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(313.282, -6.718, 313.282, 633.282)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="CoupeEstCommandement" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 357.198, 0, 357.198, 19.84, 0, 19.84)
+color = Color(0.53, 0.52, 0.55, 1)
+polygon = PackedVector2Array(1494.974, 150.974, 1494.974, 790.974, 1536, 832, 1536, 192)
+
+[node name="ChaperonCoupeEstCommandement" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(1494.974, 150.974, 1494.974, 790.974, 1521.974, 790.974, 1521.974, 150.974)
+
+[node name="RiveCoupeEstCommandement" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1494.974, 150.974, 1494.974, 790.974)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="CoupeCommandementOuest" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 214.319, 0, 214.319, 18.6, 0, 18.6)
+color = Color(0.53, 0.52, 0.55, 1)
+polygon = PackedVector2Array(473.538, 793.538, 857.538, 793.538, 896, 832, 512, 832)
+
+[node name="ChaperonCoupeCommandementOuest" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(473.538, 793.538, 857.538, 793.538, 857.538, 820.538, 473.538, 820.538)
+
+[node name="RiveCoupeCommandementOuest" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(473.538, 793.538, 857.538, 793.538)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="CoupeCommandementEst" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 214.319, 0, 214.319, 18.6, 0, 18.6)
+color = Color(0.53, 0.52, 0.55, 1)
+polygon = PackedVector2Array(1113.538, 793.538, 1497.538, 793.538, 1536, 832, 1152, 832)
+
+[node name="ChaperonCoupeCommandementEst" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(1113.538, 793.538, 1497.538, 793.538, 1497.538, 820.538, 1113.538, 820.538)
+
+[node name="RiveCoupeCommandementEst" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1113.538, 793.538, 1497.538, 793.538)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="FondOuestGarnison" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 214.319, 0, 214.319, 86.18, 0, 86.18)
+color = Color(0.73, 0.68, 0.60, 1)
+polygon = PackedVector2Array(333.795, 781.795, 717.795, 781.795, 896, 960, 512, 960)
+
+[node name="ChaperonFondOuestGarnison" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(333.795, 781.795, 717.795, 781.795, 717.795, 750.795, 333.795, 750.795)
+
+[node name="RiveFondOuestGarnison" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(333.795, 781.795, 717.795, 781.795)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="FondEstGarnison" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 214.319, 0, 214.319, 86.18, 0, 86.18)
+color = Color(0.73, 0.68, 0.60, 1)
+polygon = PackedVector2Array(973.795, 781.795, 1357.795, 781.795, 1536, 960, 1152, 960)
+
+[node name="ChaperonFondEstGarnison" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(973.795, 781.795, 1357.795, 781.795, 1357.795, 750.795, 973.795, 750.795)
+
+[node name="RiveFondEstGarnison" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(973.795, 781.795, 1357.795, 781.795)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="OuestNordGarnison" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 71.44, 0, 71.44, 90.52, 0, 90.52)
+color = Color(0.59, 0.58, 0.57, 1)
+polygon = PackedVector2Array(324.821, 772.821, 324.821, 900.821, 512, 1088, 512, 960)
+
+[node name="ChaperonOuestNordGarnison" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(324.821, 772.821, 324.821, 900.821, 295.821, 900.821, 295.821, 772.821)
+
+[node name="RiveOuestNordGarnison" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(324.821, 772.821, 324.821, 900.821)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="OuestSudGarnison" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 35.72, 0, 35.72, 32.24, 0, 32.24)
+color = Color(0.59, 0.58, 0.57, 1)
+polygon = PackedVector2Array(445.333, 1405.333, 445.333, 1469.333, 512, 1536, 512, 1472)
+
+[node name="ChaperonOuestSudGarnison" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(445.333, 1405.333, 445.333, 1469.333, 416.333, 1469.333, 416.333, 1405.333)
+
+[node name="RiveOuestSudGarnison" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(445.333, 1405.333, 445.333, 1469.333)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="CoupeEstNordGarnison" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 71.44, 0, 71.44, 19.84, 0, 19.84)
+color = Color(0.53, 0.52, 0.55, 1)
+polygon = PackedVector2Array(1494.974, 918.974, 1494.974, 1046.974, 1536, 1088, 1536, 960)
+
+[node name="ChaperonCoupeEstNordGarnison" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(1494.974, 918.974, 1494.974, 1046.974, 1521.974, 1046.974, 1521.974, 918.974)
+
+[node name="RiveCoupeEstNordGarnison" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1494.974, 918.974, 1494.974, 1046.974)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="CoupeEstSudGarnison" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 35.72, 0, 35.72, 19.84, 0, 19.84)
+color = Color(0.53, 0.52, 0.55, 1)
+polygon = PackedVector2Array(1494.974, 1430.974, 1494.974, 1494.974, 1536, 1536, 1536, 1472)
+
+[node name="ChaperonCoupeEstSudGarnison" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(1494.974, 1430.974, 1494.974, 1494.974, 1521.974, 1494.974, 1521.974, 1430.974)
+
+[node name="RiveCoupeEstSudGarnison" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1494.974, 1430.974, 1494.974, 1494.974)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="CoupeGarnisonOuest" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 214.319, 0, 214.319, 18.6, 0, 18.6)
+color = Color(0.53, 0.52, 0.55, 1)
+polygon = PackedVector2Array(473.538, 1497.538, 857.538, 1497.538, 896, 1536, 512, 1536)
+
+[node name="ChaperonCoupeGarnisonOuest" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(473.538, 1497.538, 857.538, 1497.538, 857.538, 1524.538, 473.538, 1524.538)
+
+[node name="RiveCoupeGarnisonOuest" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(473.538, 1497.538, 857.538, 1497.538)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="CoupeGarnisonEst" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 214.319, 0, 214.319, 18.6, 0, 18.6)
+color = Color(0.53, 0.52, 0.55, 1)
+polygon = PackedVector2Array(1113.538, 1497.538, 1497.538, 1497.538, 1536, 1536, 1152, 1536)
+
+[node name="ChaperonCoupeGarnisonEst" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(1113.538, 1497.538, 1497.538, 1497.538, 1497.538, 1524.538, 1113.538, 1524.538)
+
+[node name="RiveCoupeGarnisonEst" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1113.538, 1497.538, 1497.538, 1497.538)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="FondOuestVestibule" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 107.16, 0, 107.16, 86.18, 0, 86.18)
+color = Color(0.73, 0.68, 0.60, 1)
+polygon = PackedVector2Array(525.795, 1485.795, 717.795, 1485.795, 896, 1664, 704, 1664)
+
+[node name="ChaperonFondOuestVestibule" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(525.795, 1485.795, 717.795, 1485.795, 717.795, 1454.795, 525.795, 1454.795)
+
+[node name="RiveFondOuestVestibule" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(525.795, 1485.795, 717.795, 1485.795)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="FondEstVestibule" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 107.16, 0, 107.16, 86.18, 0, 86.18)
+color = Color(0.73, 0.68, 0.60, 1)
+polygon = PackedVector2Array(973.795, 1485.795, 1165.795, 1485.795, 1344, 1664, 1152, 1664)
+
+[node name="ChaperonFondEstVestibule" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(973.795, 1485.795, 1165.795, 1485.795, 1165.795, 1454.795, 973.795, 1454.795)
+
+[node name="RiveFondEstVestibule" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(973.795, 1485.795, 1165.795, 1485.795)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="OuestVestibule" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 142.879, 0, 142.879, 96.1, 0, 96.1)
+color = Color(0.59, 0.58, 0.57, 1)
+polygon = PackedVector2Array(505.282, 1465.282, 505.282, 1721.282, 704, 1920, 704, 1664)
+
+[node name="ChaperonOuestVestibule" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(505.282, 1465.282, 505.282, 1721.282, 476.282, 1721.282, 476.282, 1465.282)
+
+[node name="RiveOuestVestibule" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(505.282, 1465.282, 505.282, 1721.282)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="CoupeEstVestibule" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 142.879, 0, 142.879, 19.84, 0, 19.84)
+color = Color(0.53, 0.52, 0.55, 1)
+polygon = PackedVector2Array(1302.974, 1622.974, 1302.974, 1878.974, 1344, 1920, 1344, 1664)
+
+[node name="ChaperonCoupeEstVestibule" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(1302.974, 1622.974, 1302.974, 1878.974, 1329.974, 1878.974, 1329.974, 1622.974)
+
+[node name="RiveCoupeEstVestibule" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1302.974, 1622.974, 1302.974, 1878.974)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="CoupeVestibuleOuest" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 142.879, 0, 142.879, 18.6, 0, 18.6)
+color = Color(0.53, 0.52, 0.55, 1)
+polygon = PackedVector2Array(665.538, 1881.538, 921.538, 1881.538, 960, 1920, 704, 1920)
+
+[node name="ChaperonCoupeVestibuleOuest" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(665.538, 1881.538, 921.538, 1881.538, 921.538, 1908.538, 665.538, 1908.538)
+
+[node name="RiveCoupeVestibuleOuest" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(665.538, 1881.538, 921.538, 1881.538)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="CoupeVestibuleEst" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 142.879, 0, 142.879, 18.6, 0, 18.6)
+color = Color(0.53, 0.52, 0.55, 1)
+polygon = PackedVector2Array(1049.538, 1881.538, 1305.538, 1881.538, 1344, 1920, 1088, 1920)
+
+[node name="ChaperonCoupeVestibuleEst" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(1049.538, 1881.538, 1305.538, 1881.538, 1305.538, 1908.538, 1049.538, 1908.538)
+
+[node name="RiveCoupeVestibuleEst" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1049.538, 1881.538, 1305.538, 1881.538)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="GeoleFondOuest" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 142.879, 0, 142.879, 73.16, 0, 73.16)
+color = Color(0.73, 0.68, 0.60, 1)
+polygon = PackedVector2Array(104.718, 936.718, 360.718, 936.718, 512, 1088, 256, 1088)
+
+[node name="ChaperonGeoleFondOuest" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(104.718, 936.718, 360.718, 936.718, 360.718, 908.718, 104.718, 908.718)
+
+[node name="RiveGeoleFondOuest" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(104.718, 936.718, 360.718, 936.718)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="GeoleJoueOuest" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 214.319, 0, 214.319, 73.16, 0, 73.16)
+color = Color(0.59, 0.58, 0.57, 1)
+polygon = PackedVector2Array(104.718, 936.718, 104.718, 1320.718, 256, 1472, 256, 1088)
+
+[node name="ChaperonGeoleJoueOuest" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(104.718, 936.718, 104.718, 1320.718, 78.718, 1320.718, 78.718, 936.718)
+
+[node name="RiveGeoleJoueOuest" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(104.718, 936.718, 104.718, 1320.718)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="GeoleCoupeOuest" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 142.879, 0, 142.879, 19.84, 0, 19.84)
+color = Color(0.53, 0.52, 0.55, 1)
+polygon = PackedVector2Array(214.974, 1430.974, 470.974, 1430.974, 512, 1472, 256, 1472)
+
+[node name="ChaperonGeoleCoupeOuest" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(214.974, 1430.974, 470.974, 1430.974, 470.974, 1456.974, 214.974, 1456.974)
+
+[node name="RiveGeoleCoupeOuest" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(214.974, 1430.974, 470.974, 1430.974)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="TraverseOuest1" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(486.359, 1062.359, 486.359, 1446.359)
+width = 7.0
+default_color = Color(0.24, 0.30, 0.36, 1)
+joint_mode = 1
+
+[node name="TraverseOuest2" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(378.667, 954.667, 378.667, 1338.667)
+width = 7.0
+default_color = Color(0.24, 0.30, 0.36, 1)
+joint_mode = 1
+
+[node name="BarreauOuest1" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(512, 1098, 364.564, 950.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauOuest2" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(512, 1127, 364.564, 979.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauOuest3" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(512, 1156, 364.564, 1008.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauOuest4" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(512, 1185, 364.564, 1037.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauOuest5" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(512, 1214, 364.564, 1066.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauOuest6" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(512, 1243, 364.564, 1095.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauOuest7" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(512, 1272, 364.564, 1124.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauOuest8" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(512, 1301, 364.564, 1153.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauOuest9" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(512, 1330, 364.564, 1182.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauOuest10" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(512, 1359, 364.564, 1211.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauOuest11" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(512, 1388, 364.564, 1240.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauOuest12" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(512, 1417, 364.564, 1269.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauOuest13" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(512, 1446, 364.564, 1298.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="GeoleFondEst" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 142.879, 0, 142.879, 73.16, 0, 73.16)
+color = Color(0.73, 0.68, 0.60, 1)
+polygon = PackedVector2Array(1384.718, 936.718, 1640.718, 936.718, 1792, 1088, 1536, 1088)
+
+[node name="ChaperonGeoleFondEst" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(1384.718, 936.718, 1640.718, 936.718, 1640.718, 908.718, 1384.718, 908.718)
+
+[node name="RiveGeoleFondEst" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1384.718, 936.718, 1640.718, 936.718)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="GeoleJoueEst" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 214.319, 0, 214.319, 73.16, 0, 73.16)
+color = Color(0.59, 0.58, 0.57, 1)
+polygon = PackedVector2Array(1384.718, 936.718, 1384.718, 1320.718, 1536, 1472, 1536, 1088)
+
+[node name="ChaperonGeoleJoueEst" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(1384.718, 936.718, 1384.718, 1320.718, 1358.718, 1320.718, 1358.718, 936.718)
+
+[node name="RiveGeoleJoueEst" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1384.718, 936.718, 1384.718, 1320.718)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="GeoleCoupeEst" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 142.879, 0, 142.879, 19.84, 0, 19.84)
+color = Color(0.53, 0.52, 0.55, 1)
+polygon = PackedVector2Array(1494.974, 1430.974, 1750.974, 1430.974, 1792, 1472, 1536, 1472)
+
+[node name="ChaperonGeoleCoupeEst" type="Polygon2D" parent="Paysage/Murs"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.54, 0.54)
+color = Color(0.83, 0.786, 0.7, 1)
+polygon = PackedVector2Array(1494.974, 1430.974, 1750.974, 1430.974, 1750.974, 1456.974, 1494.974, 1456.974)
+
+[node name="RiveGeoleCoupeEst" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1494.974, 1430.974, 1750.974, 1430.974)
+width = 3.5
+default_color = Color(0.94, 0.83, 0.66, 1)
+joint_mode = 1
+
+[node name="TraverseEst1" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1510.359, 1062.359, 1510.359, 1446.359)
+width = 7.0
+default_color = Color(0.24, 0.30, 0.36, 1)
+joint_mode = 1
+
+[node name="TraverseEst2" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1402.667, 954.667, 1402.667, 1338.667)
+width = 7.0
+default_color = Color(0.24, 0.30, 0.36, 1)
+joint_mode = 1
+
+[node name="BarreauEst1" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1536, 1098, 1388.564, 950.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauEst2" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1536, 1127, 1388.564, 979.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauEst3" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1536, 1156, 1388.564, 1008.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauEst4" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1536, 1185, 1388.564, 1037.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauEst5" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1536, 1214, 1388.564, 1066.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauEst6" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1536, 1243, 1388.564, 1095.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauEst7" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1536, 1272, 1388.564, 1124.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauEst8" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1536, 1301, 1388.564, 1153.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauEst9" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1536, 1330, 1388.564, 1182.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauEst10" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1536, 1359, 1388.564, 1211.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauEst11" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1536, 1388, 1388.564, 1240.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauEst12" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1536, 1417, 1388.564, 1269.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="BarreauEst13" type="Line2D" parent="Paysage/Murs"]
+points = PackedVector2Array(1536, 1446, 1388.564, 1298.564)
+width = 6.0
+default_color = Color(0.315, 0.386, 0.45, 1)
+joint_mode = 1
+
+[node name="GrilleDesOfficiers" type="Node2D" parent="Paysage"]
+z_as_relative = false
+z_index = 251
+
+[node name="Barreau1" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(908, 843, 722.103, 657.103)
+width = 7.0
+default_color = Color(0.20, 0.30, 0.41, 1)
+joint_mode = 1
+
+[node name="Barreau2" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(929, 843, 743.103, 657.103)
+width = 7.0
+default_color = Color(0.20, 0.30, 0.41, 1)
+joint_mode = 1
+
+[node name="Barreau3" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(950, 843, 764.103, 657.103)
+width = 7.0
+default_color = Color(0.20, 0.30, 0.41, 1)
+joint_mode = 1
+
+[node name="Barreau4" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(971, 843, 785.103, 657.103)
+width = 7.0
+default_color = Color(0.20, 0.30, 0.41, 1)
+joint_mode = 1
+
+[node name="Barreau5" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(992, 843, 806.103, 657.103)
+width = 7.0
+default_color = Color(0.20, 0.30, 0.41, 1)
+joint_mode = 1
+
+[node name="Barreau6" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(1013, 843, 827.103, 657.103)
+width = 7.0
+default_color = Color(0.20, 0.30, 0.41, 1)
+joint_mode = 1
+
+[node name="Barreau7" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(1034, 843, 848.103, 657.103)
+width = 7.0
+default_color = Color(0.20, 0.30, 0.41, 1)
+joint_mode = 1
+
+[node name="Barreau8" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(1055, 843, 869.103, 657.103)
+width = 7.0
+default_color = Color(0.20, 0.30, 0.41, 1)
+joint_mode = 1
+
+[node name="Barreau9" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(1076, 843, 890.103, 657.103)
+width = 7.0
+default_color = Color(0.20, 0.30, 0.41, 1)
+joint_mode = 1
+
+[node name="Barreau10" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(1097, 843, 911.103, 657.103)
+width = 7.0
+default_color = Color(0.20, 0.30, 0.41, 1)
+joint_mode = 1
+
+[node name="Barreau11" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(1118, 843, 932.103, 657.103)
+width = 7.0
+default_color = Color(0.20, 0.30, 0.41, 1)
+joint_mode = 1
+
+[node name="Barreau12" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(1139, 843, 953.103, 657.103)
+width = 7.0
+default_color = Color(0.20, 0.30, 0.41, 1)
+joint_mode = 1
+
+[node name="Traverse1" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(868.949, 810.949, 1113.949, 810.949)
+width = 9.0
+default_color = Color(0.285, 0.39, 0.495, 1)
+joint_mode = 1
+
+[node name="Traverse2" type="Line2D" parent="Paysage/GrilleDesOfficiers"]
+points = PackedVector2Array(770.231, 712.231, 1015.231, 712.231)
+width = 9.0
+default_color = Color(0.285, 0.39, 0.495, 1)
+joint_mode = 1
+
+[node name="PorteDesOfficiers" type="Node2D" parent="Paysage"]
+z_as_relative = false
+z_index = 252
+
+[node name="PileOuest" type="Polygon2D" parent="Paysage/PorteDesOfficiers"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 22.325, 0, 22.325, 107.26, 0, 107.26)
+color = Color(0.84, 0.75, 0.63, 1)
+polygon = PackedVector2Array(634.205, 621.205, 674.205, 621.205, 896, 843, 856, 843)
+
+[node name="PileEst" type="Polygon2D" parent="Paysage/PorteDesOfficiers"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 22.325, 0, 22.325, 107.26, 0, 107.26)
+color = Color(0.84, 0.75, 0.63, 1)
+polygon = PackedVector2Array(930.205, 621.205, 970.205, 621.205, 1192, 843, 1152, 843)
+
+[node name="Linteau" type="Polygon2D" parent="Paysage/PorteDesOfficiers"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 187.529, 0, 187.529, 18.6, 0, 18.6)
+color = Color(0.84, 0.75, 0.63, 1)
+polygon = PackedVector2Array(634.205, 621.205, 970.205, 621.205, 1008.667, 659.667, 672.667, 659.667)
+
+[node name="Dessus" type="Polygon2D" parent="Paysage/PorteDesOfficiers"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.61, 0.61)
+color = Color(0.945, 0.87, 0.759, 1)
+polygon = PackedVector2Array(629.205, 621.205, 975.205, 621.205, 975.205, 575.205, 629.205, 575.205)
+
+[node name="PorteDuVestibule" type="Node2D" parent="Paysage"]
+z_as_relative = false
+z_index = 385
+
+[node name="PileOuest" type="Polygon2D" parent="Paysage/PorteDuVestibule"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 22.325, 0, 22.325, 91.14, 0, 91.14)
+color = Color(0.84, 0.75, 0.63, 1)
+polygon = PackedVector2Array(731.538, 1743.538, 771.538, 1743.538, 960, 1932, 920, 1932)
+
+[node name="PileEst" type="Polygon2D" parent="Paysage/PorteDuVestibule"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 22.325, 0, 22.325, 91.14, 0, 91.14)
+color = Color(0.84, 0.75, 0.63, 1)
+polygon = PackedVector2Array(899.538, 1743.538, 939.538, 1743.538, 1128, 1932, 1088, 1932)
+
+[node name="Linteau" type="Polygon2D" parent="Paysage/PorteDuVestibule"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+uv = PackedVector2Array(0, 0, 116.089, 0, 116.089, 18.6, 0, 18.6)
+color = Color(0.84, 0.75, 0.63, 1)
+polygon = PackedVector2Array(731.538, 1743.538, 939.538, 1743.538, 978, 1782, 770, 1782)
+
+[node name="Dessus" type="Polygon2D" parent="Paysage/PorteDuVestibule"]
+texture_repeat = 2
+texture = ExtResource("Paves")
+texture_scale = Vector2(0.61, 0.61)
+color = Color(0.945, 0.87, 0.759, 1)
+polygon = PackedVector2Array(726.538, 1743.538, 944.538, 1743.538, 944.538, 1697.538, 726.538, 1697.538)
+
+[node name="TableDeCartes" type="Sprite2D" parent="Paysage"]
+position = Vector2(1090, 404)
+scale = Vector2(0.54, 0.54)
+texture = ExtResource("Bureau")
+offset = Vector2(-34, -174)
+
+[node name="RatelierEst" type="Sprite2D" parent="Paysage"]
+position = Vector2(1474, 1114)
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("Ratelier")
+offset = Vector2(0, -203)
+
+[node name="RatelierOuest" type="Sprite2D" parent="Paysage"]
+position = Vector2(602, 1298)
+scale = Vector2(0.37, 0.37)
+texture = ExtResource("Ratelier")
+offset = Vector2(0, -203)
+flip_h = true
+
+[node name="DepotDuVestibule" type="Sprite2D" parent="Paysage"]
+position = Vector2(1265, 1863)
+scale = Vector2(0.47, 0.47)
+texture = ExtResource("Provisions")
+offset = Vector2(-35, -145)
+
+[node name="DepotCellules" type="Sprite2D" parent="Paysage"]
+position = Vector2(356, 1394)
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("Provisions")
+offset = Vector2(-10, -145)
+
+[node name="EtendardOuest" type="Sprite2D" parent="Paysage"]
+position = Vector2(827, 205)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("Banniere")
+offset = Vector2(0, -275)
+
+[node name="EtendardEst" type="Sprite2D" parent="Paysage"]
+position = Vector2(1358, 205)
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("Banniere")
+offset = Vector2(0, -275)
+
+[node name="Lanterne1" type="Sprite2D" parent="Paysage"]
+position = Vector2(935, 1618)
+scale = Vector2(0.58, 0.58)
+texture = ExtResource("Lanterne")
+offset = Vector2(0, -53)
+
+[node name="Lanterne2" type="Sprite2D" parent="Paysage"]
+position = Vector2(1121, 1618)
+scale = Vector2(0.58, 0.58)
+texture = ExtResource("Lanterne")
+offset = Vector2(0, -53)
+
+[node name="Lanterne3" type="Sprite2D" parent="Paysage"]
+position = Vector2(866, 846)
+scale = Vector2(0.58, 0.58)
+texture = ExtResource("Lanterne")
+offset = Vector2(0, -53)
+
+[node name="Lanterne4" type="Sprite2D" parent="Paysage"]
+position = Vector2(1207, 844)
+scale = Vector2(0.58, 0.58)
+texture = ExtResource("Lanterne")
+offset = Vector2(0, -53)
+
+[node name="Lanterne5" type="Sprite2D" parent="Paysage"]
+position = Vector2(646, 363)
+scale = Vector2(0.58, 0.58)
+texture = ExtResource("Lanterne")
+offset = Vector2(0, -53)
+
+[node name="Lanterne6" type="Sprite2D" parent="Paysage"]
+position = Vector2(1422, 413)
+scale = Vector2(0.58, 0.58)
+texture = ExtResource("Lanterne")
+offset = Vector2(0, -53)
+
+[node name="GardeOuest" parent="Rencontres" instance=ExtResource("Ennemi")]
+position = Vector2(864, 1248)
+rayon_patrouille = 36.0
+nom = "Garde de la Marine"
+pv_max = 73
+degats_attaque = 9
+portee_attaque = 2
+quetes_a_progresser = Array[String]([])
+mob_id = 3
+groupe = "garnison_morgan"
+niveau_personnalise = 6
+texture_personnalisee = ExtResource("Garde")
+
+[node name="GardeEst" parent="Rencontres" instance=ExtResource("Ennemi")]
+position = Vector2(1184, 1248)
+rayon_patrouille = 36.0
+nom = "Garde de la Marine"
+pv_max = 73
+degats_attaque = 9
+portee_attaque = 2
+quetes_a_progresser = Array[String]([])
+mob_id = 3
+groupe = "garnison_morgan"
+niveau_personnalise = 6
+texture_personnalisee = ExtResource("Garde")
+
+[node name="CapitaineMorgan" parent="Rencontres" instance=ExtResource("Ennemi")]
+position = Vector2(1056, 544)
+rayon_patrouille = 0.0
+nom = "Capitaine Morgan"
+pv_max = 230
+degats_attaque = 17
+portee_attaque = 2
+quetes_a_progresser = Array[String](["shells_morgan"])
+mob_id = 4
+groupe = "morgan"
+niveau_personnalise = 12
+texture_personnalisee = ExtResource("Morgan")

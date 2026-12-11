@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/loguetown/interieurs/atelier.tscn" id="Atelier"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/interieurs/etablis.png" id="Etablis"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pnj/malo.png" id="Marchand"]
+
+[sub_resource type="AtlasTexture" id="Etabli"]
+atlas = ExtResource("Etablis")
+region = Rect2(793, 2, 384, 385)
+filter_clip = true
+
+[node name="AtelierMusicienLoguetown" instance=ExtResource("Atelier")]
+profession_id = 17
+enseigne = "Atelier du musicien"
+retour = &"Musicien"
+etabli = SubResource("Etabli")
+marchand = "Félix, luthier"
+portrait_marchand = ExtResource("Marchand")
+couleur_tapis = Color(0.4314, 0.2863, 0.4118, 1)

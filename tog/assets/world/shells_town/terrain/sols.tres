@@ -1,0 +1,25 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/terrain/sols.png" id="atlas"]
+
+[sub_resource type="TileSetAtlasSource" id="SolsShellsTown"]
+texture = ExtResource("atlas")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/custom_data_0 = "Pavés du port"
+1:0/0 = 0
+1:0/0/custom_data_0 = "Terre de l’esplanade"
+2:0/0 = 0
+2:0/0/custom_data_0 = "Herbe côtière"
+0:1/0 = 0
+0:1/0/custom_data_0 = "Blé"
+1:1/0 = 0
+1:1/0/custom_data_0 = "Chemin sec"
+2:1/0 = 0
+2:1/0/custom_data_0 = "Mer"
+
+[resource]
+tile_size = Vector2i(64, 64)
+custom_data_layer_0/name = "materiau"
+custom_data_layer_0/type = 4
+sources/0 = SubResource("SolsShellsTown")

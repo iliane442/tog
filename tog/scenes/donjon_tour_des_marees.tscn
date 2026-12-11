@@ -1,0 +1,189 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/shells_town/marine/escalier.png" id="Escalier"]
+[ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
+[ext_resource type="Script" path="res://scripts/world/donjon_arlong.gd" id="Donjon"]
+[ext_resource type="Script" path="res://scripts/world/terrain_donjon_arlong.gd" id="Terrain"]
+[ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
+[ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
+[ext_resource type="PackedScene" path="res://assets/world/cocoyashi/arlong_park/grille_marees.tscn" id="Grille"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/tuiles/calcaire.png" id="Calcaire"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/manoir/porte.png" id="Porte"]
+[ext_resource type="Texture2D" path="res://assets/world/cocoyashi/arlong_park/brasero_vigie.png" id="Brasero"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ennemis/goon_pirate.png" id="Garde"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ennemis/moussaillon.png" id="Moussaillon"]
+[ext_resource type="Texture2D" path="res://assets/world/syrup_village/tuiles/paves.png" id="Dalles"]
+
+[sub_resource type="Gradient" id="GradientDonjon"]
+offsets = PackedFloat32Array(0, 0.58, 1)
+colors = PackedColorArray(0.16, 0.26, 0.34, 1, 0.09, 0.155, 0.21, 1, 0.035, 0.065, 0.10, 1)
+
+[sub_resource type="GradientTexture2D" id="FondDonjon"]
+gradient = SubResource("GradientDonjon")
+fill = 1
+fill_from = Vector2(0.42, 0.45)
+fill_to = Vector2(1, 0.82)
+
+[node name="DonjonTourDesMarees" instance=ExtResource("Zone")]
+script = ExtResource("Donjon")
+renouveler_rencontres = false
+seuil = Rect2i(9, 12, 4, 1)
+gardes_de_grille = Array[NodePath]([NodePath("Rencontres/SentinelleDeLaVigie"), NodePath("Rencontres/GardeDesVannes")])
+message_ouverture = "La vigie est vaincue. La grille de l’escalier s’ouvre."
+
+[node name="TerrainZone" parent="." index="0"]
+script = ExtResource("Terrain")
+souterrain = true
+dallage = ExtResource("Dalles")
+maconnerie = ExtResource("Calcaire")
+fond_arene = SubResource("FondDonjon")
+parquet = false
+teinte_tapis = Color(0.12, 0.29, 0.32, 1)
+tapis = Array[Rect2]([Rect2(656, 478, 96, 238), Rect2(647, 1290, 114, 148)])
+emprises_decors = Array[Rect2i]([Rect2i(5, 14, 1, 1), Rect2i(16, 14, 1, 1)])
+plan = PackedStringArray(
+	"######################",
+	"######################",
+	"######################",
+	"#####============#####",
+	"#####============#####",
+	"#####============#####",
+	"#####============#####",
+	"#####============#####",
+	"#####============#####",
+	"#####============#####",
+	"#####============#####",
+	"#########====#########",
+	"#########====#########",
+	"#########====#########",
+	"####==============####",
+	"####==============####",
+	"####====~~~~~~====####",
+	"####====~~~~~~====####",
+	"####==============####",
+	"####==============####",
+	"########======########",
+	"########======########",
+	"########======########",
+	"########======########",
+	"######################"
+)
+
+[node name="player" parent="." index="5"]
+position = Vector2(736, 1408)
+
+[node name="Titre" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="0"]
+text = "Pagode d’Arlong · Galerie des vannes"
+
+[node name="Carte" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="1"]
+stretch_mode = 5
+reperes = Dictionary[Vector2, String]({
+Vector2(736, 1484.8): "Sortie vers Arlong Park",
+Vector2(704, 1216): "Galerie des vannes",
+Vector2(704, 800): "Grille de l’escalier",
+Vector2(736, 416): "Escalier de la pagode"
+})
+
+[node name="DepuisArlongPark" type="Marker2D" parent="Arrivees"]
+position = Vector2(736, 1408)
+
+[node name="DepuisSalleDesCartes" type="Marker2D" parent="Arrivees"]
+position = Vector2(736, 544)
+
+[node name="RetourArlongPark" type="Area2D" parent="."]
+position = Vector2(736, 1484.8)
+collision_layer = 0
+monitoring = false
+monitorable = false
+script = ExtResource("Passage")
+destination = "res://scenes/arlong_park.tscn"
+arrivee = &"DepuisTourDesMarees"
+zone_clic = Rect2(-88, -122, 176, 150)
+
+[node name="Etiquette" type="Label" parent="RetourArlongPark"]
+z_index = 0
+offset_left = -155.0
+offset_top = -93.0
+offset_right = 155.0
+offset_bottom = -58.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.73, 1)
+theme_override_colors/font_outline_color = Color(0.10, 0.09, 0.10, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 19
+text = "Revenir à Arlong Park"
+horizontal_alignment = 1
+
+[node name="PorteDeSortie" type="Sprite2D" parent="Paysage"]
+position = Vector2(736, 1484.8)
+scale = Vector2(0.88, 0.88)
+texture = ExtResource("Porte")
+offset = Vector2(0, -81.5)
+metadata/toit = true
+
+[node name="MonterALaSalleDesCartes" type="Area2D" parent="."]
+position = Vector2(736, 432)
+collision_layer = 0
+monitoring = false
+monitorable = false
+script = ExtResource("Passage")
+destination = "res://scenes/salle_cartes_nami.tscn"
+arrivee = &"DepuisLaPagode"
+zone_clic = Rect2(-104, -154, 208, 184)
+
+[node name="Etiquette" type="Label" parent="MonterALaSalleDesCartes"]
+mouse_filter = 2
+text = "Monter à la salle des cartes"
+
+[node name="EscalierDeLaPagode" type="Sprite2D" parent="Paysage"]
+position = Vector2(736, 432)
+scale = Vector2(0.39, 0.39)
+texture = ExtResource("Escalier")
+offset = Vector2(0, -184)
+metadata/toit = true
+
+[node name="Grille" parent="Paysage" instance=ExtResource("Grille")]
+position = Vector2(576, 796.8)
+z_index = 184
+
+[node name="BraseroGalerieOuest" type="Sprite2D" parent="Paysage"]
+position = Vector2(352, 928)
+scale = Vector2(0.67, 0.67)
+texture = ExtResource("Brasero")
+offset = Vector2(0, -54)
+
+[node name="BraseroGalerieEst" type="Sprite2D" parent="Paysage"]
+position = Vector2(1056, 928)
+scale = Vector2(0.67, 0.67)
+texture = ExtResource("Brasero")
+offset = Vector2(0, -54)
+
+[node name="SentinelleDeLaVigie" parent="Rencontres" instance=ExtResource("Ennemi")]
+position = Vector2(416, 1056)
+nom = "Sentinelle de la vigie"
+pv_max = 155
+degats_attaque = 16
+portee_attaque = 2
+pm_max = 3
+mob_id = 0
+quetes_a_progresser = Array[String]([])
+niveau_personnalise = 19
+groupe = "vigie_des_marees"
+rayon_patrouille = 0.0
+texture_personnalisee = ExtResource("Garde")
+attaques_par_tour = 2
+
+[node name="GardeDesVannes" parent="Rencontres" instance=ExtResource("Ennemi")]
+position = Vector2(992, 1056)
+nom = "Garde des vannes"
+pv_max = 145
+degats_attaque = 15
+portee_attaque = 2
+pm_max = 3
+mob_id = 0
+quetes_a_progresser = Array[String]([])
+niveau_personnalise = 19
+groupe = "vigie_des_marees"
+rayon_patrouille = 0.0
+texture_personnalisee = ExtResource("Moussaillon")
+attaques_par_tour = 2

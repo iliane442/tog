@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/loguetown/interieurs/atelier.tscn" id="Atelier"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/interieurs/etablis.png" id="Etablis"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pnj/nils.png" id="Marchand"]
+
+[sub_resource type="AtlasTexture" id="Etabli"]
+atlas = ExtResource("Etablis")
+region = Rect2(1587, 6, 395, 374)
+filter_clip = true
+
+[node name="AtelierCharpentierLoguetown" instance=ExtResource("Atelier")]
+profession_id = 9
+enseigne = "Chantier du charpentier"
+retour = &"Charpentier"
+etabli = SubResource("Etabli")
+marchand = "Jonas, charpentier"
+portrait_marchand = ExtResource("Marchand")
+couleur_tapis = Color(0.4196, 0.3490, 0.2275, 1)

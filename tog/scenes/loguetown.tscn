@@ -1,29 +1,33 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/volumes/entrepot_du_bassin_v2.tres" id="EntrepotDuBassin"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/volumes/maison_de_carrefour_v2.tres" id="MaisonDeCarrefour"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/volumes/immeuble_a_arcades_v2.tres" id="ImmeubleAArcades"]
+[ext_resource type="Script" path="res://scripts/world/loguetown.gd" id="Projection"]
+[ext_resource type="Script" path="res://scripts/world/terrain_loguetown.gd" id="TerrainLoguetown"]
+[ext_resource type="PackedScene" path="res://assets/world/loguetown/ville_loguetown.tscn" id="Ville"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/sols/paves_de_rue.png" id="PavesCombat"]
+[ext_resource type="PackedScene" path="res://assets/world/loguetown/grand_place.tscn" id="GrandPlace"]
+[ext_resource type="PackedScene" path="res://assets/world/loguetown/quartiers.tscn" id="Quartiers"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/etal_des_cartes.png" id="EtalCartes"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/echafaud_de_roger.png" id="Echafaud"]
+[ext_resource type="Texture2D" path="res://assets/world/loguetown/stele_de_la_place.png" id="Stele"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_coco.tscn" id="FerryCoco"]
-[ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_reverse.tscn" id="FerryReverse"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="PNJ"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="Recolte"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-medium-house-v0.png" id="MaisonMoyenne"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-small-house-v0.png" id="PetiteMaison"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-large-house-v0.png" id="GrandeMaison"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-batiments-v1-cottage-ocre-market-stall-v0.png" id="Etal"]
+[ext_resource type="Texture2D" path="res://assets/world/orange_town/isometrique/decors/etal.png" id="Etal"]
 [ext_resource type="Texture2D" path="res://assets/world/orange_town/puits.png" id="Puits"]
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/lanterne_de_quai.png" id="Lanterne"]
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/borne_amarrage.png" id="Borne"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/barque_de_peche.png" id="Barque"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/bourg_port/cabane_de_peche.png" id="Cabane"]
+[ext_resource type="Texture2D" path="res://assets/world/iso-v1-batiments-ville-lvneel-cabane-pecheur-porte-gauche.webp" id="Cabane"]
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/ruines_mine/colonne_brisee.png" id="Colonne"]
-[ext_resource type="Texture2D" path="res://assets/world/kit_cartes/ruines_mine/monument_a_l_ancre.png" id="Monument"]
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/nature/chene_ancien.png" id="Chene"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-panneau-bois.png" id="Panneau"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-caisses-empilees.png" id="Caisses"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-coffre-de-marin.png" id="Coffre"]
 [ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-tonneaux.png" id="Tonneaux"]
-[ext_resource type="Texture2D" path="res://assets/world/world-pixellab-decors-v1-tempere-statue-de-place.png" id="Statue"]
-[ext_resource type="Texture2D" path="res://assets/world/world-ship-sloop-v1.png" id="Sloop"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/tashigi.png" id="sprite_ile_tashigi"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/pelagie.png" id="sprite_ile_pelagie"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/ipponmatsu.png" id="sprite_ile_ipponmatsu"]
@@ -36,52 +40,109 @@
 radius = 47.0
 
 [node name="Loguetown" instance=ExtResource("Zone")]
+script = ExtResource("Projection")
+mouillage_chaloupe = Vector2(1456, 2406)
+quai_chaloupe = Vector2(1440, 2336)
+revenir_au_quai_hors_sol = true
 
 [node name="TerrainZone" parent="." index="0"]
+script = ExtResource("TerrainLoguetown")
+origine_case = Vector2i(-27, -28)
 plan = PackedStringArray(
-	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-	"~~;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;~~",
-	"~~;;;;;;;;;;;;;;;;==========;;;;;;;;;;;;;;;;;;~~",
-	"~~;;,,,,,,,,,,,,,,==========,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,==========,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,==========,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,==========,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,==========,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,==========,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,::,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,::,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,::,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,:::::::::::::::::::::::::,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,::,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,::,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,================,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,================,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,================,,,,,,,,,,,,,;;~~",
-	"~~;;,::::::::::================:::::::::::::;;~~",
-	"~~;;,,,,,,,,,,,================,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,================,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,::,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,::,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,::,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,===========,,,::,,,,,,,,===========,;;~~",
-	"~~;;,,,,===========,,,::,,,,,,,,===========,;;~~",
-	"~~;;,,,,===========,,,::,,,,,,,,===========,;;~~",
-	"~~;;,,,,===========,,,::,,,,,,,,===========,;;~~",
-	"~~;;,,,,===========,,,::,,,,,,,,===========,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,::,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,::,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;,,===================================,,,;;~~",
-	"~~;;,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,;;~~",
-	"~~;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;~~",
-	"~~;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;~~",
-	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~#####rr#####~~~~~~~~~####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~####vccctrrrtvvv#########ctrr####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~###tvvvvccctrrrtvvvvcctrccccccrrrtvv####~~~~~~~######~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~##ctrtvvvvccctrrrtvvvvcctrccccccrrrtvvvvvv#######ccccct##~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~##ccccccvvvvccctrrrttttttttrccccccrrrtttccccccrrtccccccctrt#~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~##cccccccccccccccrrrrrrrrrrrrrrrrrrrrrrrrrccccccrrtccccccctrtc#~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~#ttttccccccttttcccrrrrrrrrrrrrrrrrrrrrrrrrrccccccrrtttttttttrttt###~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~##rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr##~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~#rrrrrrrrrrrrrrrrrrrrrrrrttttttttrttpppppppppppprrrrrrrrrrrrrrrrrrrrrrrr##~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~#rrrrrrrrrrrrrrrrrrrrtrrrtccccccccccpppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrr#~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~#ctrtttttttttrtttttttttrrrtccccccccccpppppppppppptttrrrtttttttcccccttttttrrr#~~~~~~~~~~~~~~",
+	"~~~~~~~~~~#ctrtccvvvvctrtccccccctrrrtcccccccccppppppppppppptctrrrtcccccccccccvvvvctrrrt#~~~~~~~~~~~~~",
+	"~~~~~~~~~#cccrtccvvvvccccccccccctrrrccccctrrrtppppppppppppppctrrrtcccccccccccvvvvctrrrtc#~~~~~~~~~~~~",
+	"~~~~~~~~~#cccrtccvvvvccccccccccctrrrccccctrttcppppppppppppppctrrrtcccccccccccvvvvctrrrtvv#~~~~~~~~~~~",
+	"~~~~~~~~#ccccrtccvvvvccccccccccctrrrccccctrtcccpppppppppppppctrrrtcccccccccccccccccrrrtvv#~~~~~~~~~~~",
+	"~~~~~~~~#ccccrtccccccttrtttttttttrrrttttttrttttttrppppppttrtttrrrtttttttttrttccccccrrrtvvv#~~~~~~~~~~",
+	"~~~~~~~#ttcccrtttttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrccccccrrrtvvv#~~~~~~~~~~",
+	"~~~~~~~#rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttrrrtttt#~~~~~~~~~~",
+	"~~~~~~#rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr#~~~~~~~~~~",
+	"~~~~~~#rrrrrrrrrrrrrrrrtttttttttrrrtttccctrttccctrrrttttttttttrrrttttccctrtrrrrrrrrrrrrrrrr#~~~~~~~~~",
+	"~~~~~~#ttttttrtttttttrtcccccccctrrrtccccctrtcccctrrrtcccccccctrrrtcccccctrttrrrrrrrrrrrrrrr#~~~~~~~~~",
+	"~~~~~#ccccvvtrtccccctrtcccccccctrrrtccccctrtcccctrrrtcccccccctrrrtcccccctrtctttttttrrrttttt#~~~~~~~~~",
+	"~~~~~#ccccvvtrtccccctrtcccccccctrrrtccccctrtcccctrrrtcccccccctrrrtcccccctrtccccccctrrrtccct#~~~~~~~~~",
+	"~~~~~~#cccvvtrtccccctrtcccccccctrrrtccccctrtcccctrrrtcccccccctrrrtcccccctrtcccccctrrrrtccct#~~~~~~~~~",
+	"~~~~~~#cccvtrrtccccctrtcccccccctrrrcccccctcccccccccrccccccccctrrrtcpppcctrtccccctrrrrrtccct#~~~~~~~~~",
+	"~~~~~~#cccvtrtvccccctrtcccccccctrrrcccccccccccccccccccccpcccctrrpppppppctrtccccctrrrrtcccc#~~~~~~~~~~",
+	"~~~~~~~#ttttrttttttttrtcccccccctrrrcccccccccccccccccccccppttttrrpppppppptrtccccccrrrtccccc#~~~~~~~~~~",
+	"~~~~~~~#rrrrrrrrrrrrtrtcccccccctrrrttttttrttttttttttttttppprrrrrrpppppppprrccccccrrrtccccc#~~~~~~~~~~",
+	"~~~~~~~#rrrrrrrrrrrrrrttttttttttrrrtttttrppppppppppppppppppprrrrrpppppppprrccccccrrrtccccc#~~~~~~~~~~",
+	"~~~~~~~#rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrppppppppppppppppppppprrrrppppccccrrccccccprrrrrrrrr#~~~~~~~~~",
+	"~~~~~~#tttttrtttttrrrrrrrrrrrrrrrrrrrrrrppppppppppppppccccccccccccppcccccrpccccccprrrrrrrrr#~~~~~~~~~",
+	"~~~~~~#cccctrtcppppprrrrrrrrrrrrrrrrrcccccppppppppppppccccccccccccppcccctrpttttttrrrrrrrrrrr#~~~~~~~~",
+	"~~~~~~#cccctrtcppppptrttttttttttrrrttcccccppppppppppppccccccccccccppcccctrpppppptrrrtttttttr#~~~~~~~~",
+	"~~~~~~#cvvvtrtcppppptrtcccccccctrrrtvcccccppppppppppppccccccccccccrrcccctrpppppctrrrtvvvvctrt#~~~~~~~",
+	"~~~~~~#cvvvtrtcppppptrtcccccccctrrrtvtttttpppppppppppptttttttttttrrrtttttrcccccctrrrtvvvvctrt#~~~~~~~",
+	"~~~~~~#cvvvtrtcppppptrtcccccccctrrccccccppppppppppppppppppppppcctrrrtccctrcccccctrrrtvvvvctrt#~~~~~~~",
+	"~~~~~#ccccccrtcppppptrtcccccccctrrccccctppppppppppppppppppppppcctrrrtctttrcccccctrrrcccccctrt#~~~~~~~",
+	"~~~~~#ccccccrtcppccctrtcccccccctrrcccctrpppppppppppppppppppppptttrrrtttttrcccccctrrrcccccctrtv#~~~~~~",
+	"~~~~~#ccccccrttttccctrtcccccccctrrcccctrpppppppppppppppppppppprrrrrrrrrrrrrrrttttrrrccccccrrtt#~~~~~~",
+	"~~~~~#rrrrrrrrrrrttttrttttttttttrrrttttrpppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr#~~~~~~",
+	"~~~~~#rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrpppppppppppppppppppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr#~~~~~~",
+	"~~~~~~#rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrpppppppppppppppppppppptrrrrttttttrttrrrrrrrrrrrrrrrrrr#~~~~~~",
+	"~~~~~~#tttttrtttrrrrrrrrrrrrrrrrrrrrrrrrpppppppppppppppppppppptrrrcccctctrtctttttrrrrtttttrtttt#~~~~~",
+	"~~~~~~#cccctrtcctttttrtttttttttrrrtccccrpppppppppppppppppppppctrrrcccctvtrtccccctrrrrrccctrtcccq~~~~~",
+	"~~~~~~#cccctrtcccccctrtccccccctrrrtccccrtppppppppppppppppppptttrrrcccctvtrtccccccccrrrccctrtqqq~~~~~~",
+	"~~~~~~#cccctrtvvcccctrtccccccctrrrtccccrtccccccppppppptrrrcccrrrrrcccctvtrtccccccccrrrccctrtqqq~~~~~~",
+	"~~~~~~#cccctrtvvcccctrtccccccctrrrtttttrtccccctppppppprrrrcccrrrrrcccctvtrtccccccccrrrccctrtqq~~~~~~~",
+	"~~~~~~~#ccctrtvvcccctrtccccccctrrrcccccrtcccccrppppppptrrrrrrrrrrrtccccctrtccccccccrrrccctrtqq~~~~~~~",
+	"~~~~~~~#ccctrtvvcccctrtccccccctrrrcccccrtrttttcppprrrrttrttccctrrrtttttttrttttttcccrrrccctrtq~~~~~~~~",
+	"~~~~~~~#ccctrtcccccctrtctttttttrrrcccccrtrcccccctrrrrrttrtcccctrrrrrrrrrrrrrrrrrrrrrrrtcctrtq~~~~~~~~",
+	"~~~~~~~#ttttrttttttttrttrrrrrrrrrrrrrrrrrrcccccctrrrrrttrtcccctrrrrrrrrrrrrrrrrrrrrrrrttttrtq~~~~~~~~",
+	"~~~~~~~~#rrrrrrrrrrrrrrrrttttttrrrccctrtttcccccctrrrrrttrtcccctrrrrrrrrrrrrcccccpppppppprrrrq~~~~~~~~",
+	"~~~~~~~~#tttrttttttttrtttccccctrrrccctrtccttqqqqqqqqqqqqqqcccctrrrrrrttttrtcccccpppppppprrrrq~~~~~~~~",
+	"~~~~~~~~qqqqrtcccccctrtttccccctrrrccctrtcvvvqqqqqqqqqqqqqcccvcctrrrrrccccrtcccccpppppppprrrr#~~~~~~~~",
+	"~~~~~~~~qqqqqtcccccctrrrrtcccctrrrccctrtcvvvqqqqqqqqqqqqqcccvcccttrrrccccrtcccccppppppppptrtt#~~~~~~~",
+	"~~~~~~~~~qqqqtvvvcccctttrtcccctrrcccctrtcvvvqqqqqqqqqqqqqqrrtcccctrrrccccrtcccccppppppppptrtc#~~~~~~~",
+	"~~~~~~~~~qqqqqvvvcccccctrtcccctrrrccccrtcccq~qqqqqq+++qqqqqrtcccctrrrccccrtcccccppppppppptrtc#~~~~~~~",
+	"~~~~~~~~~~qqqqvvvcccccctrtcccctrrrccccrtcc#~~~qqqqq+++q~qqqrtcccctrrrccccrtcccccppppppppctrtc#~~~~~~~",
+	"~~~~~~~~~~qqccccccccccctrtcccctrrrccccrtc#~~~~~~~~~+++~~~qqrtcccctrrrccccrtcccccpppppppcctrtc#~~~~~~~",
+	"~~~~~~~~~~~qccccccccccctrtcccctrrrccccrtc#~~~~~~~~~+++~~~~~#tcccctrrrtcctrtttttttrrrttttttrt#~~~~~~~~",
+	"~~~~~~~~~~~~ccccccccccctrcccccrrrrccccrt#~~~~~~~~~~~~~~~~~~~##ctttrrrttttrrrrrrrrrrrrrrrrrrr#~~~~~~~~",
+	"~~~~~~~~~~~~qqttttttttttrcccccrrrtcccct#~~~~~~~~~~~~~~~~~~~~~~#rrrrrrrrrrrrrrrrrrrrrrrrrrrr#~~~~~~~~~",
+	"~~~~~~~~~~~~~q#rrrrrrrrtrcccccrrrtttttt#~~~~~~~~~~~~~~~~~~~~~~~##rrrrrrrrrrrrrrrrrrrrrrrrrr#~~~~~~~~~",
+	"~~~~~~~~~~~~~~~##tttttrrrrrrrrrrrrrrrr#~~~~~~~~~~~~~~~~~~~~~~~~~~#rrrrrrrrrccccccrrrtttttt#~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~##cccttrtttttrrrtttt#~~~~~~~~~~~~~~~~~~~~~~~~~~~~##rtqqqqqccccccrrrtccct##~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~##cctrtcvvtrrrtv##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~qqqqqqqccccccrrrqqqqq~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~##trtcvvtrrrt#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~qqqqqccccccqqqqqqq~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~###########~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~qqqqqqqqqqqqqqqq~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~qqqqqqqqqqq~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~qqqq~~~qqq~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~+++~~~~qqq~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~+++~~~~qqq~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~+++~~~~+++~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~+++~~~~+++~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~+++~~~~+++~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~+++~~~~+++~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~+++~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
 )
-littoral = true
-emprises_decors = Array[Rect2i]([])
+marge_mer = 4608.0
+dallage = ExtResource("PavesCombat")
+emprises_decors = Array[Rect2i]([Rect2i(20, 9, 6, 4), Rect2i(23, 13, 1, 1), Rect2i(27, 16, 1, 1)])
 
 [node name="player" parent="." index="5"]
 position = Vector2(1542.4, 2144.0)
@@ -90,7 +151,21 @@ position = Vector2(1542.4, 2144.0)
 text = "Loguetown"
 
 [node name="Carte" parent="CarteFushia/PanneauCarte/Marges/Colonne" index="1"]
-reperes = Dictionary[Vector2, String]({Vector2(1472.0, 2112.0): "Quai des Adieux", Vector2(1560.0, 1712.0): "Grand-Place", Vector2(1504.0, 512.0): "Plateforme de l'Ancien", Vector2(2496.0, 1740.0): "Marché des Cartes", Vector2(640.0, 947.2): "Phare du Départ", Vector2(2188.8, 1158.4): "Entrepôts du Nord"})
+reperes = Dictionary[Vector2, String]({
+Vector2(1472, 2112): "Quai des Adieux",
+Vector2(1536, 1280): "Grand-Place",
+Vector2(1504, 928): "Échafaud de Roger",
+Vector2(1472, 1408): "Marché des Cartes",
+Vector2(-872, 2592): "Chantier naval",
+Vector2(3264, 704): "Garnison de la Marine",
+Vector2(672, 864): "Phare du Départ",
+Vector2(2816, 1440): "Entrepôts du Nord",
+Vector2(1760, -544): "Cour des Citernes",
+Vector2(-544, 928): "Faubourg du Phare",
+Vector2(3540, 2048): "Halles du Bassin",
+Vector2(3200, 3104): "Bassin des Entrepôts",
+Vector2(3744, 736): "Quartier de la Marine"
+})
 
 [node name="DepuisVillageCoco" type="Marker2D" parent="Arrivees"]
 position = Vector2(1472.0, 2112.0)
@@ -108,27 +183,11 @@ destination = "res://scenes/coco_village.tscn"
 arrivee = &"DepuisLoguetown"
 libelle_traversee = "Embarquer pour le village Coco"
 
-[node name="CapitaineHalcion" parent="." instance=ExtResource("FerryReverse")]
-position = Vector2(1753.6, 2080.0)
-paroles = "Le courant qui remonte n'attend personne : il se prend à la marée ou on le rate. Reverse Mountain, moussaillon. Prends tes repères avant d'y aller."
-destination = "res://scenes/reverse_mountain.tscn"
-arrivee = &"DepuisLoguetown"
-libelle_traversee = "Remonter vers Reverse Mountain"
+[node name="GrandPlace" parent="Paysage" instance=ExtResource("GrandPlace")]
 
-[node name="SloopDuFerry" type="Sprite2D" parent="Paysage"]
-position = Vector2(1088.0, 2752.0)
-texture = ExtResource("Sloop")
-offset = Vector2(0, -250.0)
-scale = Vector2(0.7, 0.7)
-z_index = -3
+[node name="QuartiersDeLoguetown" parent="Paysage" instance=ExtResource("Quartiers")]
 
-[node name="BarqueDuPort" type="Sprite2D" parent="Paysage"]
-position = Vector2(1958.4, 2784.0)
-texture = ExtResource("Barque")
-offset = Vector2(0, -70.0)
-scale = Vector2(0.9, 0.9)
-flip_h = true
-z_index = -3
+[node name="VilleLoguetown" parent="Paysage" instance=ExtResource("Ville")]
 
 [node name="BorneDuQuai" type="Sprite2D" parent="Paysage"]
 position = Vector2(1305.6, 2201.6)
@@ -143,72 +202,95 @@ offset = Vector2(0, -31.5)
 scale = Vector2(0.75, 0.75)
 
 [node name="LanterneDuQuai" type="Sprite2D" parent="Paysage"]
-position = Vector2(1395.2, 2156.8)
+position = Vector2(1536, 2208)
 texture = ExtResource("Lanterne")
 offset = Vector2(0, -67.0)
 scale = Vector2(0.78, 0.78)
 
 [node name="LanterneDeLaPlace" type="Sprite2D" parent="Paysage"]
-position = Vector2(1720.0, 1420.0)
+position = Vector2(2112, 1376)
 texture = ExtResource("Lanterne")
 offset = Vector2(0, -67.0)
 scale = Vector2(0.8, 0.8)
 
+[node name="LanterneDeLaPlaceOuest" type="Sprite2D" parent="Paysage"]
+position = Vector2(960, 1376)
+texture = ExtResource("Lanterne")
+offset = Vector2(0, -67)
+scale = Vector2(0.8, 0.8)
+
 [node name="CabaneDuQuai" type="Sprite2D" parent="Paysage"]
-position = Vector2(1958.4, 2160.0)
+position = Vector2(2112, 2176)
+rotation = -0.022780
+scale = Vector2(1.04247, 1.05254)
+skew = 0.022780
 texture = ExtResource("Cabane")
-offset = Vector2(0, -83.0)
-scale = Vector2(0.9, 0.9)
+offset = Vector2(0, -96.5)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-2, -2, 2, 2)
 
-[node name="PlateformeDeLAncien" type="Sprite2D" parent="Paysage"]
-position = Vector2(1504.0, 512.0)
-texture = ExtResource("Statue")
-offset = Vector2(0, -96.0)
-scale = Vector2(1.3, 1.3)
+[node name="LanterneDuParvisOuest" type="Sprite2D" parent="Paysage"]
+position = Vector2(1120, 864)
+texture = ExtResource("Lanterne")
+offset = Vector2(0, -67)
+scale = Vector2(0.87, 0.87)
 
-[node name="ColonneDeLEsplanade" type="Sprite2D" parent="Paysage"]
-position = Vector2(1331.2, 544.0)
-texture = ExtResource("Colonne")
-offset = Vector2(0, -60.5)
-scale = Vector2(0.85, 0.85)
-flip_h = true
-
-[node name="ColonneDeLEsplanadeEst" type="Sprite2D" parent="Paysage"]
-position = Vector2(1676.8, 544.0)
-texture = ExtResource("Colonne")
-offset = Vector2(0, -60.5)
-scale = Vector2(0.85, 0.85)
+[node name="LanterneDuParvisEst" type="Sprite2D" parent="Paysage"]
+position = Vector2(1888, 1024)
+texture = ExtResource("Lanterne")
+offset = Vector2(0, -67)
+scale = Vector2(0.87, 0.87)
 
 [node name="GrandeMaisonDuGuet" type="Sprite2D" parent="Paysage"]
-position = Vector2(1081.6, 972.8)
-texture = ExtResource("GrandeMaison")
-offset = Vector2(0, -126.0)
-scale = Vector2(1.4, 1.4)
+position = Vector2(704, 1152)
+rotation = 0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = -0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(-33, -291)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -3, 4, 3)
 
 [node name="MaisonDeLaRuelle" type="Sprite2D" parent="Paysage"]
-position = Vector2(851.2, 1753.6)
-texture = ExtResource("PetiteMaison")
-offset = Vector2(0, -90.0)
-scale = Vector2(1.4, 1.4)
+position = Vector2(1216, 1728)
+rotation = 0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = -0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(-33, -291)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -3, 4, 3)
 
 [node name="ImprimerieGrise" type="Sprite2D" parent="Paysage"]
-position = Vector2(2201.6, 1753.6)
-texture = ExtResource("MaisonMoyenne")
-offset = Vector2(0, -128.0)
-scale = Vector2(1.5, 1.5)
-flip_h = true
+position = Vector2(1280, 1984)
+rotation = 0.184796
+scale = Vector2(0.74264, 0.85843)
+skew = -0.184796
+texture = ExtResource("ImmeubleAArcades")
+offset = Vector2(-52, -304.5)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-5, -3, 5, 3)
 
 [node name="EntrepotDuNord" type="Sprite2D" parent="Paysage"]
-position = Vector2(2188.8, 1158.4)
-texture = ExtResource("MaisonMoyenne")
-offset = Vector2(0, -128.0)
-scale = Vector2(1.55, 1.55)
+position = Vector2(2752, 1664)
+rotation = -0.189708
+scale = Vector2(0.69002, 0.81607)
+skew = 0.189708
+texture = ExtResource("EntrepotDuBassin")
+offset = Vector2(22, -290.5)
+flip_h = true
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -4, 4, 4)
 
 [node name="MaisonDuPhare" type="Sprite2D" parent="Paysage"]
-position = Vector2(640.0, 819.2)
-texture = ExtResource("PetiteMaison")
-offset = Vector2(0, -90.0)
-scale = Vector2(1.35, 1.35)
+position = Vector2(960, 832)
+rotation = 0.161695
+scale = Vector2(0.71472, 0.83887)
+skew = -0.161695
+texture = ExtResource("MaisonDeCarrefour")
+offset = Vector2(-33, -291)
+metadata/toit = true
+metadata/emprise_urbaine = Rect2i(-4, -3, 4, 3)
 
 [node name="PuitsDeLaPlace" type="Sprite2D" parent="Paysage"]
 position = Vector2(1657.6, 1817.6)
@@ -216,17 +298,11 @@ texture = ExtResource("Puits")
 offset = Vector2(0, -52.5)
 scale = Vector2(1.0, 1.0)
 
-[node name="EtalDesCartes" type="Sprite2D" parent="Paysage"]
-position = Vector2(2496.0, 1792.0)
-texture = ExtResource("Etal")
-offset = Vector2(0, -76.5)
-scale = Vector2(0.85, 0.85)
-
 [node name="EtalDuQuartier" type="Sprite2D" parent="Paysage"]
 position = Vector2(1126.4, 1750.0)
 texture = ExtResource("Etal")
-offset = Vector2(0, -76.5)
-scale = Vector2(0.8, 0.8)
+offset = Vector2(0, -65)
+scale = Vector2(0.9, 0.9)
 flip_h = true
 
 [node name="TonneauxDuQuai" type="Sprite2D" parent="Paysage"]
@@ -236,13 +312,13 @@ offset = Vector2(0, -32.0)
 scale = Vector2(0.85, 0.85)
 
 [node name="CaissesDeLEntrepot" type="Sprite2D" parent="Paysage"]
-position = Vector2(2112.0, 972.8)
+position = Vector2(2624, 1312)
 texture = ExtResource("Caisses")
 offset = Vector2(0, -64.0)
 scale = Vector2(0.7, 0.7)
 
 [node name="CheneDeLaPlace" type="Sprite2D" parent="Paysage"]
-position = Vector2(1980.8, 1290.0)
+position = Vector2(1824, 1656)
 texture = ExtResource("Chene")
 offset = Vector2(0, -100.0)
 scale = Vector2(0.8, 0.8)
@@ -252,9 +328,9 @@ position = Vector2(1450.0, 1520.0)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 111.0
-chain_quetes = Array[String](["trm_c5b_registre", "trm_c5b_comptoir", "trm_c5b_fourgant", "trm_c5b_visa"])
+chain_quetes = Array[String](["c6_mistral"])
 nom_affiche = "Tashigi"
-paroles = "Je suis Tashigi, de la Marine. Des feuilles disparaissent du registre des départs avant d'être recopiées. Rapporte-moi les pages que tu trouveras sur la place, au marché et au phare. Je veux savoir qui achète ces témoignages."
+paroles = "Je suis Tashigi, de la Marine. Des témoignages disparaissent du marché avant d'être copiés — un homme en gris les rachète. Si tu trouves des bordereaux, rapporte-les-moi."
 
 [node name="Sprite2D" type="Sprite2D" parent="OfficierDesDeparts"]
 position = Vector2(0, -48)
@@ -279,7 +355,7 @@ text = "Tashigi"
 horizontal_alignment = 1
 
 [node name="Pelage" type="Node2D" parent="." groups=["pnj_fushia"]]
-position = Vector2(2496.0, 1664.0)
+position = Vector2(1408, 1552)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 111.0
@@ -310,13 +386,13 @@ text = "Pélagie la colporteuse"
 horizontal_alignment = 1
 
 [node name="Aveline" type="Node2D" parent="." groups=["pnj_fushia"]]
-position = Vector2(1720.0, 1868.8)
+position = Vector2(1696, 1952)
 script = ExtResource("PNJ")
 largeur_zone_clic = 86.0
 hauteur_zone_clic = 111.0
-chain_quetes = Array[String](["logue_panneaux", "logue_vivres"])
+chain_quetes = Array[String](["c6_passage_payer", "c6_passage_forcer"])
 nom_affiche = "Ipponmatsu"
-paroles = "Une lame bien choisie sauve une vie, et une cale bien chargée sauve un équipage. Si tu embarques, il reste des caisses au quai, à l'entrepôt du Nord et près du phare."
+paroles = "Loguetown contrôle l'accès à Grand Line. Tu peux payer le visa au bureau de la Marine, ou... forcer le passage. À toi de voir. Il reste des caisses au quai si tu embarques."
 
 [node name="Sprite2D" type="Sprite2D" parent="Aveline"]
 position = Vector2(0, -48)
@@ -340,8 +416,39 @@ theme_override_font_sizes/font_size = 19
 text = "Ipponmatsu"
 horizontal_alignment = 1
 
+[node name="VieilErudit" type="Node2D" parent="." groups=["pnj_fushia"]]
+position = Vector2(1600, 1200)
+script = ExtResource("PNJ")
+largeur_zone_clic = 86.0
+hauteur_zone_clic = 111.0
+chain_quetes = Array[String](["c6_erudit"])
+nom_affiche = "Le vieil érudit"
+paroles = "Tu as l'air de chercher quelque chose, jeune. Écoute : dans le manoir de Kaya, au village de Sirop, il existe une bibliothèque secrète. On y a recopié une pierre ancienne — un ponéglyphe — achetée au marché noir. Si tu sais lire ces vieilles inscriptions, elle pourrait t'apprendre des choses que le Gouvernement voudrait oublier."
+
+[node name="Sprite2D" type="Sprite2D" parent="VieilErudit"]
+position = Vector2(0, -48)
+texture = ExtResource("sprite_ile_ipponmatsu")
+
+[node name="Area2D" type="Area2D" parent="VieilErudit"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VieilErudit/Area2D"]
+shape = SubResource("RayonDialogue")
+
+[node name="Nom" type="Label" parent="VieilErudit"]
+offset_left = -135.0
+offset_top = -117.0
+offset_right = 135.0
+offset_bottom = -92.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.89, 0.68, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.08, 0.05, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 19
+text = "Vieil érudit"
+horizontal_alignment = 1
+
 [node name="PlateformeDeRoger" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(1504.0, 704.0)
+position = Vector2(1504, 928)
 script = ExtResource("Recolte")
 titre = "La plateforme de l'Ancien"
 description = "L'exécuteur de l'Ancien a tenu ici son dernier discours, il y a vingt-deux ans : « Mes trésors ? Je vous laisse les chercher. » Depuis, chaque départ se fait sous son regard de pierre. Sur le registre du cimetière voisin, une page récente a été découpée au ras de la reliure."
@@ -351,14 +458,17 @@ quantite = 1
 retour_secondes = 0.0
 
 [node name="Sprite2D" type="Sprite2D" parent="PlateformeDeRoger"]
-position = Vector2(0, -90.0)
-texture = ExtResource("Monument")
+position = Vector2(0, -14)
+texture_filter = 1
+texture = ExtResource("Echafaud")
+centered = false
+offset = Vector2(-104, -454)
 
 [node name="Etiquette" type="Label" parent="PlateformeDeRoger"]
-offset_left = -135.0
-offset_top = -80.0
-offset_right = 135.0
-offset_bottom = -55.0
+offset_left = -145.0
+offset_top = -230.0
+offset_right = 145.0
+offset_bottom = -205.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.89, 0.68, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.08, 0.05, 1)
@@ -368,7 +478,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="MarcheDesCartes" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2580.0, 1770.0)
+position = Vector2(1472, 1408)
 script = ExtResource("Recolte")
 titre = "Le marché des Cartes"
 description = "Étals de routes, de sondages, de rumeurs. Un marchand maquille des « originaux de Corvus » — l'encre est trop fraîche pour trente ans. Le bordereau d'un lot signé d'un cachet gris porte la mention : «À saisir avant visa. »"
@@ -378,8 +488,9 @@ quantite = 1
 retour_secondes = 0.0
 
 [node name="Sprite2D" type="Sprite2D" parent="MarcheDesCartes"]
-position = Vector2(0, -76.5)
-texture = ExtResource("Etal")
+position = Vector2(-21.5, -74)
+texture_filter = 1
+texture = ExtResource("EtalCartes")
 
 [node name="Etiquette" type="Label" parent="MarcheDesCartes"]
 offset_left = -135.0
@@ -395,7 +506,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PhareDuDepart" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(640.0, 947.2)
+position = Vector2(672, 864)
 script = ExtResource("Recolte")
 titre = "Le phare du Départ"
 description = "Le gardien y note les marées des vingt dernières années. Une page arrachée mentionne un navire gris reparti vers l'ouest juste après la tempête de l'an dernier — sans déclarer son chargement de papier."
@@ -422,7 +533,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="LotDeLEntrepot" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2188.8, 1250.0)
+position = Vector2(2784, 1312)
 script = ExtResource("Recolte")
 titre = "Lot de l'entrepôt du Nord"
 description = "Sous une toile : des registres de quai rachetés à des héritiers pressés — trois liasses, un seul cachet : un fanal barré d'une diagonale. La Vigie paie en pièces d'or et fait disparaître les originaux."
@@ -449,7 +560,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="LotDeLImprimerie" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2201.6, 1838.0)
+position = Vector2(1376, 1888)
 script = ExtResource("Recolte")
 titre = "Lot de l'arrière-boutique"
 description = "Derrière l'imprimerie grise, une presse encore chaude : les pages copiées sont parfaites — trop parfaites. Le copiste ne recopie pas : il réécrit, en adoucissant les sondages dangereux."
@@ -476,7 +587,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="LotDeLaRuelle" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(1010.0, 1430.0)
+position = Vector2(1056, 1376)
 script = ExtResource("Recolte")
 titre = "Lot de la ruelle des Enchères"
 description = "Au fond de la ruelle, des pages d'adieux empilées comme des contrats : chaque lot vendu porte la même référence, celle du bordereau de Shells Town. Le courtier de la Vigie se cache derrière une enseigne d'huissier."
@@ -557,7 +668,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanneauDeLaPlace" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(1560.0, 1712.0)
+position = Vector2(1760, 1120)
 script = ExtResource("Recolte")
 titre = "Grand-Place"
 description = "« Grand-Place de Loguetown. Ici l'Ancien a dit son dernier mot. Ici chaque capitaine laisse une page. Défense de la découper, de la vendre, de la faire ressasser par un gris. »"
@@ -567,14 +678,15 @@ quantite = 1
 retour_secondes = 0.0
 
 [node name="Sprite2D" type="Sprite2D" parent="PanneauDeLaPlace"]
-position = Vector2(0, -55.0)
-texture = ExtResource("Panneau")
+position = Vector2(50, -71)
+texture_filter = 1
+texture = ExtResource("Stele")
 
 [node name="Etiquette" type="Label" parent="PanneauDeLaPlace"]
-offset_left = -135.0
-offset_top = -80.0
-offset_right = 135.0
-offset_bottom = -55.0
+offset_left = -85.0
+offset_top = -134.0
+offset_right = 185.0
+offset_bottom = -109.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.89, 0.68, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.08, 0.05, 1)
@@ -584,7 +696,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="PanneauDuPhare" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(705.0, 1100.0)
+position = Vector2(736, 1120)
 script = ExtResource("Recolte")
 titre = "Phare du Départ"
 description = "« Phare du Départ. Visiteurs : ne réveillez pas le gardien, il ne dort que sur les tempêtes. Les fanals barrés appartiennent à la mer, la mer n'en veut pas. »"
@@ -638,7 +750,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="VivresDeLEntrepot" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(2110.0, 1450.0)
+position = Vector2(2912, 1504)
 script = ExtResource("Recolte")
 titre = "Caisses de l'entrepôt du Nord"
 description = "Le quart de provisions des capitaines pressés."
@@ -665,7 +777,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="VivresDuPhare" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(750.0, 1250.0)
+position = Vector2(864, 1184)
 script = ExtResource("Recolte")
 titre = "Caisses du pied du phare"
 description = "Le dernier sac, gardé par le gardien pour le navire qui oublie."
@@ -731,7 +843,7 @@ groupe = "filous_logue"
 texture_personnalisee = ExtResource("sprite_ile_voleur_loguetown")
 
 [node name="Fourgant" parent="Rencontres" instance=ExtResource("Ennemi")]
-position = Vector2(1504.0, 576.0)
+position = Vector2(1664, 1120)
 nom = "Agent Mistral"
 pv_max = 640
 degats_attaque = 34
