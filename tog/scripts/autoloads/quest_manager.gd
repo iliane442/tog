@@ -162,6 +162,55 @@ func terminer_quete(id: String) -> void:
 		quete_progressee.emit(id)
 		_terminer(id)
 
+# une quête avec "indisponible_si" n'est proposée que si la condition n'est pas remplie
+func est_disponible(id: String) -> bool:
+	if not quetes.has(id):
+		return false
+	var cond := str(quetes[id].get("indisponible_si", ""))
+	if cond == "pirate_tag_loguetown":
+		return not Reputation.a_tag("pirate_tag_loguetown")
+	return true
+
+# applique la conséquence d'une branche de choix d'une quête
+# (ex. poser son symbole → tag pirate + prime du Gouvernement Mondial)
+func appliquer_consequence(id: String, branche: String) -> void:
+	if not quetes.has(id):
+		return
+	var choix: Dictionary = quetes[id].get("choix", {})
+	var c: Dictionary = choix.get(branche, {})
+	if str(c.get("consequence", "")) != "":
+		Reputation.ajouter_tag(str(c["consequence"]))
+	if int(c.get("prime", 0)) != 0:
+		Reputation.ajouter_prime(int(c["prime"]))
+	if int(c.get("hostilite_marine", 0)) != 0:
+		Reputation.ajouter_hostilite_marine(int(c["hostilite_marine"]))
+	if int(c.get("hostilite_gm", 0)) != 0:
+		Reputation.ajouter_hostilite_gm(int(c["hostilite_gm"]))
+
+# branche de choix déjà tranchée pour cette quête ("" si pas encore choisie)
+func choix_fait(id: String) -> String:
+	if not quetes_actives.has(id):
+		return ""
+	var entry: Variant = quetes_actives[id]
+	if entry is Dictionary:
+		return str(entry.get("choix_fait", ""))
+	return ""
+
+# enregistre le choix et fait progresser la quête d'un cran
+func choisir(id: String, branche: String) -> void:
+	appliquer_consequence(id, branche)
+	if quetes_actives.has(id) and quetes_actives[id] is Dictionary:
+		quetes_actives[id]["choix_fait"] = branche
+	progresser(id, "choix:" + branche)
+
+# fait progresser d'un cran toutes les quêtes actives d'un type donné
+# (ex. "dialogue" à chaque interaction PNJ, "exploration" à chaque passage de zone)
+func progresser_type(type: String, source: String = "") -> void:
+	for id in quetes_actives.keys():
+		if quetes.has(id) and str(quetes[id].get("type", "")) == type \
+				and not est_prete(id):
+			progresser(id, source)
+
 # verse les récompenses puis déplace la quête vers les terminées
 func _terminer(id: String) -> void:
 	_distribuer_recompenses(id)

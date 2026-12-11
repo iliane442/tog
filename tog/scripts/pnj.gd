@@ -78,13 +78,22 @@ func _clic_sur_pnj(point: Vector2) -> bool:
 # en cours ni terminée (y compris lors d'une session précédente).
 # Renvoie "" quand il n'y a plus de quête à proposer.
 func quest_suivante() -> String:
+	var proposables := quetes_proposables()
+	return str(proposables[0]) if not proposables.is_empty() else ""
+
+# Toutes les quêtes de la chaîne encore proposables (non faites, disponibles) :
+# plusieurs quêtes alternatives = le dialogue offre un vrai choix.
+func quetes_proposables() -> Array:
+	var liste: Array = []
 	for id_quete in chain_quetes:
 		if not QuestManager.quetes.has(id_quete):
 			continue
 		if QuestManager.quetes_actives.has(id_quete) or QuestManager.est_deja_terminee(id_quete):
 			continue
-		return id_quete
-	return ""
+		if not QuestManager.est_disponible(id_quete):
+			continue
+		liste.append(id_quete)
+	return liste
 
 # Première quête de la chaîne en cours chez ce PNJ. Renvoie "" sinon.
 func quete_en_cours() -> String:
@@ -113,13 +122,50 @@ func repere_minicarte() -> Dictionary:
 	return {"categorie": "pnj", "nom": nom, "role": "Dialogue"}
 
 func ouvrir_dialogue() -> void:
+	# une quête active à son étape de choix et sans choix tranché ouvre le dialogue de choix
+	for id_quete in chain_quetes:
+		if QuestManager.quetes_actives.has(id_quete) and not QuestManager.est_prete(id_quete) \
+				and QuestManager.quetes.has(id_quete):
+			var choix: Dictionary = QuestManager.quetes[id_quete].get("choix", {})
+			if not choix.is_empty() and int(QuestManager.quetes[id_quete].get("etape_choix", -1)) == QuestManager.etape_actuelle(id_quete) \
+					and QuestManager.choix_fait(id_quete) == "":
+				_ouvrir_choix_quete(id_quete)
+				return
+	# parler à ce PNJ fait avancer les quêtes de sa chaîne encore actives
+	for id_quete in chain_quetes:
+		if QuestManager.quetes_actives.has(id_quete) and not QuestManager.est_prete(id_quete):
+			QuestManager.progresser(id_quete, "pnj:" + str(name))
 	# une quête prête à être rendue passe avant toute nouvelle proposition
 	var a_valider := quete_a_valider()
 	if a_valider != "":
 		dialogue_opened.emit(a_valider, self)
 		return
-	var quest := quest_suivante()
-	if quest != "":
-		dialogue_opened.emit(quest, self)
+	var proposables := quetes_proposables()
+	if proposables.size() > 1:
+		# plusieurs quêtes alternatives : vrai dialogue de choix
+		get_tree().current_scene.get_node("DialogueUI").ouvrir_choix_quetes(proposables, self)
+	elif proposables.size() == 1:
+		dialogue_opened.emit(str(proposables[0]), self)
 	elif paroles != "":
 		get_tree().current_scene.get_node("DialogueUI").ouvrir_texte(nom_affiche, paroles)
+
+# quête avec branches de choix : deux options proposées, chacune avec sa conséquence
+func _ouvrir_choix_quete(id_quete: String) -> void:
+	var branches: Array = QuestManager.quetes[id_quete].get("choix", {}).keys()
+	var libelles := {
+		"justice": "Conseiller la justice",
+		"vengeance": "Conseiller la vengeance",
+		"poser_symbole": "Poser ton symbole",
+		"poser_emblement": "Poser ton emblème",
+		"ne_rien_faire": "Ne rien faire",
+		"payer": "Payer le visa",
+		"forcer": "Forcer le passage",
+	}
+	var b1 := str(branches[0]) if branches.size() > 0 else ""
+	var b2 := str(branches[1]) if branches.size() > 1 else ""
+	var quest: Dictionary = QuestManager.quetes[id_quete]
+	get_tree().current_scene.get_node("DialogueUI").ouvrir_choix(
+		str(quest.get("titre", nom_affiche)), str(quest.get("description", "")),
+		str(libelles.get(b1, b1)), QuestManager.choisir.bind(id_quete, b1),
+		str(libelles.get(b2, b2)) if b2 != "" else "",
+		QuestManager.choisir.bind(id_quete, b2) if b2 != "" else Callable())

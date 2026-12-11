@@ -53,6 +53,31 @@ func ouvrir_choix(titre: String, description: String, libelle_bouton: String, ra
 	_btn_secondaire.text = libelle_secondaire
 	_btn_secondaire.visible = rappel_secondaire.is_valid()
 
+# dialogue de choix entre plusieurs quêtes alternatives proposées par un PNJ
+func ouvrir_choix_quetes(ids: Array, pnj: Node2D) -> void:
+	pnj_actuel = pnj
+	quest_id_actuel = ""
+	var textes: Array = []
+	for id in ids:
+		var q := QuestManager.get_quest(str(id))
+		textes.append("• %s — %s" % [q.get("titre", ""), q.get("description", "")])
+	_rappel_choix = _accepter_quete.bind(str(ids[0]))
+	_libelle_choix = str(QuestManager.get_quest(str(ids[0])).get("titre", "Accepter"))
+	if ids.size() > 1:
+		_rappel_secondaire = _accepter_quete.bind(str(ids[1]))
+	else:
+		_rappel_secondaire = Callable()
+	_afficher(pnj.nom_affiche, "Choisis ta voie :\n\n" + "\n\n".join(textes))
+	_btn_secondaire.text = str(QuestManager.get_quest(str(ids[1])).get("titre", "")) if ids.size() > 1 else ""
+	_btn_secondaire.visible = _rappel_secondaire.is_valid()
+
+# accepte une quête depuis un dialogue de choix (fermeture comprise)
+func _accepter_quete(id: String) -> void:
+	QuestManager.accepter_quete(id)
+	if QuestManager.nombre_etapes(id) > 1:
+		QuestManager.progresser(id, "acceptation")
+	fermer()
+
 func _afficher(titre: String, description: String) -> void:
 	_btn_secondaire.hide()
 	var a_quete := quest_id_actuel != ""
@@ -84,6 +109,9 @@ func _on_accepter() -> void:
 			QuestManager.valider_quete(quest_id_actuel)
 		else:
 			QuestManager.accepter_quete(quest_id_actuel)
+			# une quête multi-étapes compte son acceptation comme une étape
+			if QuestManager.nombre_etapes(quest_id_actuel) > 1:
+				QuestManager.progresser(quest_id_actuel, "acceptation")
 		fermer()
 		return
 	var rappel := _rappel_choix

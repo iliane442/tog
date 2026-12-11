@@ -25,6 +25,7 @@
 [ext_resource type="Texture2D" path="res://assets/world/world-planches-ressource-grandline-nasse.png" id="Nasse"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pnj/nils.png" id="pawn"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pnj/iris.png" id="monk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pnj/malo.png" id="corbin"]
 
 [sub_resource type="CircleShape2D" id="RayonDialogue"]
 radius = 47.0
@@ -505,6 +506,39 @@ theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
 theme_override_constants/outline_size = 7
 theme_override_font_sizes/font_size = 16
 text = "Nils le pêcheur"
+horizontal_alignment = 1
+
+[node name="Corbin" type="Node2D" parent="." groups=["pnj_fushia"]]
+position = Vector2(1395.2, 2030.4)
+script = ExtResource("pnj")
+largeur_zone_clic = 78.0
+hauteur_zone_clic = 106.0
+chain_quetes = Array[String](["c0_corbin_promesse"])
+nom_affiche = "Corbin, le veilleur"
+paroles = "Tu vois cette goélette au quai ? Elle est à moi, et elle pourrait être à toi. Une seule condition : quand tu reviendras, raconte-moi ce que tu as vu là-bas. N'importe quoi — un poisson, une île, un rêve. Si tu oublies, je le saurai."
+
+[node name="Sprite2D" type="Sprite2D" parent="Corbin"]
+position = Vector2(0.000, -42.000)
+texture = ExtResource("corbin")
+
+[node name="Area2D" type="Area2D" parent="Corbin"]
+
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Corbin/Area2D"]
+shape = SubResource("RayonDialogue")
+
+[node name="Nom" type="Label" parent="Corbin"]
+z_index = 16
+offset_left = -142.0
+offset_top = -116.0
+offset_right = 142.0
+offset_bottom = -86.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.13, 0.11, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 16
+text = "Corbin"
 horizontal_alignment = 1
 
 [node name="Iris" type="Node2D" parent="." groups=["pnj_fushia"]]

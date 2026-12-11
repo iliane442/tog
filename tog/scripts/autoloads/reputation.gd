@@ -33,6 +33,9 @@ var loyaute_iles: Dictionary = {}  # nom_ile -> int
 var titres_debloques: Array = ["Citoyen"]
 var titre_equipe: String = "Citoyen"
 
+# --- Tags narratifs (ex. "pirate_tag_loguetown" = vu comme pirate à Loguetown) ---
+var tags: Array = []
+
 # --- Îles possédées ---
 var iles_possedees: Array = []       # liste des noms d'îles
 var capitale: String = ""            # une seule capitale
@@ -178,6 +181,16 @@ func equiper_titre(titre: String) -> void:
 		titre_equipe_change.emit(titre)
 		sauvegarder()
 
+# ================= TAGS =================
+
+func ajouter_tag(tag: String) -> void:
+	if tag not in tags:
+		tags.append(tag)
+		sauvegarder()
+
+func a_tag(tag: String) -> bool:
+	return tag in tags
+
 # ================= SAUVEGARDE =================
 
 # sérialisation pour le serveur (multi) : même dictionnaire que la sauvegarde locale
@@ -192,6 +205,7 @@ func serialiser() -> Dictionary:
 		"capitale": capitale,
 		"titres_debloques": titres_debloques,
 		"titre_equipe": titre_equipe,
+		"tags": tags,
 	}
 
 func deserialiser(d: Variant) -> void:
@@ -206,6 +220,7 @@ func deserialiser(d: Variant) -> void:
 	capitale = str(d.get("capitale", ""))
 	titres_debloques = d.get("titres_debloques", ["Citoyen"])
 	titre_equipe = str(d.get("titre_equipe", "Citoyen"))
+	tags = d.get("tags", [])
 
 func sauvegarder() -> void:
 	# en multi, c'est le serveur qui fait foi (via Reseau.serialiser_perso) ;
@@ -222,6 +237,7 @@ func sauvegarder() -> void:
 	cfg.set_value("iles", "capitale", capitale)
 	cfg.set_value("titres", "debloques", titres_debloques)
 	cfg.set_value("titres", "equipe", titre_equipe)
+	cfg.set_value("tags", "liste", tags)
 	cfg.save(CHEMIN_REPUTATION)
 
 func charger() -> void:
@@ -241,3 +257,4 @@ func charger() -> void:
 	capitale = str(cfg.get_value("iles", "capitale", ""))
 	titres_debloques = cfg.get_value("titres", "debloques", ["Citoyen"])
 	titre_equipe = str(cfg.get_value("titres", "equipe", "Citoyen"))
+	tags = cfg.get_value("tags", "liste", [])

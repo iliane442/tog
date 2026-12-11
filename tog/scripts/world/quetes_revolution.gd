@@ -138,6 +138,11 @@ const DEFINITIONS := {
 		"recompense_xp": 200, "recompense_berry": 320,
 		"recompenses_objets": [{"item_id": 12, "quantity": 2}],
 		"etapes": ["Parler à Coby", "Choisir un conseil (dialogue)", "Coby choisit la justice → contact Marine débloqué"],
+		"etape_choix": 1,
+		"choix": {
+			"justice": {"consequence": "coby_justice"},
+			"vengeance": {"consequence": "coby_vengeance"},
+		},
 	},
 	"shells_ravitaillement": {
 		"titre": "Le fer volé",
@@ -567,6 +572,11 @@ const DEFINITIONS := {
 		"recompense_xp": 900, "recompense_berry": 1500,
 		"recompenses_objets": [],
 		"etapes": ["Monter sur l'échafaud", "CHOIX : poser symbole ou non", "Si oui → prime Gouvernement Mondial"],
+		"etape_choix": 1,
+		"choix": {
+			"poser_symbole": {"consequence": "pirate_tag_loguetown", "prime": 1000000, "hostilite_marine": 30, "hostilite_gm": 20},
+			"ne_rien_faire": {},
+		},
 	},
 	"c6_mistral": {
 		"titre": "Les bordereaux de Mistral",

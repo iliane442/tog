@@ -60,6 +60,12 @@ func _interagir() -> void:
 	if not _disponible:
 		return
 	if objet == "":
+		if quete != "" and QuestManager.quetes_actives.has(quete) and QuestManager.quetes.has(quete) \
+				and str(QuestManager.quetes[quete].get("type", "")) == "choix" \
+				and int(QuestManager.quetes[quete].get("etape_choix", -1)) == QuestManager.etape_actuelle(quete) \
+				and QuestManager.choix_fait(quete) == "":
+			_ouvrir_choix_quete(quete)
+			return
 		if quete != "":
 			QuestManager.progresser(quete, str(name))
 		get_tree().current_scene.get_node("DialogueUI").ouvrir_texte(titre, description)
@@ -74,3 +80,21 @@ func _interagir() -> void:
 	await get_tree().create_timer(retour_secondes, false).timeout
 	_disponible = true
 	sprite.modulate.a = 1.0
+
+# quête de type "choix" : deux branches proposées, chacune avec sa conséquence
+func _ouvrir_choix_quete(id_quete: String) -> void:
+	var branches: Array = QuestManager.quetes[id_quete].get("choix", {}).keys()
+	var libelles := {
+		"poser_symbole": "Poser ton symbole",
+		"poser_emblement": "Poser ton emblème",
+		"ne_rien_faire": "Ne rien faire",
+		"payer": "Payer le visa",
+		"forcer": "Forcer le passage",
+	}
+	var b1 := str(branches[0]) if branches.size() > 0 else ""
+	var b2 := str(branches[1]) if branches.size() > 1 else ""
+	get_tree().current_scene.get_node("DialogueUI").ouvrir_choix(
+		titre, description,
+		str(libelles.get(b1, b1)), QuestManager.choisir.bind(id_quete, b1),
+		str(libelles.get(b2, b2)) if b2 != "" else "",
+		QuestManager.choisir.bind(id_quete, b2) if b2 != "" else Callable())

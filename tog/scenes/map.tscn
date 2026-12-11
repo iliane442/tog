@@ -292,7 +292,7 @@ pv_max = 170
 degats_attaque = 16
 pm_max = 4
 portee_attaque = 2
-quetes_a_progresser = Array[String]([])
+quetes_a_progresser = Array[String](["trm_c3_kuro"])
 
 [node name="Krieg" parent="Rencontres" instance=ExtResource("5_urblq")]
 position = Vector2(8800, 2528)
@@ -302,7 +302,7 @@ pv_max = 210
 degats_attaque = 17
 pm_max = 3
 portee_attaque = 2
-quetes_a_progresser = Array[String]([])
+quetes_a_progresser = Array[String](["trm_c4_krieg"])
 
 [node name="Arlong" parent="Rencontres" instance=ExtResource("5_urblq")]
 position = Vector2(9056, 3232)
@@ -312,7 +312,7 @@ pv_max = 300
 degats_attaque = 22
 pm_max = 4
 portee_attaque = 2
-quetes_a_progresser = Array[String]([])
+quetes_a_progresser = Array[String](["trm_c4_arlong"])
 
 [node name="Squelette" parent="Rencontres" instance=ExtResource("5_urblq")]
 position = Vector2(8224, 4064)
