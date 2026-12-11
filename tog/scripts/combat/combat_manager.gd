@@ -92,16 +92,26 @@ var _prime_avant_combat := 0
 var _pouvoirs_fruit_utiles: Dictionary = {}
 # roster des combattants : menu dépliant des stats + tour actif
 var _panneau_roster: PanelContainer
+var _scroll_roster: ScrollContainer
 var _liste_roster: VBoxContainer
 var _bouton_roster: Button
 var _roster_deplie := false
+var _roster_rafraichissement_planifie := false
+var _roster_positionne := false
 var _combattant_actif: Node2D
 var _marqueur_tour: Node2D
 var _hasard := RandomNumberGenerator.new()
+const ICONE_ETAT_VERROU := preload("res://addons/pixel_ui_fantasy/icons/lock.png")
+const ICONE_ETAT_CROIX := preload("res://addons/pixel_ui_fantasy/icons/cross.png")
+const ICONE_ETAT_FLECHE := preload("res://addons/pixel_ui_fantasy/icons/arrow_right.png")
+const ICONE_ETAT_BOUCLIER := preload("res://addons/pixel_ui_fantasy/icons/shield.png")
+const ICONE_ETAT_VIE := preload("res://addons/pixel_ui_fantasy/icons/heart.png")
+const ICONE_ETAT_EPEE := preload("res://addons/pixel_ui_fantasy/icons/sword.png")
+const ICONE_ETAT_GEMME := preload("res://addons/pixel_ui_fantasy/icons/gem.png")
 const SCENE_COMBAT_UI := preload("res://scenes/combat_ui.tscn")
 const SCRIPT_ADVERSAIRE_PVP := preload("res://scripts/combat/adversaire_pvp.gd")
 const DEGATS_FLOTTANTS := preload("res://scripts/combat/degats_flottants.gd")
-const THEME_COMBAT := preload("res://themes/theme_interface_pirate.tres")
+const THEME_COMBAT := preload("res://themes/theme_hud.tres")
 
 func _ready() -> void:
 	_hasard.randomize()
@@ -400,6 +410,7 @@ func _construire_interface() -> void:
 	_label_vie_ennemi = _ui.get_node("FicheEnnemi/Marges/Colonne/LigneVie/VieTexte") as Label
 	_label_stats_ennemi = _ui.get_node("FicheEnnemi/Marges/Colonne/Stats") as Label
 	_label_etats_ennemi = _ui.get_node("FicheEnnemi/Marges/Colonne/Etats") as Label
+	_styliser_fiche_ennemi()
 	_fiche_ennemi.hide()
 	_actualiser_fiche_ennemi()
 	# bouton de proposition de combat (affiché par proposer_combat quand
@@ -444,18 +455,32 @@ func _sur_stats_joueur() -> void:
 func _construire_roster() -> void:
 	_panneau_roster = PanelContainer.new()
 	_panneau_roster.theme = THEME_COMBAT
-	_panneau_roster.theme_type_variation = "ParchmentPanel"
+	_panneau_roster.custom_minimum_size = Vector2(220, 0)
+	_panneau_roster.add_theme_stylebox_override(
+		"panel", _creer_style_panneau(Color("#101923"), Color("#d6aa54"), 2)
+	)
 	_ui.add_child(_panneau_roster)
 	var colonne := VBoxContainer.new()
-	colonne.add_theme_constant_override("separation", 4)
+	colonne.add_theme_constant_override("separation", 5)
 	_panneau_roster.add_child(colonne)
 	_bouton_roster = Button.new()
 	_bouton_roster.text = "▸ Combattants"
+	_bouton_roster.custom_minimum_size = Vector2(0, 34)
+	_bouton_roster.add_theme_font_size_override("font_size", 16)
 	_bouton_roster.pressed.connect(basculer_roster)
 	colonne.add_child(_bouton_roster)
+	_scroll_roster = ScrollContainer.new()
+	_scroll_roster.custom_minimum_size = Vector2(0, 200)
+	_scroll_roster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll_roster.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll_roster.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll_roster.visible = _roster_deplie
+	colonne.add_child(_scroll_roster)
 	_liste_roster = VBoxContainer.new()
 	_liste_roster.visible = _roster_deplie
-	colonne.add_child(_liste_roster)
+	_liste_roster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_liste_roster.add_theme_constant_override("separation", 5)
+	_scroll_roster.add_child(_liste_roster)
 	_panneau_roster.hide()
 	get_viewport().size_changed.connect(_placer_roster)
 
@@ -465,7 +490,6 @@ func _construire_roster() -> void:
 func _placer_roster() -> void:
 	if _panneau_roster == null or not is_instance_valid(_panneau_roster):
 		return
-	_panneau_roster.size = _panneau_roster.get_minimum_size()
 	var haut := 160.0
 	var marge_droite := 20.0
 	var scene_courante := get_tree().current_scene
@@ -477,14 +501,24 @@ func _placer_roster() -> void:
 				haut = berry.offset_bottom + 12.0
 				marge_droite = -berry.offset_right
 	var ecran := get_viewport().get_visible_rect().size
-	_panneau_roster.position = Vector2(ecran.x - _panneau_roster.size.x - marge_droite, haut)
+	var taille_min := _panneau_roster.get_combined_minimum_size()
+	var largeur := minf(taille_min.x, maxf(ecran.x - 2.0 * marge_droite, 1.0))
+	var hauteur := minf(taille_min.y, maxf(ecran.y - haut - 16.0, 1.0))
+	_panneau_roster.size = Vector2(largeur, hauteur)
+	_panneau_roster.position = Vector2(maxf(ecran.x - largeur - marge_droite, 0.0), haut)
+	_roster_positionne = true
 
 # déploie ou replie la liste des combattants ; replié, le tour actif
 # est rappelé sur l'arène par le marqueur doré
 func basculer_roster() -> void:
 	_roster_deplie = not _roster_deplie
+	_panneau_roster.custom_minimum_size.x = 320.0 if _roster_deplie else 220.0
 	_liste_roster.visible = _roster_deplie
+	_scroll_roster.visible = _roster_deplie
 	_bouton_roster.text = ("▾ Combattants" if _roster_deplie else "▸ Combattants")
+	if _roster_deplie:
+		_rafraichir_roster()
+	_placer_roster()
 	_marquer_tour(_combattant_actif)
 
 # ouvre la liste des combattants en début de combat : les vies de
@@ -502,6 +536,20 @@ func _rafraichir_roster() -> void:
 	_panneau_roster.visible = en_combat
 	if not en_combat:
 		return
+	if not _roster_deplie:
+		if not _roster_positionne:
+			_placer_roster()
+		return
+	_placer_roster()
+	if _roster_rafraichissement_planifie:
+		return
+	_roster_rafraichissement_planifie = true
+	call_deferred("_reconstruire_roster")
+
+func _reconstruire_roster() -> void:
+	_roster_rafraichissement_planifie = false
+	if _liste_roster == null or not is_instance_valid(_liste_roster) or not en_combat or not _roster_deplie:
+		return
 	for enfant in _liste_roster.get_children():
 		_liste_roster.remove_child(enfant)
 		enfant.queue_free()
@@ -516,85 +564,121 @@ func _rafraichir_roster() -> void:
 	_ajouter_titre_roster("Ennemis")
 	for ennemi in ennemis_actifs():
 		_ajouter_ligne_roster(ennemi)
-	# la taille du panneau dépend des lignes affichées : replacer après
-	# le remplissage pour qu'il reste entier à l'écran
+	# le panneau reste compact et la liste défile quand elle dépasse sa hauteur
 	_placer_roster()
 
 func _ajouter_titre_roster(texte: String) -> void:
 	var titre := Label.new()
-	titre.text = texte
-	titre.add_theme_font_size_override("font_size", 15)
-	titre.add_theme_color_override("font_color", Color("#ffd166"))
+	titre.text = texte.to_upper()
+	titre.add_theme_font_size_override("font_size", 14)
+	titre.add_theme_color_override("font_color", Color("#ffd978"))
+	titre.add_theme_color_override("font_outline_color", Color("#090e13"))
+	titre.add_theme_constant_override("outline_size", 2)
 	_liste_roster.add_child(titre)
 
-# une ligne du roster : bloc contenant le nom (et attaque/défense),
-# la barre de vie colorée (vert, orange puis rouge) et les valeurs,
-# puis la légende des états actifs (couleur selon le type d'effet)
+# chaque combattant est une carte autonome, avec PV chiffrés et états
+# identifiés par leur type et leur durée (pas uniquement par la couleur)
 func _ajouter_ligne_roster(entite: Node2D) -> void:
 	var stats := _stats_combattant(entite)
 	if stats.is_empty():
 		return
 	var pv_max := maxi(int(stats["pv_max"]), 1)
 	var pv := clampi(int(stats["pv"]), 0, pv_max)
+	var est_allie: bool = entite == _joueur or (entite is SCRIPT_ADVERSAIRE_PVP and entite.allie)
+	var est_actif: bool = entite == _combattant_actif
+	var fond_carte := Color("#172431") if est_allie else Color("#2a2022")
+	var bordure_carte := Color("#d6aa54") if est_actif else (Color("#41677b") if est_allie else Color("#76504b"))
+	var carte := PanelContainer.new()
+	carte.add_theme_stylebox_override("panel", _creer_style_panneau(fond_carte, bordure_carte, 1))
+	_liste_roster.add_child(carte)
+	var marge := MarginContainer.new()
+	marge.add_theme_constant_override("margin_left", 5)
+	marge.add_theme_constant_override("margin_right", 5)
+	marge.add_theme_constant_override("margin_top", 4)
+	marge.add_theme_constant_override("margin_bottom", 4)
+	carte.add_child(marge)
 	var bloc := VBoxContainer.new()
-	bloc.add_theme_constant_override("separation", 0)
+	bloc.add_theme_constant_override("separation", 2)
+	marge.add_child(bloc)
 	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", 8)
+	ligne.add_theme_constant_override("separation", 6)
 	var nom := Label.new()
 	nom.add_theme_font_size_override("font_size", 15)
-	var texte_nom := str(stats["nom"])
-	if stats.has("attaque"):
-		texte_nom += " — ATT %d" % int(stats["attaque"])
-	if stats.has("defense"):
-		texte_nom += " — DEF %d" % int(stats["defense"])
-	if entite == _combattant_actif:
-		texte_nom = "▸ " + texte_nom
-		nom.add_theme_color_override("font_color", Color("#ffd166"))
-	elif entite is SCRIPT_ADVERSAIRE_PVP and entite.allie:
-		nom.add_theme_color_override("font_color", Color("#164a50"))
-	else:
-		nom.add_theme_color_override("font_color", Color.WHITE)
-	nom.text = texte_nom
+	nom.text = ("▶ " if est_actif else "") + str(stats["nom"])
+	nom.add_theme_color_override("font_color", Color("#ffd978") if est_actif else Color("#f4ead8"))
+	nom.add_theme_color_override("font_outline_color", Color("#090e13"))
+	nom.add_theme_constant_override("outline_size", 2)
+	nom.tooltip_text = "Attaque : %d   Défense : %d" % [
+		int(stats.get("attaque", 0)), int(stats.get("defense", 0))
+	]
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ligne.add_child(nom)
-	ligne.add_child(_creer_barre_vie_roster(pv, pv_max))
-	var valeurs := Label.new()
-	valeurs.text = "%d/%d" % [pv, pv_max]
-	valeurs.add_theme_font_size_override("font_size", 14)
-	valeurs.add_theme_color_override("font_color", Color.WHITE)
-	valeurs.add_theme_color_override("font_shadow_color", Color.BLACK)
-	valeurs.add_theme_constant_override("shadow_offset_x", 1)
-	valeurs.add_theme_constant_override("shadow_offset_y", 1)
-	valeurs.custom_minimum_size = Vector2(64, 0)
-	valeurs.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	ligne.add_child(valeurs)
+	var statut := Label.new()
+	statut.text = "TOUR" if est_actif else ("ALLIÉ" if est_allie else "ENNEMI")
+	statut.add_theme_font_size_override("font_size", 11)
+	statut.add_theme_color_override("font_color", Color("#ffd978") if est_actif else Color("#c2d0db"))
+	ligne.add_child(statut)
 	bloc.add_child(ligne)
+	var ligne_vie := HBoxContainer.new()
+	ligne_vie.add_theme_constant_override("separation", 7)
+	var titre_vie := Label.new()
+	titre_vie.text = "PV"
+	titre_vie.add_theme_font_size_override("font_size", 12)
+	titre_vie.add_theme_color_override("font_color", Color("#f4ead8"))
+	ligne_vie.add_child(titre_vie)
+	var barre_vie := _creer_barre_vie_roster(pv, pv_max)
+	barre_vie.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ligne_vie.add_child(barre_vie)
+	var valeurs := Label.new()
+	valeurs.text = "%d / %d" % [pv, pv_max]
+	valeurs.add_theme_font_size_override("font_size", 13)
+	valeurs.add_theme_color_override("font_color", Color("#fff4df"))
+	valeurs.add_theme_color_override("font_outline_color", Color("#090e13"))
+	valeurs.add_theme_constant_override("outline_size", 2)
+	valeurs.custom_minimum_size = Vector2(68, 0)
+	valeurs.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ligne_vie.add_child(valeurs)
+	bloc.add_child(ligne_vie)
 	var etats := _etats_roster(entite)
 	if not etats.is_empty():
-		var legende := HBoxContainer.new()
-		legende.add_theme_constant_override("separation", 10)
+		var legende := VBoxContainer.new()
+		legende.add_theme_constant_override("separation", 0)
 		for etat in etats:
 			var badge := Label.new()
-			var texte_etat := "%s · %d" % [str(etat["nom"]), int(etat["duree"])]
-			texte_etat += " tour" if int(etat["duree"]) == 1 else " tours"
+			var type_etat := str(etat["type"])
+			var type_affiche := "[BUFF]" if type_etat == "buff" else ("[CONTRÔLE]" if type_etat == "control" else "[MALUS]")
+			var texte_etat := "%s %s — %d tour%s" % [
+				type_affiche, str(etat["nom"]), int(etat["duree"]),
+				"" if int(etat["duree"]) == 1 else "s"
+			]
 			if int(etat["piles"]) > 1:
-				texte_etat += " (x%d)" % int(etat["piles"])
+				texte_etat += " · %d cumuls" % int(etat["piles"])
 			badge.text = texte_etat
 			badge.tooltip_text = "%s\n%s" % [str(etat["nom"]), str(etat["description"])]
 			badge.add_theme_font_size_override("font_size", 12)
-			badge.add_theme_color_override("font_shadow_color", Color.BLACK)
-			badge.add_theme_constant_override("shadow_offset_x", 1)
-			badge.add_theme_constant_override("shadow_offset_y", 1)
-			match str(etat["type"]):
+			badge.add_theme_color_override("font_outline_color", Color("#090e13"))
+			badge.add_theme_constant_override("outline_size", 2)
+			match type_etat:
 				"buff":
-					badge.add_theme_color_override("font_color", Color("#81c784"))
+					badge.add_theme_color_override("font_color", Color("#a5e6ae"))
 				"control":
-					badge.add_theme_color_override("font_color", Color("#ffd166"))
+					badge.add_theme_color_override("font_color", Color("#ffd978"))
 				_:
-					badge.add_theme_color_override("font_color", Color("#ff8a80"))
+					badge.add_theme_color_override("font_color", Color("#ffb0a7"))
 			legende.add_child(badge)
 		bloc.add_child(legende)
-	_liste_roster.add_child(bloc)
+
+func _creer_style_panneau(fond: Color, bordure: Color, epaisseur: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fond
+	style.border_color = bordure
+	style.set_border_width_all(epaisseur)
+	style.set_corner_radius_all(7)
+	style.content_margin_left = 6.0
+	style.content_margin_right = 6.0
+	style.content_margin_top = 4.0
+	style.content_margin_bottom = 4.0
+	return style
 
 # états actifs d'un combattant pour le roster : nom, type, description,
 # durée restante et piles (même source que la fiche ennemi)
@@ -786,30 +870,121 @@ func _actualiser_fiche_ennemi() -> void:
 	_barre_vie_ennemi.max_value = vie_max
 	_barre_vie_ennemi.value = vie
 	_label_vie_ennemi.text = "%d / %d" % [vie, vie_max]
-	_label_stats_ennemi.text = "ATTAQUE : %d\nPORTEE : %d cases\nDEPLACEMENT : %d PM" % [
+	_label_stats_ennemi.text = "Attaque : %d\nPortée : %d cases\nDéplacement : %d PM" % [
 		int(cible.get("degats_attaque")),
 		int(cible.get("portee_attaque")),
 		int(cible.get("pm_max")),
 	]
 	_label_etats_ennemi.text = _texte_etats_cible(cible)
+	var nombre_etats := 1 if _label_etats_ennemi.text == "Aucun effet actif" else _label_etats_ennemi.text.split("\n").size()
+	_label_etats_ennemi.custom_minimum_size.y = maxf(40.0, float(nombre_etats * 20))
+	var taille_minimale := _fiche_ennemi.get_combined_minimum_size()
+	_fiche_ennemi.size = Vector2(maxf(320.0, taille_minimale.x), maxf(250.0, taille_minimale.y))
 
 func _texte_etats_cible(cible: Node) -> String:
 	if cible == null or not is_instance_valid(cible):
-		return "Aucun"
+		return "Aucun effet actif"
 	var effets: Dictionary = _etats_actifs.get(cible.get_instance_id(), {})
 	if effets.is_empty():
-		return "Aucun"
+		return "Aucun effet actif"
 	var lignes: Array[String] = []
 	for id_texte in effets:
 		var definition: Dictionary = Personnage.etats.get(int(id_texte), {})
 		var nom_etat: String = str(definition.get("nom", "Etat %d" % int(id_texte)))
+		var type_etat := str(definition.get("type", "debuff"))
+		var type_affiche := "[BUFF]" if type_etat == "buff" else ("[CONTRÔLE]" if type_etat == "control" else "[MALUS]")
 		var effet_actif: Dictionary = effets[id_texte]
 		var piles: int = int(effet_actif.get("piles", 1))
 		var duree: int = int(effet_actif.get("duree", 1))
 		var duree_texte: String = "1 tour" if duree == 1 else "%d tours" % duree
-		var piles_texte: String = " x%d" % piles if piles > 1 else ""
-		lignes.append("%s - %s%s" % [nom_etat, duree_texte, piles_texte])
+		var piles_texte: String = " · %d cumuls" % piles if piles > 1 else ""
+		lignes.append("%s %s — %s%s" % [type_affiche, nom_etat, duree_texte, piles_texte])
 	return "\n".join(lignes)
+
+func _details_etats_cible(cible: Node) -> Array[Dictionary]:
+	var resultat: Array[Dictionary] = []
+	if cible == null or not is_instance_valid(cible):
+		return resultat
+	var effets: Dictionary = _etats_actifs.get(cible.get_instance_id(), {})
+	for id_texte in effets:
+		var id_etat := int(id_texte)
+		var definition: Dictionary = Personnage.etats.get(int(id_texte), {})
+		var nom_etat := str(definition.get("nom", "État %d" % id_etat))
+		var description := str(definition.get("description", ""))
+		if description.is_empty():
+			description = "Effet de combat actif."
+		var effet_actif: Dictionary = effets[id_texte]
+		var duree := int(effet_actif.get("duree", 1))
+		var duree_texte := "Durée restante : %d tour%s" % [
+			duree, "" if duree == 1 else "s"
+		]
+		var piles := int(effet_actif.get("piles", 1))
+		var infobulle := "%s\n%s" % [nom_etat, description]
+		infobulle += "\n" + duree_texte
+		if piles > 1:
+			infobulle += "\nCumuls : %d" % piles
+		resultat.append({
+			"icone": _icone_etat(id_etat, str(definition.get("type", "debuff"))),
+			"type": str(definition.get("type", "debuff")),
+			"infobulle": infobulle,
+		})
+	return resultat
+
+func _icone_etat(id_etat: int, type_etat: String) -> Texture2D:
+	match id_etat:
+		10, 11, 14:
+			return ICONE_ETAT_BOUCLIER
+		1, 4:
+			return ICONE_ETAT_VERROU
+		2, 3:
+			return ICONE_ETAT_CROIX
+		8, 9:
+			return ICONE_ETAT_FLECHE
+		12:
+			return ICONE_ETAT_VIE
+		13:
+			return ICONE_ETAT_EPEE
+		16:
+			return ICONE_ETAT_GEMME
+	match type_etat:
+		"buff":
+			return ICONE_ETAT_EPEE
+		"control":
+			return ICONE_ETAT_VERROU
+		_:
+			return ICONE_ETAT_CROIX
+
+func _styliser_fiche_ennemi() -> void:
+	_fiche_ennemi.custom_minimum_size = Vector2(320, 0)
+	_fiche_ennemi.add_theme_stylebox_override(
+		"panel", _creer_style_panneau(Color("#101923"), Color("#d6aa54"), 2)
+	)
+	var titre_ennemi := _ui.get_node("FicheEnnemi/Marges/Colonne/Titre") as Label
+	titre_ennemi.add_theme_color_override("font_color", Color("#ffd978"))
+	titre_ennemi.add_theme_font_size_override("font_size", 17)
+	_label_nom_ennemi.add_theme_color_override("font_color", Color("#ffd978"))
+	_label_nom_ennemi.add_theme_font_size_override("font_size", 18)
+	_barre_vie_ennemi.custom_minimum_size.x = 130.0
+	_label_vie_ennemi.add_theme_color_override("font_color", Color("#fff4df"))
+	_label_vie_ennemi.add_theme_color_override("font_outline_color", Color("#090e13"))
+	_label_vie_ennemi.add_theme_constant_override("outline_size", 2)
+	_label_vie_ennemi.add_theme_font_size_override("font_size", 16)
+	_label_stats_ennemi.custom_minimum_size.y = 0
+	_label_stats_ennemi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_label_stats_ennemi.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_label_stats_ennemi.add_theme_color_override("font_color", Color("#e7edf2"))
+	_label_stats_ennemi.add_theme_font_size_override("font_size", 15)
+	var titre_etats := _ui.get_node("FicheEnnemi/Marges/Colonne/EtatsTitre") as Label
+	titre_etats.text = "ÉTATS ACTIFS"
+	titre_etats.add_theme_color_override("font_color", Color("#ffd978"))
+	titre_etats.add_theme_font_size_override("font_size", 15)
+	_label_etats_ennemi.custom_minimum_size.y = 40
+	_label_etats_ennemi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_label_etats_ennemi.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_label_etats_ennemi.add_theme_color_override("font_color", Color("#fff4df"))
+	_label_etats_ennemi.add_theme_color_override("font_outline_color", Color("#090e13"))
+	_label_etats_ennemi.add_theme_constant_override("outline_size", 2)
+	_label_etats_ennemi.add_theme_font_size_override("font_size", 14)
 
 func _positionner_fiche_ennemi() -> void:
 	if _fiche_ennemi == null or not _fiche_ennemi.visible:
@@ -970,12 +1145,12 @@ func lancer_combat(groupe = null) -> void:
 	if _souris_sur_ennemi:
 		_survol_ennemi()
 	placement_commence.emit()
-	# roster des combattants : visible pendant le combat, tour actif nul
+	# Affiche le bouton des combattants pendant le placement.
 	# jusqu'à la première annonce (le placement n'est le tour de personne)
 	_combattant_actif = null
 	_retirer_marqueur_tour()
 	tour_actif_change.emit(_combattant_actif)
-	defplier_roster()
+	_rafraichir_roster()
 	_rafraichir_roster()
 	# monde partagé : annoncer le combat contre ce camp (lookup au
 	# runtime : Reseau n'est pas chargé dans l'éditeur)
@@ -1036,12 +1211,12 @@ func lancer_duel(adversaire: SCRIPT_ADVERSAIRE_PVP, premier: bool) -> void:
 	_mettre_a_jour_etiquette_etats()
 	_actualiser_fiche_ennemi()
 	placement_commence.emit()
-	# roster des combattants : visible pendant le duel, tour actif nul
+	# Affiche le bouton des combattants pendant le placement.
 	# jusqu'à la première annonce
 	_combattant_actif = null
 	_retirer_marqueur_tour()
 	tour_actif_change.emit(_combattant_actif)
-	defplier_roster()
+	_rafraichir_roster()
 	_rafraichir_roster()
 
 # case de départ d'un duelliste : le premier à gauche (case joueur),
@@ -1926,6 +2101,9 @@ func _quitter_arene() -> void:
 		if is_instance_valid(entite):
 			entite.arreter_deplacement_combat()
 			entite.global_position = _positions_exploration[entite]
+			if entite.has_method("afficher_etats_combat"):
+				var aucun_etat: Array[Dictionary] = []
+				entite.afficher_etats_combat(aucun_etat)
 			# un ennemi qui survit au combat (défaite ou fuite) retrouve
 			# ses stats d'origine en exploration
 			if entite.has_method("assouplir"):
@@ -2493,6 +2671,10 @@ func terminer_tour(cible: Node) -> void:
 
 func _mettre_a_jour_etiquette_etats() -> void:
 	_actualiser_fiche_ennemi()
+	if en_combat:
+		for ennemi in ennemis_actifs():
+			if ennemi.has_method("afficher_etats_combat"):
+				ennemi.call("afficher_etats_combat", _details_etats_cible(ennemi))
 	var interface_hud: Node = get_tree().current_scene.find_child("HUD", true, false)
 	if interface_hud != null and interface_hud.has_method("maj_etats_joueur"):
 		interface_hud.call("maj_etats_joueur", _texte_etats_cible(_joueur))

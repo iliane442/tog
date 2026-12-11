@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const ChoixDirect := preload("res://scripts/ui/choix_direct.gd")
+
 const THEME := preload("res://themes/theme_pirate.tres")
 const TAILLE_CASE := 64.0
 
@@ -12,7 +14,7 @@ var _cale: ItemList
 var _quantite: SpinBox
 var _bouton_depot: Button
 var _bouton_retrait: Button
-var _liste_trophees: OptionButton
+var _liste_trophees: ChoixDirect
 var _carte: TextureRect
 var _marques: Control
 var _dimensions_port := Vector2.ZERO
@@ -85,7 +87,8 @@ func _preparer_vue(id: String, titre: String) -> void:
 func ouvrir_choix_atelier(indice: int) -> void:
 	_preparer_vue("choix_atelier", "Atelier %d" % (indice + 1))
 	_etiquette(_contenu, "%s Berry depuis la caisse d’équipage" % prix_affiche(Personnage.NAVIRES.PRIX_ATELIER))
-	var choix := OptionButton.new()
+	var choix := ChoixDirect.new()
+	choix.boutons = true
 	_contenu.add_child(choix)
 	for metier in Personnage.professions():
 		choix.add_item(str(Personnage.professions()[metier]["nom"]))
@@ -101,8 +104,11 @@ func _ouvrir_chambre() -> void:
 	for categorie: String in Personnage.NAVIRES.DECORS:
 		var ligne := HBoxContainer.new()
 		_contenu.add_child(ligne)
-		_etiquette(ligne, categorie.capitalize()).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var choix := OptionButton.new()
+		var etiquette := _etiquette(ligne, categorie.capitalize())
+		etiquette.custom_minimum_size.x = 130.0
+		var choix := ChoixDirect.new()
+		choix.boutons = true
+		choix.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ligne.add_child(choix)
 		for nom: String in Personnage.NAVIRES.DECORS[categorie]:
 			choix.add_item(nom)
@@ -236,7 +242,8 @@ func _ouvrir_cabine() -> void:
 	var actions := HBoxContainer.new()
 	_contenu.add_child(actions)
 	_etiquette(actions, "Trophée exposé")
-	_liste_trophees = OptionButton.new()
+	_liste_trophees = ChoixDirect.new()
+	_liste_trophees.hauteur_liste = 84.0
 	_liste_trophees.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(_liste_trophees)
 	_liste_trophees.add_item("Aucun trophée")

@@ -281,6 +281,21 @@ func _preparer_navigation() -> void:
 	for case in _sol.get_used_cells():
 		_navigation.set_point_solid(case, false)
 
+func chemin_exploration_vers_case(arrivee: Vector2i) -> Dictionary:
+	if _sol == null or not _navigation.region.has_area():
+		return {"ok": false, "raison": "La grille d'exploration n'est pas disponible."}
+	var depart := ma_case()
+	if not _navigation.region.has_point(depart) or _navigation.is_point_solid(depart):
+		return {"ok": false, "raison": "La position du joueur est hors de la grille praticable."}
+	if not _navigation.region.has_point(arrivee) or _navigation.is_point_solid(arrivee):
+		return {"ok": false, "raison": "La destination n'est pas une case praticable."}
+	if depart == arrivee:
+		return {"ok": true, "cases": []}
+	var cases: Array[Vector2i] = _navigation.get_id_path(depart, arrivee)
+	if cases.is_empty():
+		return {"ok": false, "raison": "Aucun chemin praticable ne relie ces cases."}
+	return {"ok": true, "cases": cases}
+
 func rejoindre_interaction(destination: Vector2, action: Callable) -> void:
 	if _combat_manager != null and _combat_manager.en_combat:
 		return

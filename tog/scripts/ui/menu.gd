@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const ChoixDirect := preload("res://scripts/ui/choix_direct.gd")
+
 signal menu_ouvert
 signal menu_ferme
 
@@ -18,8 +20,28 @@ const LOT_OUVERTURE_MAX := 1000
 
 const FICHE_MENU := preload("res://themes/fiche_menu.tres")
 const TAILLE_MENU := Vector2(1380, 840)
+const TAILLE_CARNET := Vector2(768, 1024)
+const TAILLE_CATALOGUE := Vector2(1152, 768)
+const LARGEUR_NAVIGATION_FICHE := 1180.0
+const HAUTEUR_NAVIGATION_FICHE := 56.0
+const LIBELLES_DETAILS := {
+	"personnage": "Apparence et navire",
+	"sorts": "Barre et maîtrise",
+	"metiers": "Vue d’ensemble de l’atelier",
+}
 const TAILLE_CASE_EQUIP := Vector2(58, 58)
 const ESPACEMENT_CASE_EQUIP := 8.0
+const SECTIONS := [
+	{"id": "personnage", "nom": "Personnage"},
+	{"id": "sorts", "nom": "Sorts"},
+	{"id": "quetes", "nom": "Quêtes"},
+	{"id": "inventaire", "nom": "Inventaire"},
+	{"id": "wiki", "nom": "Wiki"},
+	{"id": "metiers", "nom": "Métiers"},
+	{"id": "hotel", "nom": "Hôtel des ventes"},
+	{"id": "equipage", "nom": "Équipage"},
+	{"id": "reputation", "nom": "Réputation"},
+]
 const EMPLACEMENTS_GAUCHE: Array[String] = ["tête", "corps", "cape", "main", "ceinture", "pantalon"]
 const EMPLACEMENTS_DROIT: Array[String] = ["visage", "cou", "arme", "arme2", "anneau1", "anneau2", "pieds"]
 const FONDS := {
@@ -49,16 +71,31 @@ var _barre_apercu: PanelContainer
 var _mise_a_jour_sac_prevue := false
 var _mode_inventaire_compact := false
 var _visuel_portrait_charge := ""
+var _race_apparences_chargee := ""
 var _tweens_cases: Dictionary = {}
 var _cache_icones_objets: Dictionary = {}
-@onready var option_type_inventaire: OptionButton = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/FiltresSac/Categorie
-@onready var case_portables: CheckBox = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/CasePortables
-@onready var champ_recherche_sac: LineEdit = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/FiltresSac/ChampRechercheSac
-@onready var tri_sac: OptionButton = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/FiltresSac/TriSac
+var _type_sac: Variant = null
+var _types_presents: Array[String] = []
+var _boutons_categories: Dictionary[String, Button] = {}
+var _onglets_sections: Dictionary[String, Button] = {}
+@onready var navigation_sections: HBoxContainer = $Fenetre/NavigationSections
+@onready var categories_sac: HFlowContainer = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/CategoriesSac
+@onready var bouton_toutes_categories: Button = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/CategoriesSac/Tous
+@onready var case_portables: CheckBox = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/ReglagesSac/CasePortables
+@onready var effacer_emplacement: Button = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/ReglagesSac/EffacerEmplacement
+@onready var champ_recherche_sac: LineEdit = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/ChampRechercheSac
+@onready var tri_nom: Button = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/ReglagesSac/TriSac/ParNom
+@onready var tri_rarete: Button = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/ReglagesSac/TriSac/ParRarete
 # ordre d'affichage du sac : par nom (défaut) ou par rareté décroissante
 var _tri_par_rarete := false
 @onready var btn_manger_fruit: Button = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/DetailItem/MargesDetail/ColonneDetail/ActionsItem/BtnMangerFruit
 @onready var btn_barre_objets: Button = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/DetailItem/MargesDetail/ColonneDetail/ActionsItem/BtnBarreObjets
+@onready var btn_vendre: Button = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/DetailItem/MargesDetail/ColonneDetail/ActionsItem/BtnVendre
+var _bouton_details_section: Button
+var _vue_details := false
+@onready var fiche_personnage: FichePersonnage = $Fenetre/FichePersonnage
+@onready var fiche_sorts: FicheSorts = $Fenetre/FicheSorts
+@onready var fiche_metiers: FicheMetiers = $Fenetre/FicheMetiers
 @onready var retour_accueil: Button = $Fenetre/RetourAccueil
 var filtre_portables := false
 # clic sur un emplacement du paperdoll : la grille ne montre plus
@@ -90,7 +127,7 @@ const AIDE_STATS := {
 	"defense": "Défense : chaque point absorbe une part croissante des dégâts reçus (dégâts x 100 / (100 + défense)) — 100 points réduisent tout coup de moitié.",
 }
 
-@onready var monnaie: Label = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/FiltresSac/Monnaie
+@onready var monnaie: Label = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/EnteteSac/Monnaie
 @onready var nombre_objets: Label = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/EnteteSac/NombreObjets
 @onready var btn_utiliser: Button = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/DetailItem/MargesDetail/ColonneDetail/ActionsItem/BtnUtiliser
 const SCENE_CASE_INVENTAIRE := preload("res://scenes/case_inventaire.tscn")
@@ -107,16 +144,16 @@ const SCENE_CASE_EQUIPEMENT := preload("res://scenes/case_equipement.tscn")
 @onready var contenu_sorts: VBoxContainer = $Fenetre/Corps/ContenuSorts
 @onready var label_nom: Label = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/Identite/Nom
 @onready var ligne_apparence: HBoxContainer = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/Identite/LigneApparence
-@onready var option_apparence: OptionButton = ligne_apparence.get_node("OptionApparence")
+@onready var option_apparence: ChoixDirect = ligne_apparence.get_node("OptionApparence")
 @onready var portrait_identite: TextureRect = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/PortraitCadre/Portrait
 @onready var portrait_identite_defaut: Texture2D = portrait_identite.texture
 @onready var label_race_classe: Label = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/Identite/RaceClasse
 @onready var label_niveau: Label = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/Identite/Niveau
 @onready var label_navire: Label = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/Identite/Navire
-@onready var label_xp: Label = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/XP
-@onready var label_vie: Label = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/Vie
-@onready var label_argent: Label = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/Argent
-@onready var label_points: Label = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/Points
+@onready var label_xp: Label = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/ResumeRapide/XP
+@onready var label_vie: Label = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/ResumeRapide/Vie
+@onready var label_argent: Label = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/ResumeRapide/Argent
+@onready var label_points: Label = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/ResumeRapide/Points
 @onready var btn_valider: Button = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/ActionsStats/BtnValider
 @onready var btn_reinitialiser: Button = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/ActionsStats/BtnReinitialiser
 @onready var outils_dev: HFlowContainer = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/OutilsDev
@@ -141,7 +178,7 @@ const SCENE_CASE_EQUIPEMENT := preload("res://scenes/case_equipement.tscn")
 @onready var prix_detail: Label = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/DetailItem/MargesDetail/ColonneDetail/DefilementDetails/InfosItem/PrixItem
 @onready var compteur_wiki: Label = $Fenetre/Corps/ContenuWiki/CompteurWiki
 @onready var champ_recherche: LineEdit = $Fenetre/Corps/ContenuWiki/ChampRechercheWiki
-@onready var option_type_wiki: OptionButton = $Fenetre/Corps/ContenuWiki/LigneFiltreWiki/OptionTypeWiki
+@onready var option_type_wiki: ChoixDirect = $Fenetre/Corps/ContenuWiki/LigneFiltreWiki/OptionTypeWiki
 @onready var btn_donner_item_wiki: Button = $Fenetre/Corps/ContenuWiki/ZoneWiki/DetailWiki/MargesWiki/ColonneWiki/BtnDonnerItemWiki
 @onready var liste_wiki: ItemList = $Fenetre/Corps/ContenuWiki/ZoneWiki/ListeWiki
 @onready var icone_wiki: TextureRect = $Fenetre/Corps/ContenuWiki/ZoneWiki/DetailWiki/MargesWiki/ColonneWiki/IconeWiki
@@ -176,7 +213,6 @@ var _boutons_navire: Dictionary = {}
 @onready var zone_inventaire: HBoxContainer = $Fenetre/Corps/ContenuInventaire/ZoneInventaire
 @onready var zone_inventaire_compacte: ScrollContainer = $Fenetre/Corps/ContenuInventaire/ZoneInventaireCompacte
 @onready var colonne_compacte: VBoxContainer = $Fenetre/Corps/ContenuInventaire/ZoneInventaireCompacte/ColonneCompacte
-@onready var onglets: HBoxContainer = $Fenetre/Navigation
 @onready var silhouette: Control = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSilhouette/ColonnePersonnage/Silhouette
 @onready var portrait_equipement: TextureRect = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSilhouette/ColonnePersonnage/Silhouette/PortraitEquipement
 @onready var nom_niveau_inventaire: Label = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSilhouette/ColonnePersonnage/ResumePersonnage/NomNiveau
@@ -185,7 +221,7 @@ var _boutons_navire: Dictionary = {}
 @onready var info_achats_hotel: Label = $Fenetre/Corps/ContenuHotel/ZoneHotel/PanneauAchats/MargesAchats/ColonneAchats/InfoAchats
 @onready var liste_achats_hotel: VBoxContainer = $Fenetre/Corps/ContenuHotel/ZoneHotel/PanneauAchats/MargesAchats/ColonneAchats/DefilementAchats/ListeAchats
 @onready var liste_ventes_hotel: VBoxContainer = $Fenetre/Corps/ContenuHotel/ZoneHotel/PanneauVentes/MargesVentes/ColonneVentes/DefilementVentes/ListeVentes
-@onready var champ_objet_hotel: OptionButton = $Fenetre/Corps/ContenuHotel/ZoneHotel/PanneauVentes/MargesVentes/ColonneVentes/RangeeObjet/ChampObjet
+@onready var champ_objet_hotel: ChoixDirect = $Fenetre/Corps/ContenuHotel/ZoneHotel/PanneauVentes/MargesVentes/ColonneVentes/RangeeObjet/ChampObjet
 @onready var nb_quantite_hotel: SpinBox = $Fenetre/Corps/ContenuHotel/ZoneHotel/PanneauVentes/MargesVentes/ColonneVentes/RangeeMise/NbQuantite
 @onready var nb_prix_hotel: SpinBox = $Fenetre/Corps/ContenuHotel/ZoneHotel/PanneauVentes/MargesVentes/ColonneVentes/RangeePrix/NbPrix
 @onready var btn_mettre_hotel: Button = $Fenetre/Corps/ContenuHotel/ZoneHotel/PanneauVentes/MargesVentes/ColonneVentes/RangeeMise/BtnMettre
@@ -212,7 +248,7 @@ var _boutons_navire: Dictionary = {}
 @onready var colonne_equipage: VBoxContainer = info_caisse.get_parent()
 @onready var titre_caisse: Label = colonne_equipage.get_node("TitreCaisse")
 @onready var forme_virement: HBoxContainer = colonne_equipage.get_node("FormeVirement")
-@onready var choix_destinataire: OptionButton = forme_virement.get_node("Destinataire")
+@onready var choix_destinataire: ChoixDirect = forme_virement.get_node("Destinataire")
 @onready var montant_virement: SpinBox = forme_virement.get_node("Montant")
 @onready var btn_virement: Button = forme_virement.get_node("Envoyer")
 @onready var titre_galions: Label = colonne_equipage.get_node("TitreGalions")
@@ -220,7 +256,7 @@ var _boutons_navire: Dictionary = {}
 @onready var forme_galions: HBoxContainer = colonne_equipage.get_node("FormeGalions")
 @onready var quantite_galions: SpinBox = forme_galions.get_node("Quantite")
 @onready var btn_acheter_galions: Button = forme_galions.get_node("Acheter")
-var _choix_modele_galion: OptionButton
+var _choix_modele_galion: ChoixDirect
 var _liste_galions: VBoxContainer
 @onready var titre_journal: Label = $Fenetre/Corps/ContenuEquipage/ZoneEquipage/PanneauFlotte/MargesFlotte/ColonneFlotte/TitreJournal
 @onready var liste_journal: VBoxContainer = $Fenetre/Corps/ContenuEquipage/ZoneEquipage/PanneauFlotte/MargesFlotte/ColonneFlotte/DefilementJournal/ListeJournal
@@ -327,22 +363,33 @@ func _ready() -> void:
 	_ajuster_fenetre()
 	get_viewport().size_changed.connect(_ajuster_fenetre)
 	$Fenetre/FermerPlanche.pressed.connect(fermer)
-	option_type_inventaire.item_selected.connect(_on_type_inventaire_selectionne)
+	fiche_personnage.fermeture_demandee.connect(fermer)
+	fiche_personnage.ajout_stat_demande.connect(_on_augmenter_stat)
+	fiche_personnage.stat_gui_input.connect(_on_stat_bouton_input)
+	fiche_personnage.validation_demandee.connect(_on_valider_points)
+	fiche_personnage.reinitialisation_demandee.connect(_on_reinitialiser_points)
+	fiche_sorts.fermeture_demandee.connect(fermer)
+	fiche_sorts.action_sort_demandee.connect(_basculer_sort_barre)
+	fiche_sorts.pouvoir_fruit_demande.connect(_on_utiliser_pouvoir_fruit)
+	fiche_metiers.fermeture_demandee.connect(fermer)
+	bouton_toutes_categories.pressed.connect(_choisir_type_sac.bind(null))
+	effacer_emplacement.pressed.connect(_effacer_filtre_emplacement)
+	tri_nom.pressed.connect(_on_tri_sac_choisi.bind(false))
+	tri_rarete.pressed.connect(_on_tri_sac_choisi.bind(true))
 	option_apparence.item_selected.connect(_sur_apparence_choisie)
 	case_portables.toggled.connect(_on_portables_toggle)
 	champ_recherche_sac.text_changed.connect(_on_recherche_sac)
-	tri_sac.add_item("Tri : nom")
-	tri_sac.add_item("Tri : rareté")
-	tri_sac.select(0)
-	tri_sac.item_selected.connect(_on_tri_sac_choisi)
+
 	btn_utiliser.pressed.connect(_on_bouton_utiliser)
 	btn_manger_fruit.pressed.connect(_on_bouton_manger_fruit)
 	btn_barre_objets.pressed.connect(_on_bouton_barre_objets)
+	btn_vendre.pressed.connect(_on_bouton_vendre)
 	retour_accueil.pressed.connect(_confirmer_retour_accueil)
 	_creer_emplacements()
 	silhouette.resized.connect(_positionner_emplacements)
 	call_deferred("_positionner_emplacements")
-	_connecter_onglets()
+	_construire_section_reputation()
+	_construire_navigation_sections()
 	btn_equiper.pressed.connect(_on_bouton_equiper)
 	btn_auto_equipement.pressed.connect(_on_auto_equipement)
 	btn_ouvrir_coffre.pressed.connect(_on_bouton_ouvrir_coffre)
@@ -365,7 +412,9 @@ func _ready() -> void:
 		var bouton_ajouter: Button = ligne_stat["ajouter"] as Button
 		bouton_ajouter.pressed.connect(_on_augmenter_stat.bind(cle))
 		bouton_ajouter.gui_input.connect(_on_stat_bouton_input.bind(cle))
-		bouton_ajouter.tooltip_text = str(AIDE_STATS.get(cle, "")) + "\nClic droit : choisir le nombre de points."
+		var aide := str(AIDE_STATS.get(cle, "")) + "\nClic droit : choisir le nombre de points."
+		bouton_ajouter.tooltip_text = aide
+		fiche_personnage.definir_aide_stat(cle, aide)
 	champ_recherche.text_changed.connect(func(_t): maj_wiki())
 	liste_wiki.item_selected.connect(_selectionner_objet_wiki)
 	option_type_wiki.item_selected.connect(func(_i): maj_wiki())
@@ -390,7 +439,7 @@ func _ready() -> void:
 	btn_deposer.pressed.connect(_on_deposer_caisse)
 	btn_retirer_caisse.pressed.connect(_on_retirer_caisse)
 	btn_virement.pressed.connect(_on_virement)
-	choix_destinataire.item_selected.connect(func(index: int): btn_virement.disabled = index == 0)
+	choix_destinataire.item_selected.connect(func(index: int): btn_virement.disabled = index <= 0)
 	btn_acheter_galions.pressed.connect(_on_acheter_galions)
 	_choix_modele_galion = _choix_galions()
 	forme_galions.add_child(_choix_modele_galion)
@@ -403,15 +452,68 @@ func _ready() -> void:
 	Equipages.equipage_modifie.connect(_on_equipage_modifie)
 
 func _ajuster_fenetre() -> void:
-	var taille_ecran: Vector2 = get_viewport().get_visible_rect().size
-	var facteur := minf(1.0, minf(taille_ecran.x / TAILLE_MENU.x, taille_ecran.y / TAILLE_MENU.y) * 0.96)
-	fenetre.offset_left = -TAILLE_MENU.x * 0.5
-	fenetre.offset_right = TAILLE_MENU.x * 0.5
-	fenetre.offset_top = -TAILLE_MENU.y * 0.5
-	fenetre.offset_bottom = TAILLE_MENU.y * 0.5
-	fenetre.pivot_offset = TAILLE_MENU * 0.5
+	var taille_ecran := get_viewport().get_visible_rect().size
+	var taille_fenetre := TAILLE_MENU
+	var fiche := _affiche_fiche_illustree()
+	var hauteur_navigation := HAUTEUR_NAVIGATION_FICHE if fiche else 0.0
+	if fiche:
+		taille_fenetre = TAILLE_CARNET if section_actuelle == "personnage" else TAILLE_CATALOGUE
+	var largeur := maxf(taille_fenetre.x, LARGEUR_NAVIGATION_FICHE) if fiche else taille_fenetre.x
+	var hauteur := taille_fenetre.y + hauteur_navigation
+	var facteur := minf(1.0, minf(taille_ecran.x / largeur, taille_ecran.y / hauteur) * 0.96)
+	fenetre.offset_left = -taille_fenetre.x * 0.5
+	fenetre.offset_right = taille_fenetre.x * 0.5
+	fenetre.offset_top = (hauteur_navigation - taille_fenetre.y) * 0.5
+	fenetre.offset_bottom = hauteur * 0.5
+	fenetre.pivot_offset = Vector2(-fenetre.offset_left, -fenetre.offset_top)
 	fenetre.scale = Vector2.ONE * facteur
 	_adapter_inventaire(facteur < 0.82)
+	_adapter_navigation(fiche, taille_fenetre.x)
+
+
+func _construire_navigation_sections() -> void:
+	var groupe := ButtonGroup.new()
+	for section: Dictionary in SECTIONS:
+		var id: String = section["id"]
+		var onglet := Button.new()
+		onglet.text = str(section["nom"])
+		onglet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		onglet.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		onglet.add_theme_font_size_override("font_size", 16)
+		onglet.toggle_mode = true
+		onglet.button_group = groupe
+		onglet.pressed.connect(ouvrir.bind(id))
+		navigation_sections.add_child(onglet)
+		_onglets_sections[id] = onglet
+	_bouton_details_section = Button.new()
+	_bouton_details_section.add_theme_font_size_override("font_size", 16)
+	_bouton_details_section.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_bouton_details_section.pressed.connect(_basculer_details_section)
+	_bouton_details_section.hide()
+	navigation_sections.add_child(_bouton_details_section)
+
+
+func _adapter_navigation(fiche: bool, largeur_fenetre: float) -> void:
+	navigation_sections.position = Vector2((largeur_fenetre - LARGEUR_NAVIGATION_FICHE) * 0.5,
+		-HAUTEUR_NAVIGATION_FICHE) if fiche else Vector2(55, 166)
+	navigation_sections.size = Vector2(LARGEUR_NAVIGATION_FICHE, 44) if fiche else Vector2(1270, 48)
+	if not _onglets_sections.has(section_actuelle):
+		return
+	_onglets_sections[section_actuelle].button_pressed = true
+	_bouton_details_section.visible = LIBELLES_DETAILS.has(section_actuelle)
+	_bouton_details_section.text = "Fiche illustrée" if _vue_details else LIBELLES_DETAILS.get(section_actuelle, "")
+
+
+func _affiche_fiche_illustree() -> bool:
+	return LIBELLES_DETAILS.has(section_actuelle) and not _vue_details
+
+
+func _basculer_details_section() -> void:
+	_vue_details = not _vue_details
+	_ajuster_fenetre()
+	maj_section()
+	_bouton_details_section.grab_focus()
+
 
 func _adapter_inventaire(compact: bool) -> void:
 	if compact == _mode_inventaire_compact:
@@ -436,11 +538,7 @@ func _adapter_inventaire(compact: bool) -> void:
 	zone_inventaire_compacte.visible = compact
 	call_deferred("_positionner_emplacements")
 
-func _connecter_onglets() -> void:
-	_construire_section_reputation()
-	for enfant in onglets.get_children():
-		var bouton := enfant as Button
-		bouton.pressed.connect(ouvrir.bind(bouton.name.to_lower()))
+
 
 # construit la page Réputation dynamiquement (même style FICHE_MENU que les autres)
 var _rep_labels := {}
@@ -457,11 +555,6 @@ func _construire_section_reputation() -> void:
 	corps.move_child(panneau, corps.get_child_count() - 1)
 	contenus["reputation"] = panneau
 
-	# onglet
-	var bouton := Button.new()
-	bouton.name = "Reputation"
-	bouton.text = "Réputation"
-	onglets.add_child(bouton)
 
 	var defilement := ScrollContainer.new()
 	defilement.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -503,13 +596,13 @@ func _construire_section_reputation() -> void:
 	colonne.add_child(titre_loyaute)
 	_rep_labels["loyaute"] = _ajouter_ligne_reputation(colonne, "")
 
-	Reputation.prime_changee.connect(_maj_reputation)
-	Reputation.titre_debloque.connect(_maj_reputation)
-	Reputation.titre_equipe_change.connect(_maj_reputation)
-	Reputation.hostilite_changee.connect(_maj_reputation)
-	Reputation.ile_possedee.connect(_maj_reputation)
-	Reputation.ile_perdue.connect(_maj_reputation)
-	Reputation.loyaute_changee.connect(_maj_reputation)
+	Reputation.prime_changee.connect(_maj_reputation.unbind(1))
+	Reputation.titre_debloque.connect(_maj_reputation.unbind(1))
+	Reputation.titre_equipe_change.connect(_maj_reputation.unbind(1))
+	Reputation.hostilite_changee.connect(_maj_reputation.unbind(2))
+	Reputation.ile_possedee.connect(_maj_reputation.unbind(1))
+	Reputation.ile_perdue.connect(_maj_reputation.unbind(1))
+	Reputation.loyaute_changee.connect(_maj_reputation.unbind(2))
 
 func _ajouter_ligne_reputation(parent: VBoxContainer, libelle: String) -> Label:
 	var label := Label.new()
@@ -520,7 +613,7 @@ func _ajouter_ligne_reputation(parent: VBoxContainer, libelle: String) -> Label:
 	parent.add_child(label)
 	return label
 
-func _maj_reputation(_arg := 0) -> void:
+func _maj_reputation() -> void:
 	if not contenus.has("reputation") or contenus["reputation"] == null:
 		return
 	_rep_labels["prime"].text = "Prime : %s berry" % _formater_nombre(Reputation.prime)
@@ -553,11 +646,13 @@ func _process(_delta: float) -> void:
 		fermer()
 	elif section_actuelle == "hotel" and Time.get_ticks_msec() >= _prochaine_maj_hotel_ms:
 		_maj_delai_hotel()
-	elif section_actuelle == "sorts" and fenetre.visible and not _boutons_pouvoirs_fruit.is_empty() \
-			and Time.get_ticks_msec() >= _prochaine_maj_pouvoirs_ms:
+	elif section_actuelle == "sorts" and Time.get_ticks_msec() >= _prochaine_maj_pouvoirs_ms:
 		_prochaine_maj_pouvoirs_ms = Time.get_ticks_msec() + 250
-		for id: String in _boutons_pouvoirs_fruit:
-			_maj_bouton_pouvoir_fruit(id, _boutons_pouvoirs_fruit[id])
+		if fiche_sorts.visible:
+			fiche_sorts.actualiser_action_selection()
+		else:
+			for id: String in _boutons_pouvoirs_fruit:
+				_maj_bouton_pouvoir_fruit(id, _boutons_pouvoirs_fruit[id])
 
 func _input(event: InputEvent) -> void:
 	if not fenetre.visible or not event is InputEventKey or not event.pressed or event.echo:
@@ -597,9 +692,11 @@ func ouvrir(section: String = "") -> void:
 	if fenetre.visible and section == section_actuelle:
 		return
 	if section != "":
+		_vue_details = false
 		section_actuelle = section
 	elif section_actuelle == "":
 		section_actuelle = "personnage"
+	_ajuster_fenetre()
 	var etait_fermee := not fenetre.visible
 	var combat := get_tree().current_scene.get_node_or_null("CombatManager")
 	retour_accueil.disabled = combat != null and combat.en_combat
@@ -612,7 +709,10 @@ func ouvrir(section: String = "") -> void:
 		_tween_fenetre = create_tween()
 		_tween_fenetre.tween_property(fenetre, "modulate:a", 1.0, 0.10)
 	maj_section()
-	(onglets.get_node(section_actuelle.capitalize()) as Button).grab_focus()
+	if fiche_sorts.visible:
+		fiche_sorts.focus_initial()
+	else:
+		_onglets_sections[section_actuelle].grab_focus()
 
 func fermer() -> void:
 	# les points non validés sont abandonnés à la fermeture
@@ -623,17 +723,25 @@ func fermer() -> void:
 		_tween_fenetre.kill()
 	get_viewport().gui_release_focus()
 	fenetre.hide()
+	_vue_details = false
 	$FondModal.hide()
 	set_process(false)
 	menu_ferme.emit()
 
 func maj_section() -> void:
 	var illustre := FONDS.has(section_actuelle)
+	var fiche_illustree := _affiche_fiche_illustree()
 	$Fenetre/FondIllustration.texture = FONDS.get(section_actuelle, FOND_AUTRES)
-	$Fenetre/Entete.visible = not illustre
-	$Fenetre/EmblemePirate.visible = not illustre
+	$Fenetre/FondIllustration.visible = not fiche_illustree
+	$Fenetre/Entete.visible = not illustre and not fiche_illustree
+	$Fenetre/EmblemePirate.visible = not illustre and not fiche_illustree
+	$Fenetre/Corps.visible = not fiche_illustree
+	retour_accueil.visible = not fiche_illustree
+	fiche_personnage.visible = fiche_illustree and section_actuelle == "personnage"
+	fiche_sorts.visible = fiche_illustree and section_actuelle == "sorts"
+	fiche_metiers.visible = fiche_illustree and section_actuelle == "metiers"
 	var fermer_planche: Button = $Fenetre/FermerPlanche
-	fermer_planche.visible = illustre
+	fermer_planche.visible = illustre and not fiche_illustree
 	if illustre:
 		var rect: Rect2 = FERMETURES[section_actuelle]
 		fermer_planche.position = rect.position
@@ -641,7 +749,6 @@ func maj_section() -> void:
 	var est_inventaire := section_actuelle == "inventaire"
 	zone_inventaire.visible = est_inventaire and not _mode_inventaire_compact
 	zone_inventaire_compacte.visible = est_inventaire and _mode_inventaire_compact
-	(onglets.get_node(section_actuelle.capitalize()) as Button).button_pressed = true
 	for section in contenus:
 		contenus[section].visible = section == section_actuelle
 	titre.text = noms_sections[section_actuelle]
@@ -652,7 +759,10 @@ func maj_section() -> void:
 		"personnage":
 			maj_personnage()
 		"sorts":
-			if _sorts_sales or _niveau_sorts != Personnage.niveau or _xp_fruit_affichee != Personnage.fruit_xp:
+			if fiche_sorts.visible:
+				fiche_sorts.adapter_disposition()
+				fiche_sorts.actualiser_catalogue()
+			elif _sorts_sales or _niveau_sorts != Personnage.niveau or _xp_fruit_affichee != Personnage.fruit_xp:
 				maj_sorts()
 		"quetes":
 			maj_quetes()
@@ -667,7 +777,10 @@ func maj_section() -> void:
 			if _wiki_a_actualiser:
 				maj_wiki()
 		"metiers":
-			maj_metiers()
+			if fiche_metiers.visible:
+				fiche_metiers.ouvrir(_icone_objet)
+			else:
+				maj_metiers()
 		"hotel":
 			maj_hotel()
 		"equipage":
@@ -703,6 +816,8 @@ func maj_personnage() -> void:
 		var bouton_ajouter: Button = ligne_stat["ajouter"] as Button
 		valeur_stat.text = str(int(Personnage.caracteristiques[cle]) + int(points_en_attente.get(cle, 0)))
 		bouton_ajouter.disabled = restants <= 0
+	if fiche_personnage.visible:
+		fiche_personnage.actualiser(points_en_attente, portrait_identite.texture)
 
 # résumé du navire sous l'identité : pièces installées emplacement
 # par emplacement, puis solidité et résistance avec leurs bonus
@@ -730,6 +845,8 @@ func _sur_personnage_modifie() -> void:
 			var details_inventaire := Inventaire.details_objet(detail_id_courant)
 			_maj_bouton_equiper(details_inventaire, detail_id_courant)
 			_maj_bouton_navire(details_inventaire, detail_id_courant)
+	elif section_actuelle == "sorts" and fiche_sorts.visible:
+		fiche_sorts.actualiser_catalogue()
 	elif section_actuelle == "equipage" and not Equipages.mon_equipage.is_empty():
 		_actualiser_solde_equipage()
 
@@ -746,19 +863,22 @@ func _sur_apparence_choisie(index: int) -> void:
 	_maj_apparence_personnage()
 
 func _maj_apparence_personnage() -> void:
-	var catalogue := Personnage.apparences_race(Personnage.race_id)
-	ligne_apparence.visible = not catalogue.is_empty()
-	option_apparence.clear()
+	if _race_apparences_chargee != Personnage.race_id:
+		_race_apparences_chargee = Personnage.race_id
+		var catalogue := Personnage.apparences_race(Personnage.race_id)
+		option_apparence.clear()
+		for id: String in catalogue:
+			option_apparence.add_item(catalogue[id]["nom"])
+			option_apparence.set_item_metadata(option_apparence.item_count - 1, id)
+	ligne_apparence.visible = option_apparence.item_count > 0
 	if not ligne_apparence.visible:
 		portrait_identite.texture = portrait_identite_defaut
 		return
 	var choix := Personnage.normaliser_apparence(Personnage.race_id, Personnage.apparence)
-	for id: String in catalogue:
-		option_apparence.add_item(catalogue[id]["nom"])
-		var index := option_apparence.item_count - 1
-		option_apparence.set_item_metadata(index, id)
-		if id == choix:
+	for index in option_apparence.item_count:
+		if option_apparence.get_item_metadata(index) == choix:
 			option_apparence.select(index)
+			break
 	_maj_portrait_equipement()
 	portrait_identite.texture = portrait_equipement.texture
 
@@ -783,8 +903,11 @@ func _rang_rarete(id: String) -> int:
 	return rang if rang >= 0 else PALIERS_RARETE_TRI.size()
 
 # l'utilisateur choisit l'ordre du sac : par nom ou par rareté
-func _on_tri_sac_choisi(index: int) -> void:
-	_tri_par_rarete = index == 1
+func _on_tri_sac_choisi(par_rarete: bool) -> void:
+	if _tri_par_rarete == par_rarete:
+		return
+	_tri_par_rarete = par_rarete
+	defilement_inventaire.scroll_vertical = 0
 	maj_grille()
 
 # libellé affiché d'un emplacement de filtre : paperdoll ou navire
@@ -1080,8 +1203,10 @@ func _construire_barre_sorts() -> void:
 	_barre_apercu = encadre
 
 func _sur_barre_modifiee() -> void:
-	if not fenetre.visible or section_actuelle != "sorts":
+	if not fenetre.visible or section_actuelle != "sorts" or fiche_sorts.visible:
 		_sorts_sales = true
+		if fenetre.visible and fiche_sorts.visible:
+			fiche_sorts.actualiser_actions()
 		return
 	if is_instance_valid(_barre_apercu):
 		liste_sorts.remove_child(_barre_apercu)
@@ -1313,26 +1438,59 @@ func _on_abandonner_quete(id: String) -> void:
 func _libelle_type_inventaire(type_item: String) -> String:
 	return LIBELLES_TYPES_INVENTAIRE.get(type_item, type_item.capitalize())
 
-func _maj_types_inventaire(types: Array) -> Variant:
-	var type_courant: Variant = null
-	if option_type_inventaire.selected >= 0:
-		type_courant = option_type_inventaire.get_item_metadata(option_type_inventaire.selected)
-	option_type_inventaire.clear()
-	option_type_inventaire.add_item("Tous les types")
-	var selection := 0
-	for type_item: String in types:
-		option_type_inventaire.add_item(_libelle_type_inventaire(type_item))
-		var index := option_type_inventaire.item_count - 1
-		option_type_inventaire.set_item_metadata(index, type_item)
-		if type_item == type_courant:
-			selection = index
-	option_type_inventaire.select(selection)
-	option_type_inventaire.disabled = types.is_empty()
-	return option_type_inventaire.get_item_metadata(selection)
+func _maj_categories_sac(ids: Array) -> void:
+	var types: Array[String] = []
+	for id: String in ids:
+		var type_objet := str(Inventaire.details_objet(id).get("type", ""))
+		if not types.has(type_objet):
+			types.append(type_objet)
+	types.sort_custom(func(a: String, b: String) -> bool:
+		return _libelle_type_inventaire(a).naturalnocasecmp_to(_libelle_type_inventaire(b)) < 0)
+	if _types_presents != types:
+		_types_presents = types
+		for bouton: Button in _boutons_categories.values():
+			categories_sac.remove_child(bouton)
+			bouton.queue_free()
+		_boutons_categories.clear()
+		for type_objet: String in types:
+			var bouton := Button.new()
+			bouton.text = _libelle_type_inventaire(type_objet)
+			bouton.custom_minimum_size.y = 30.0
+			bouton.add_theme_font_size_override("font_size", 15)
+			bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			bouton.toggle_mode = true
+			bouton.button_group = bouton_toutes_categories.button_group
+			bouton.pressed.connect(_choisir_type_sac.bind(type_objet))
+			categories_sac.add_child(bouton)
+			_boutons_categories[type_objet] = bouton
+		if _type_sac != null and not _boutons_categories.has(_type_sac):
+			_type_sac = null
 
-func _on_type_inventaire_selectionne(_index: int) -> void:
+	var par_emplacement := not filtre_emplacement.is_empty()
+	var bouton_actif := bouton_toutes_categories if _type_sac == null else _boutons_categories[_type_sac]
+	bouton_actif.button_pressed = not par_emplacement
+	case_portables.disabled = par_emplacement
+	effacer_emplacement.visible = par_emplacement
+	if par_emplacement:
+		effacer_emplacement.text = "%s ×" % _libelle_emplacement_filtre(filtre_emplacement)
+
+
+func _choisir_type_sac(type_objet: Variant) -> void:
+	if _type_sac == type_objet and filtre_emplacement.is_empty():
+		return
+	_type_sac = type_objet
+	filtre_emplacement = ""
 	defilement_inventaire.scroll_vertical = 0
 	maj_grille()
+
+
+func _effacer_filtre_emplacement() -> void:
+	filtre_emplacement = ""
+	defilement_inventaire.scroll_vertical = 0
+	maj_grille()
+	var bouton_actif := bouton_toutes_categories if _type_sac == null else _boutons_categories[_type_sac]
+	bouton_actif.grab_focus()
+
 
 func _on_portables_toggle(coche: bool) -> void:
 	filtre_portables = coche
@@ -1367,10 +1525,7 @@ func _rafraichir_sac() -> void:
 		maj_grille()
 		maj_equipement()
 
-func _objet_visible(id: String, type_choisi: Variant) -> bool:
-	# recherche par nom (cumulée aux autres filtres) : insensible à
-	# la casse, sur le nom affiché de l'objet
-	var filtre_nom := champ_recherche_sac.text.strip_edges().to_lower()
+func _objet_visible(id: String, filtre_nom: String) -> bool:
 	if filtre_nom != "" and not Inventaire.nom_objet(id).to_lower().contains(filtre_nom):
 		return false
 	# filtre par emplacement (clic sur le paperdoll) : il prime sur la
@@ -1379,7 +1534,7 @@ func _objet_visible(id: String, type_choisi: Variant) -> bool:
 		return _objet_pour_emplacement(id, filtre_emplacement)
 	if filtre_portables and not _est_portable(id):
 		return false
-	return type_choisi == null or Inventaire.details_objet(id).get("type", "") == type_choisi
+	return _type_sac == null or Inventaire.details_objet(id).get("type", "") == _type_sac
 
 # l'objet peut-il prendre la place visée ? les catégories « arme » et
 # « anneau » couvrent leurs deux emplacements (principal/secondaire,
@@ -1401,8 +1556,9 @@ func _objet_pour_emplacement(id: String, emplacement: String) -> bool:
 
 func maj_grille() -> void:
 	_grille_sale = false
-	var types: Array[String] = []
 	var ids: Array = Inventaire.objets.keys()
+	var filtre_nom := champ_recherche_sac.text.strip_edges().to_lower()
+	_maj_categories_sac(ids)
 	if _tri_par_rarete:
 		# la plus haute rareté d'abord, égalité départagée par le nom
 		ids.sort_custom(func(id_a: String, id_b: String) -> bool:
@@ -1414,25 +1570,13 @@ func maj_grille() -> void:
 	else:
 		ids.sort_custom(func(id_a: String, id_b: String) -> bool:
 			return Inventaire.nom_objet(id_a).naturalnocasecmp_to(Inventaire.nom_objet(id_b)) < 0)
-	# le menu des catégories ne propose que les types des objets qui
-	# passent aussi la recherche par nom
-	var filtre_nom_types := champ_recherche_sac.text.strip_edges().to_lower()
-	for id: String in ids:
-		if filtre_nom_types != "" and not Inventaire.nom_objet(id).to_lower().contains(filtre_nom_types):
-			continue
-		var type_item := str(Inventaire.details_objet(id).get("type", ""))
-		if not types.has(type_item) and (not filtre_portables or _est_portable(id)):
-			types.append(type_item)
-	types.sort_custom(func(a: String, b: String) -> bool:
-		return _libelle_type_inventaire(a).naturalnocasecmp_to(_libelle_type_inventaire(b)) < 0)
-	var type_choisi: Variant = _maj_types_inventaire(types)
 	var cases_existantes: Dictionary = {}
 	for enfant in grille.get_children():
 		var id_existant := str(enfant.get_meta("item_id", ""))
 		if id_existant != "":
 			cases_existantes[id_existant] = enfant
 	for id: String in ids:
-		if not _objet_visible(id, type_choisi):
+		if not _objet_visible(id, filtre_nom):
 			continue
 		var details := Inventaire.details_objet(id)
 		var quantite_objet: int = int(Inventaire.objets[id])
@@ -1460,16 +1604,18 @@ func maj_grille() -> void:
 	var grille_vide := grille.get_child_count() == 0
 	defilement_inventaire.visible = not grille_vide
 	label_vide.visible = grille_vide
-	if champ_recherche_sac.text.strip_edges() != "":
+	if filtre_nom != "" or filtre_emplacement != "":
 		label_vide.text = "Aucun objet ne correspond aux filtres."
 	elif filtre_portables:
 		label_vide.text = "Aucun équipement portable à ton niveau."
+	elif _type_sac != null:
+		label_vide.text = "Aucun objet dans cette catégorie."
 	else:
 		label_vide.text = "Inventaire vide"
 	_maj_monnaie_et_compteur()
 	var detail_disponible := false
 	if detail_id_courant != "" and Inventaire.objets.has(detail_id_courant):
-		detail_disponible = _objet_visible(detail_id_courant, type_choisi)
+		detail_disponible = _objet_visible(detail_id_courant, filtre_nom)
 	if detail_id_courant != "" and Personnage.est_equipe(detail_id_courant) != "":
 		detail_disponible = true
 	if detail_disponible:
@@ -1548,6 +1694,7 @@ func maj_detail_item(id: String) -> void:
 	_maj_bouton_equiper(details, id)
 	_maj_bouton_utiliser(details)
 	_maj_bouton_barre_objets(details)
+	_maj_bouton_vendre(details)
 	_maj_bouton_navire(details, id)
 
 func maj_detail_aucun() -> void:
@@ -1565,6 +1712,7 @@ func maj_detail_aucun() -> void:
 	btn_utiliser.hide()
 	btn_manger_fruit.hide()
 	btn_barre_objets.hide()
+	btn_vendre.hide()
 	btn_ouvrir_coffre.visible = false
 	btn_ouvrir_tous.visible = false
 	btn_navire.visible = false
@@ -1694,6 +1842,33 @@ func _maj_bouton_barre_objets(details: Dictionary) -> void:
 	else:
 		btn_barre_objets.text = "Placer dans la barre d'objets"
 		btn_barre_objets.disabled = Personnage.barre_objets_pleine()
+
+# vente directe d'une unité à la moitié du prix de base
+func _maj_bouton_vendre(details: Dictionary) -> void:
+	var possedes := int(Inventaire.objets.get(detail_id_courant, 0))
+	var demi_prix := int(details.get("prix", 0)) / 2
+	btn_vendre.visible = possedes > 0 and demi_prix >= 1
+	if btn_vendre.visible:
+		btn_vendre.text = "Vendre · %d Berry" % demi_prix
+		btn_vendre.tooltip_text = "Vend une unité, moitié du prix de base."
+
+func _on_bouton_vendre() -> void:
+	if detail_id_courant == "":
+		return
+	var details := Inventaire.details_objet(detail_id_courant)
+	var restants := int(Inventaire.objets.get(detail_id_courant, 0))
+	var demi_prix := int(details.get("prix", 0)) / 2
+	if restants <= 0 or demi_prix < 1:
+		return
+	var nom := Inventaire.nom_objet(detail_id_courant)
+	Inventaire.retirer_objet(detail_id_courant, 1)
+	Personnage.ajouter_berry(demi_prix)
+	if restants == 1:
+		Personnage.filtrer_barre_objets()
+		maj_detail_aucun()
+	else:
+		maj_detail_item(detail_id_courant)
+	prix_detail.text = "+%d Berry — %s vendu." % [demi_prix, nom]
 
 # place le consommable sélectionné dans la barre d'objets du HUD (ou
 # le retire s'il y figure déjà) ; la barre se gère ensuite au clic et
@@ -1999,7 +2174,7 @@ func _peupler_types_wiki() -> void:
 		"SELECT DISTINCT type FROM items WHERE is_active = 1" + exclure_fruits + " ORDER BY type;"):
 		var type_item := str(ligne["type"])
 		types_wiki.append(type_item)
-		option_type_wiki.add_item(type_item.capitalize())
+		option_type_wiki.add_item(_libelle_type_inventaire(type_item))
 	option_type_wiki.select(0)
 
 func maj_wiki() -> void:
@@ -2575,8 +2750,7 @@ func _sur_slot_navire(emplacement: String) -> void:
 # tiennent l'état
 func _basculer_vue_equipement(vue_active: bool) -> void:
 	btn_vue_navire.set_pressed_no_signal(not vue_active)
-	_vue_navire = not vue_active
-	_appliquer_vue_colonne()
+	_basculer_vue_navire(not vue_active)
 
 func _basculer_vue_navire(vue_active: bool) -> void:
 	btn_vue_equipement.set_pressed_no_signal(not vue_active)
@@ -2772,7 +2946,7 @@ func _construire_ventes_hotel() -> void:
 		encadre.add_child(colonne)
 		liste_ventes_hotel.add_child(encadre)
 
-# reconstruit la liste déroulante des objets vendables de l'inventaire
+# Affiche les objets du sac qui peuvent être mis en vente.
 func _remplir_forme_hotel() -> void:
 	champ_objet_hotel.clear()
 	ids_ventes_hotel.clear()
@@ -2791,10 +2965,11 @@ func _remplir_forme_hotel() -> void:
 	_maj_forme_hotel(0)
 
 # adapte les bornes du formulaire à l'objet sélectionné
-func _maj_forme_hotel(_index: int) -> void:
-	if ids_ventes_hotel.is_empty():
+func _maj_forme_hotel(index: int) -> void:
+	btn_mettre_hotel.disabled = index < 0 or index >= ids_ventes_hotel.size()
+	if btn_mettre_hotel.disabled:
 		return
-	var id := ids_ventes_hotel[maxi(champ_objet_hotel.selected, 0)]
+	var id := ids_ventes_hotel[index]
 	nb_quantite_hotel.max_value = maxi(int(Inventaire.objets.get(id, 1)), 1)
 	nb_quantite_hotel.value = mini(int(nb_quantite_hotel.value), int(nb_quantite_hotel.max_value))
 	nb_prix_hotel.value = int(Inventaire.details_objet(id).get("prix", 1))
@@ -2806,9 +2981,10 @@ func _on_retirer_hotel(index: int) -> void:
 	HotelVentes.retirer(index)
 
 func _on_mettre_en_vente() -> void:
-	if ids_ventes_hotel.is_empty():
+	var index := champ_objet_hotel.selected
+	if index < 0 or index >= ids_ventes_hotel.size():
 		return
-	var id := ids_ventes_hotel[maxi(champ_objet_hotel.selected, 0)]
+	var id := ids_ventes_hotel[index]
 	var erreur := HotelVentes.mettre_en_vente(
 		id, int(nb_quantite_hotel.value), int(nb_prix_hotel.value))
 	if erreur != "":
@@ -2954,16 +3130,15 @@ func _actualiser_prix_galions() -> void:
 	btn_acheter_galions.text = "Acheter · %s Berry" % _formater_nombre(prix)
 	btn_acheter_galions.disabled = galions >= Equipages.GALIONS_MAX or int(Equipages.mon_equipage.get("caisse", 0)) < prix
 
-func _choix_galions() -> OptionButton:
-	var choix := OptionButton.new()
-	choix.fit_to_longest_item = false
-	choix.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+func _choix_galions() -> ChoixDirect:
+	var choix := ChoixDirect.new()
+	choix.hauteur_liste = 82.0
 	choix.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for modele: String in Personnage.NAVIRES.GALIONS:
 		var fiche := Personnage.NAVIRES.fiche(modele)
 		choix.add_item(str(fiche["nom"]))
 		choix.set_item_metadata(choix.item_count - 1, modele)
-		choix.get_popup().set_item_tooltip(choix.item_count - 1, str(fiche["usage"]))
+		choix.set_item_tooltip(choix.item_count - 1, str(fiche["usage"]))
 	return choix
 
 func _construire_galions() -> void:
@@ -2997,10 +3172,10 @@ func _construire_galions() -> void:
 		if not capitaine or modele.is_empty():
 			titre.text += " · " + pilote if not pilote.is_empty() else ""
 			continue
-		var choix := OptionButton.new()
-		choix.fit_to_longest_item = false
-		choix.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var choix := ChoixDirect.new()
+		choix.hauteur_liste = 82.0
 		choix.custom_minimum_size.x = 132
+		choix.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		rang.add_child(choix)
 		choix.add_item("Sans pilote")
 		choix.set_item_metadata(0, "")

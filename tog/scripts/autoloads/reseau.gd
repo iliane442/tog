@@ -1,4 +1,6 @@
 extends Node
+
+const ChoixDirect := preload("res://scripts/ui/choix_direct.gd")
 # Reseau : socle multijoueur persistant du jeu (phase 1 du MMO).
 #
 # Le même script tourne côté serveur (scène serveur_monde.tscn) et côté
@@ -3087,7 +3089,8 @@ var _etiquette_partenaire_echange: Label
 var _etat_partenaire_echange: Label
 var _liste_offre_locale: VBoxContainer
 var _liste_offre_distante: VBoxContainer
-var _choix_objet_echange: OptionButton
+var _choix_objet_echange: ChoixDirect
+var _bouton_ajouter_echange: Button
 var _qte_objet_echange: SpinBox
 var _berry_echange_spin: SpinBox
 var _ids_objets_echange: Array = []
@@ -3307,7 +3310,8 @@ func _on_berry_echange_change(valeur: float) -> void:
 
 # borne la quantité à ce qu'on possède encore hors offre en cours
 func _on_objet_echange_choisi(_index: int) -> void:
-	if _ids_objets_echange.is_empty() or int(_choix_objet_echange.selected) < 0:
+	_bouton_ajouter_echange.disabled = _ids_objets_echange.is_empty() or _choix_objet_echange.selected < 0
+	if _bouton_ajouter_echange.disabled:
 		return
 	var id_choisi := str(_ids_objets_echange[int(_choix_objet_echange.selected)])
 	var dispo := maxi(int(Inventaire.objets.get(id_choisi, 0)) - int(_offre_echange_locale.get(id_choisi, 0)), 1)
@@ -3324,10 +3328,8 @@ func _rafraichir_choix_objets_echange() -> void:
 			Inventaire.nom_objet(str(id_possede)), int(Inventaire.objets[id_possede])])
 	if _ids_objets_echange.is_empty():
 		_choix_objet_echange.add_item("Inventaire vide")
-		_choix_objet_echange.selected = 0
-	else:
-		_choix_objet_echange.selected = 0
-		_on_objet_echange_choisi(0)
+	_choix_objet_echange.select(0)
+	_on_objet_echange_choisi(0)
 
 # reconstruit les deux colonnes d'offres et les états
 func _rafraichir_echange() -> void:
@@ -3441,21 +3443,24 @@ func _construire_fenetre_echange() -> void:
 	_liste_offre_locale.add_theme_constant_override("separation", 2)
 	_liste_offre_locale.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	gauche.add_child(_liste_offre_locale)
+	_choix_objet_echange = ChoixDirect.new()
+	_choix_objet_echange.recherche = true
+	_choix_objet_echange.libelle_recherche = "Rechercher un objet à proposer"
+	_choix_objet_echange.hauteur_liste = 82.0
+	_choix_objet_echange.item_selected.connect(_on_objet_echange_choisi)
+	gauche.add_child(_choix_objet_echange)
 	var choix := HBoxContainer.new()
 	choix.add_theme_constant_override("separation", 6)
 	gauche.add_child(choix)
-	_choix_objet_echange = OptionButton.new()
-	_choix_objet_echange.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_choix_objet_echange.item_selected.connect(_on_objet_echange_choisi)
-	choix.add_child(_choix_objet_echange)
 	_qte_objet_echange = SpinBox.new()
 	_qte_objet_echange.min_value = 1
 	_qte_objet_echange.max_value = 1
 	choix.add_child(_qte_objet_echange)
-	var ajouter := Button.new()
-	ajouter.text = "Ajouter"
-	ajouter.pressed.connect(_on_ajouter_objet_echange)
-	choix.add_child(ajouter)
+	_bouton_ajouter_echange = Button.new()
+	_bouton_ajouter_echange.text = "Ajouter"
+	_bouton_ajouter_echange.disabled = true
+	_bouton_ajouter_echange.pressed.connect(_on_ajouter_objet_echange)
+	choix.add_child(_bouton_ajouter_echange)
 	var ligne_berry := HBoxContainer.new()
 	ligne_berry.add_theme_constant_override("separation", 8)
 	gauche.add_child(ligne_berry)

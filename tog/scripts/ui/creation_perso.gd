@@ -1,6 +1,8 @@
 # creation_perso.gd — interface de création de personnage (premier lancement)
 extends CanvasLayer
 
+const ChoixDirect := preload("res://scripts/ui/choix_direct.gd")
+
 @onready var liste_races: ItemList = $Panneau/VBoxContainer/Corps/VBoxRace/ListeRaces
 @onready var liste_classes: ItemList = $Panneau/VBoxContainer/Corps/VBoxClasse/ListeClasses
 @onready var cadre_apercu: PanelContainer = $Panneau/VBoxContainer/Corps/VBoxDetails/DetailsRaceClasse/CadreApercu
@@ -8,9 +10,9 @@ extends CanvasLayer
 @onready var label_details: Label = $Panneau/VBoxContainer/Corps/VBoxDetails/DetailsRaceClasse/ScrollDescriptions/LabelDescriptions
 @onready var label_resume: Label = $Panneau/VBoxContainer/ZoneBas/LabelResume
 @onready var champ_nom: LineEdit = $Panneau/VBoxContainer/ZoneBas/LigneNom/ChampNom
-@onready var option_sexe: OptionButton = $Panneau/VBoxContainer/ZoneBas/LigneSexe/OptionSexe
+@onready var option_sexe: ChoixDirect = $Panneau/VBoxContainer/ZoneBas/LigneSexe/OptionSexe
 @onready var ligne_apparence: HBoxContainer = $Panneau/VBoxContainer/ZoneBas/LigneSexe/LigneApparence
-@onready var option_apparence: OptionButton = ligne_apparence.get_node("OptionApparence")
+@onready var option_apparence: ChoixDirect = ligne_apparence.get_node("OptionApparence")
 @onready var btn_commencer: Button = $Panneau/VBoxContainer/ZoneBas/BtnCommencer
 @onready var label_erreur: Label = $Panneau/VBoxContainer/ZoneBas/LabelErreur
 

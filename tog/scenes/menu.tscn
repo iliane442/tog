@@ -1,8 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/choix_direct.gd" id="choix_direct"]
+
 [ext_resource type="Script" path="res://scripts/ui/menu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://assets/ui/planches/portrait_wanted.png" id="3_portrait"]
-[ext_resource type="Theme" path="res://themes/theme_interface_pirate.tres" id="2_theme"]
+[ext_resource type="Theme" path="res://themes/theme_hud.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://assets/ui/jolly_roger.svg" id="4_embleme"]
 [ext_resource type="Texture2D" path="res://assets/ui/fond_menu_pirate.png" id="5_fond"]
 [ext_resource type="Texture2D" path="res://addons/pixel_ui_fantasy/icons/heart.png" id="6_stat_vitalite"]
@@ -15,6 +17,14 @@
 [ext_resource type="PackedScene" path="res://scenes/case_equipement.tscn" id="12_case_equipement"]
 
 [ext_resource type="StyleBox" path="res://themes/fiche_menu.tres" id="14_fiche"]
+[ext_resource type="Texture2D" path="res://assets/ui/parchment_panel.svg" id="16_parchment"]
+[ext_resource type="PackedScene" path="res://scenes/fiche_personnage.tscn" id="17_fiche_personnage"]
+[ext_resource type="PackedScene" path="res://scenes/fiche_sorts.tscn" id="18_fiche_sorts"]
+[ext_resource type="PackedScene" path="res://scenes/fiche_metiers.tscn" id="19_fiche_metiers"]
+
+[sub_resource type="ButtonGroup" id="CategoriesSac"]
+
+[sub_resource type="ButtonGroup" id="TriSac"]
 
 [sub_resource type="StyleBoxFlat" id="InventoryPanel"]
 bg_color = Color(0.34, 0.19, 0.1, 0.25)
@@ -32,16 +42,16 @@ content_margin_top = 8.0
 content_margin_right = 8.0
 content_margin_bottom = 8.0
 
-[sub_resource type="ButtonGroup" id="Onglets"]
-
-[sub_resource type="StyleBoxFlat" id="OngletActif"]
-bg_color = Color(0.96, 0.71, 0.34, 1)
-border_color = Color(0.38, 0.17, 0.07, 1)
-border_width_bottom = 3
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_left = 8
-corner_radius_bottom_right = 8
+[sub_resource type="StyleBoxTexture" id="StatRowPanel"]
+content_margin_left = 9.0
+content_margin_top = 3.0
+content_margin_right = 9.0
+content_margin_bottom = 3.0
+texture = ExtResource("16_parchment")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
 
 [node name="MenuUI" type="CanvasLayer"]
 layer = 30
@@ -79,6 +89,12 @@ texture = ExtResource("5_fond")
 expand_mode = 1
 stretch_mode = 0
 mouse_filter = 2
+
+[node name="FichePersonnage" parent="Fenetre" instance=ExtResource("17_fiche_personnage")]
+
+[node name="FicheSorts" parent="Fenetre" instance=ExtResource("18_fiche_sorts")]
+
+[node name="FicheMetiers" parent="Fenetre" instance=ExtResource("19_fiche_metiers")]
 
 [node name="Entete" type="HBoxContainer" parent="Fenetre"]
 anchors_preset = -1
@@ -122,118 +138,19 @@ tooltip_text = "Fermer le menu (Échap)"
 accessibility_name = "Fermer le menu"
 mouse_default_cursor_shape = 2
 
-[node name="Navigation" type="HBoxContainer" parent="Fenetre"]
-anchor_right = 1.0
-offset_left = 55.0
-offset_right = -55.0
-offset_top = 166.0
-offset_bottom = 214.0
-theme_override_constants/separation = 7
-
-[node name="Personnage" type="Button" parent="Fenetre/Navigation"]
-custom_minimum_size = Vector2(116, 48)
-layout_mode = 2
-toggle_mode = true
-size_flags_horizontal = 3
-button_group = SubResource("Onglets")
-theme_override_styles/pressed = SubResource("OngletActif")
-theme_override_styles/hover_pressed = SubResource("OngletActif")
-theme_override_colors/font_pressed_color = Color(0.18, 0.075, 0.04, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.18, 0.075, 0.04, 1)
-text = "Personnage"
-tooltip_text = "Fiche du personnage"
-
-[node name="Sorts" type="Button" parent="Fenetre/Navigation"]
-custom_minimum_size = Vector2(116, 48)
-layout_mode = 2
-toggle_mode = true
-size_flags_horizontal = 3
-button_group = SubResource("Onglets")
-theme_override_styles/pressed = SubResource("OngletActif")
-theme_override_styles/hover_pressed = SubResource("OngletActif")
-theme_override_colors/font_pressed_color = Color(0.18, 0.075, 0.04, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.18, 0.075, 0.04, 1)
-text = "Sorts"
-
-[node name="Quetes" type="Button" parent="Fenetre/Navigation"]
-custom_minimum_size = Vector2(116, 48)
-layout_mode = 2
-toggle_mode = true
-size_flags_horizontal = 3
-button_group = SubResource("Onglets")
-theme_override_styles/pressed = SubResource("OngletActif")
-theme_override_styles/hover_pressed = SubResource("OngletActif")
-theme_override_colors/font_pressed_color = Color(0.18, 0.075, 0.04, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.18, 0.075, 0.04, 1)
-text = "Quêtes"
-
-[node name="Inventaire" type="Button" parent="Fenetre/Navigation"]
-custom_minimum_size = Vector2(116, 48)
-layout_mode = 2
-toggle_mode = true
-size_flags_horizontal = 3
-button_group = SubResource("Onglets")
-theme_override_styles/pressed = SubResource("OngletActif")
-theme_override_styles/hover_pressed = SubResource("OngletActif")
-theme_override_colors/font_pressed_color = Color(0.18, 0.075, 0.04, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.18, 0.075, 0.04, 1)
-text = "Inventaire"
-
-[node name="Wiki" type="Button" parent="Fenetre/Navigation"]
-custom_minimum_size = Vector2(116, 48)
-layout_mode = 2
-toggle_mode = true
-size_flags_horizontal = 3
-button_group = SubResource("Onglets")
-theme_override_styles/pressed = SubResource("OngletActif")
-theme_override_styles/hover_pressed = SubResource("OngletActif")
-theme_override_colors/font_pressed_color = Color(0.18, 0.075, 0.04, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.18, 0.075, 0.04, 1)
-text = "Wiki"
-
-[node name="Metiers" type="Button" parent="Fenetre/Navigation"]
-custom_minimum_size = Vector2(116, 48)
-layout_mode = 2
-toggle_mode = true
-size_flags_horizontal = 3
-button_group = SubResource("Onglets")
-theme_override_styles/pressed = SubResource("OngletActif")
-theme_override_styles/hover_pressed = SubResource("OngletActif")
-theme_override_colors/font_pressed_color = Color(0.18, 0.075, 0.04, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.18, 0.075, 0.04, 1)
-text = "Métiers"
-
-[node name="Hotel" type="Button" parent="Fenetre/Navigation"]
-custom_minimum_size = Vector2(116, 48)
-layout_mode = 2
-toggle_mode = true
-size_flags_horizontal = 3
-button_group = SubResource("Onglets")
-theme_override_styles/pressed = SubResource("OngletActif")
-theme_override_styles/hover_pressed = SubResource("OngletActif")
-theme_override_colors/font_pressed_color = Color(0.18, 0.075, 0.04, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.18, 0.075, 0.04, 1)
-text = "HDV"
-tooltip_text = "Hôtel des ventes"
-
-[node name="Equipage" type="Button" parent="Fenetre/Navigation"]
-custom_minimum_size = Vector2(116, 48)
-layout_mode = 2
-toggle_mode = true
-size_flags_horizontal = 3
-button_group = SubResource("Onglets")
-theme_override_styles/pressed = SubResource("OngletActif")
-theme_override_styles/hover_pressed = SubResource("OngletActif")
-theme_override_colors/font_pressed_color = Color(0.18, 0.075, 0.04, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.18, 0.075, 0.04, 1)
-text = "Équipage"
-
 [node name="RetourAccueil" type="Button" parent="Fenetre"]
 offset_left = 54.0
 offset_right = 165.0
 offset_top = 122.0
 offset_bottom = 158.0
 text = "Accueil"
+
+[node name="NavigationSections" type="HBoxContainer" parent="Fenetre"]
+offset_left = 55.0
+offset_top = 166.0
+offset_right = 1325.0
+offset_bottom = 214.0
+theme_override_constants/separation = 6
 
 [node name="Corps" type="HBoxContainer" parent="Fenetre"]
 anchors_preset = -1
@@ -261,28 +178,28 @@ size_flags_horizontal = 3
 [node name="ColonnePersonnage" type="VBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="CarnetTitre" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage"]
 layout_mode = 2
 theme_type_variation = "Nameplate"
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.55, 0.08, 0.07, 1)
 text = "AVIS DE RECHERCHE"
 horizontal_alignment = 1
 
 [node name="CarteIdentite" type="PanelContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage"]
 theme_override_styles/panel = ExtResource("14_fiche")
-custom_minimum_size = Vector2(0, 142)
+custom_minimum_size = Vector2(0, 116)
 layout_mode = 2
 theme_type_variation = "ParchmentPanel"
 
 [node name="IdentiteRow" type="HBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 
 [node name="PortraitCadre" type="PanelContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow"]
-custom_minimum_size = Vector2(118, 118)
+custom_minimum_size = Vector2(92, 92)
 layout_mode = 2
 theme_type_variation = "InsetPanel"
 
@@ -301,23 +218,23 @@ theme_override_constants/separation = 4
 [node name="Nom" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/Identite"]
 layout_mode = 2
 theme_type_variation = "Nameplate"
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 28
 text = "Héros"
 
 [node name="RaceClasse" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/Identite"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 18
 text = "Race : Humain | Classe : Épéiste"
 
 [node name="Niveau" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/Identite"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 17
 text = "Niveau 1"
 
 [node name="Navire" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/Identite"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 15
 autowrap_mode = 2
 text = "Navire : aucune pièce installée"
 
@@ -330,46 +247,54 @@ theme_override_constants/separation = 12
 layout_mode = 2
 text = "Apparence"
 
-[node name="OptionApparence" type="OptionButton" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/Identite/LigneApparence"]
+[node name="OptionApparence" type="VBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/Identite/LigneApparence"]
 layout_mode = 2
+script = ExtResource("choix_direct")
+boutons = true
 
-[node name="XP" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage"]
-custom_minimum_size = Vector2(0, 42)
+[node name="ResumeRapide" type="HBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="XP" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/ResumeRapide"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = "Nameplate"
-text = "Expérience : 0 / 100"
+theme_override_font_sizes/font_size = 17
+text = "XP : 0 / 100"
 vertical_alignment = 1
 
-[node name="Vie" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage"]
-custom_minimum_size = Vector2(0, 42)
+[node name="Vie" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/ResumeRapide"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = "Nameplate"
-text = "Vie : 100 / 100"
+theme_override_font_sizes/font_size = 17
+text = "PV : 100 / 100"
 vertical_alignment = 1
 
-[node name="Argent" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage"]
-custom_minimum_size = Vector2(0, 42)
+[node name="Argent" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/ResumeRapide"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = "Nameplate"
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 17
 text = "Berry : 0"
 vertical_alignment = 1
 
-[node name="Points" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage"]
-custom_minimum_size = Vector2(0, 42)
+[node name="Points" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/ResumeRapide"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = "Nameplate"
-theme_override_font_sizes/font_size = 24
-text = "Points à répartir : 0"
+theme_override_font_sizes/font_size = 17
+text = "Points : 0"
 vertical_alignment = 1
 
 [node name="StatsTitre" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 22
 text = "Caractéristiques"
 
 [node name="StatsDerivees" type="HBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage"]
@@ -379,79 +304,82 @@ theme_override_constants/separation = 8
 [node name="VieMax" type="PanelContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsDerivees"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = "ParchmentPanel"
+theme_override_styles/panel = SubResource("StatRowPanel")
 
 [node name="VieMax" type="VBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsDerivees/VieMax"]
 layout_mode = 2
+theme_override_constants/separation = 4
 
 [node name="Titre" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsDerivees/VieMax/VieMax"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 15
 text = "VIE MAX"
 horizontal_alignment = 1
 
 [node name="Valeur" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsDerivees/VieMax/VieMax"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 20
 text = "0"
 horizontal_alignment = 1
 
 [node name="Attaque" type="PanelContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsDerivees"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = "ParchmentPanel"
+theme_override_styles/panel = SubResource("StatRowPanel")
 
 [node name="Attaque" type="VBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsDerivees/Attaque"]
 layout_mode = 2
+theme_override_constants/separation = 4
 
 [node name="Titre" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsDerivees/Attaque/Attaque"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 15
 text = "ATTAQUE"
 horizontal_alignment = 1
 
 [node name="Valeur" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsDerivees/Attaque/Attaque"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 20
 text = "0"
 horizontal_alignment = 1
 
 [node name="Defense" type="PanelContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsDerivees"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = "ParchmentPanel"
+theme_override_styles/panel = SubResource("StatRowPanel")
 
 [node name="Defense" type="VBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsDerivees/Defense"]
 layout_mode = 2
+theme_override_constants/separation = 4
 
 [node name="Titre" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsDerivees/Defense/Defense"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 15
 text = "DÉFENSE"
 horizontal_alignment = 1
 
 [node name="Valeur" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsDerivees/Defense/Defense"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 20
 text = "0"
 horizontal_alignment = 1
 
 [node name="StatsGrid" type="VBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="StatVitalite" type="PanelContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = "ParchmentPanel"
+theme_override_styles/panel = SubResource("StatRowPanel")
 
 [node name="Ligne" type="HBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatVitalite"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Icone" type="TextureRect" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatVitalite/Ligne"]
-custom_minimum_size = Vector2(34, 34)
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 texture = ExtResource("6_stat_vitalite")
 expand_mode = 1
@@ -459,35 +387,35 @@ stretch_mode = 5
 modulate = Color(1, 0.36, 0.32, 1)
 
 [node name="Nom" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatVitalite/Ligne"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Vitalité"
 
 [node name="Valeur" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatVitalite/Ligne"]
-custom_minimum_size = Vector2(52, 0)
+custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "0"
 horizontal_alignment = 2
 
 [node name="Ajouter" type="Button" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatVitalite/Ligne"]
-custom_minimum_size = Vector2(42, 38)
+custom_minimum_size = Vector2(34, 32)
 layout_mode = 2
 text = "+"
 
 [node name="StatSagesse" type="PanelContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = "ParchmentPanel"
+theme_override_styles/panel = SubResource("StatRowPanel")
 
 [node name="Ligne" type="HBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatSagesse"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Icone" type="TextureRect" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatSagesse/Ligne"]
-custom_minimum_size = Vector2(34, 34)
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 texture = ExtResource("7_stat_sagesse")
 expand_mode = 1
@@ -495,35 +423,35 @@ stretch_mode = 5
 modulate = Color(0.34, 0.68, 0.98, 1)
 
 [node name="Nom" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatSagesse/Ligne"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Sagesse"
 
 [node name="Valeur" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatSagesse/Ligne"]
-custom_minimum_size = Vector2(52, 0)
+custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "0"
 horizontal_alignment = 2
 
 [node name="Ajouter" type="Button" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatSagesse/Ligne"]
-custom_minimum_size = Vector2(42, 38)
+custom_minimum_size = Vector2(34, 32)
 layout_mode = 2
 text = "+"
 
 [node name="StatForce" type="PanelContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = "ParchmentPanel"
+theme_override_styles/panel = SubResource("StatRowPanel")
 
 [node name="Ligne" type="HBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatForce"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Icone" type="TextureRect" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatForce/Ligne"]
-custom_minimum_size = Vector2(34, 34)
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 texture = ExtResource("8_stat_force")
 expand_mode = 1
@@ -531,35 +459,35 @@ stretch_mode = 5
 modulate = Color(1, 0.58, 0.28, 1)
 
 [node name="Nom" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatForce/Ligne"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Force"
 
 [node name="Valeur" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatForce/Ligne"]
-custom_minimum_size = Vector2(52, 0)
+custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "0"
 horizontal_alignment = 2
 
 [node name="Ajouter" type="Button" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatForce/Ligne"]
-custom_minimum_size = Vector2(42, 38)
+custom_minimum_size = Vector2(34, 32)
 layout_mode = 2
 text = "+"
 
 [node name="StatIntelligence" type="PanelContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = "ParchmentPanel"
+theme_override_styles/panel = SubResource("StatRowPanel")
 
 [node name="Ligne" type="HBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatIntelligence"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Icone" type="TextureRect" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatIntelligence/Ligne"]
-custom_minimum_size = Vector2(34, 34)
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 texture = ExtResource("9_stat_intelligence")
 expand_mode = 1
@@ -567,35 +495,35 @@ stretch_mode = 5
 modulate = Color(0.72, 0.44, 0.95, 1)
 
 [node name="Nom" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatIntelligence/Ligne"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Intelligence"
 
 [node name="Valeur" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatIntelligence/Ligne"]
-custom_minimum_size = Vector2(52, 0)
+custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "0"
 horizontal_alignment = 2
 
 [node name="Ajouter" type="Button" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatIntelligence/Ligne"]
-custom_minimum_size = Vector2(42, 38)
+custom_minimum_size = Vector2(34, 32)
 layout_mode = 2
 text = "+"
 
 [node name="StatChance" type="PanelContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = "ParchmentPanel"
+theme_override_styles/panel = SubResource("StatRowPanel")
 
 [node name="Ligne" type="HBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatChance"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Icone" type="TextureRect" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatChance/Ligne"]
-custom_minimum_size = Vector2(34, 34)
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 texture = ExtResource("10_stat_chance")
 expand_mode = 1
@@ -603,35 +531,35 @@ stretch_mode = 5
 modulate = Color(0.4, 0.78, 0.36, 1)
 
 [node name="Nom" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatChance/Ligne"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Chance"
 
 [node name="Valeur" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatChance/Ligne"]
-custom_minimum_size = Vector2(52, 0)
+custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "0"
 horizontal_alignment = 2
 
 [node name="Ajouter" type="Button" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatChance/Ligne"]
-custom_minimum_size = Vector2(42, 38)
+custom_minimum_size = Vector2(34, 32)
 layout_mode = 2
 text = "+"
 
 [node name="StatAgilite" type="PanelContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = "ParchmentPanel"
+theme_override_styles/panel = SubResource("StatRowPanel")
 
 [node name="Ligne" type="HBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatAgilite"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Icone" type="TextureRect" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatAgilite/Ligne"]
-custom_minimum_size = Vector2(34, 34)
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 texture = ExtResource("11_stat_agilite")
 expand_mode = 1
@@ -639,61 +567,62 @@ stretch_mode = 5
 modulate = Color(0.72, 0.48, 0.94, 1)
 
 [node name="Nom" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatAgilite/Ligne"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Agilité"
 
 [node name="Valeur" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatAgilite/Ligne"]
-custom_minimum_size = Vector2(52, 0)
+custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "0"
 horizontal_alignment = 2
 
 [node name="Ajouter" type="Button" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatAgilite/Ligne"]
-custom_minimum_size = Vector2(42, 38)
+custom_minimum_size = Vector2(34, 32)
 layout_mode = 2
 text = "+"
 
 [node name="StatDefense" type="PanelContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = "ParchmentPanel"
+theme_override_styles/panel = SubResource("StatRowPanel")
 
 [node name="Ligne" type="HBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatDefense"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Icone" type="TextureRect" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatDefense/Ligne"]
-custom_minimum_size = Vector2(34, 34)
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 texture = ExtResource("15_stat_defense")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Nom" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatDefense/Ligne"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Défense"
 
 [node name="Valeur" type="Label" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatDefense/Ligne"]
-custom_minimum_size = Vector2(52, 0)
+custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "0"
 horizontal_alignment = 2
 
 [node name="Ajouter" type="Button" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/StatsGrid/StatDefense/Ligne"]
-custom_minimum_size = Vector2(42, 38)
+custom_minimum_size = Vector2(34, 32)
 layout_mode = 2
 text = "+"
 
 [node name="ActionsStats" type="HBoxContainer" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage"]
 layout_mode = 2
+alignment = 2
 theme_override_constants/separation = 12
 
 [node name="BtnValider" type="Button" parent="Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/ActionsStats"]
@@ -969,41 +898,80 @@ theme_type_variation = "Nameplate"
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 2
 
-[node name="FiltresSac" type="HBoxContainer" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Categorie" type="OptionButton" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/FiltresSac"]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 16
-tooltip_text = "Catégorie d'objets"
-
-[node name="ChampRechercheSac" type="LineEdit" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/FiltresSac"]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 16
-placeholder_text = "Rechercher..."
-
-[node name="TriSac" type="OptionButton" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/FiltresSac"]
-custom_minimum_size = Vector2(148, 42)
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-tooltip_text = "Ordre d'affichage des objets"
-
-[node name="Monnaie" type="Label" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/FiltresSac"]
-custom_minimum_size = Vector2(132, 42)
+[node name="Monnaie" type="Label" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/EnteteSac"]
 layout_mode = 2
 theme_type_variation = "Nameplate"
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="CasePortables" type="CheckBox" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac"]
+[node name="ChampRechercheSac" type="LineEdit" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac"]
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-text = "Équipements à mon niveau"
+theme_override_font_sizes/font_size = 16
+placeholder_text = "Rechercher un objet"
+accessibility_name = "Rechercher un objet dans le sac"
+clear_button_enabled = true
+
+[node name="CategoriesSac" type="HFlowContainer" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac"]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 4
+
+[node name="Tous" type="Button" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/CategoriesSac"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("CategoriesSac")
+mouse_default_cursor_shape = 2
+text = "Tout"
+tooltip_text = "Afficher toutes les catégories"
+
+[node name="ReglagesSac" type="HFlowContainer" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 4
+
+[node name="TriSac" type="HBoxContainer" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/ReglagesSac"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="ParNom" type="Button" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/ReglagesSac/TriSac"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("TriSac")
+mouse_default_cursor_shape = 2
+text = "Nom A–Z"
+tooltip_text = "Trier les objets par nom"
+
+[node name="ParRarete" type="Button" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/ReglagesSac/TriSac"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+toggle_mode = true
+button_group = SubResource("TriSac")
+mouse_default_cursor_shape = 2
+text = "Rareté"
+tooltip_text = "Trier les objets de la plus haute à la plus basse rareté"
+
+[node name="CasePortables" type="CheckBox" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/ReglagesSac"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "À mon niveau"
+tooltip_text = "Afficher les équipements dont le niveau requis est atteint"
+
+[node name="EffacerEmplacement" type="Button" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/ReglagesSac"]
+visible = false
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+mouse_default_cursor_shape = 2
+tooltip_text = "Effacer le filtre sur la pièce équipée"
 
 [node name="DefilementInventaire" type="ScrollContainer" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac"]
 layout_mode = 2
@@ -1146,6 +1114,13 @@ visible = false
 layout_mode = 2
 text = "Placer dans la barre d'objets"
 
+[node name="BtnVendre" type="Button" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/DetailItem/MargesDetail/ColonneDetail/ActionsItem"]
+visible = false
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Vendre"
+
 [node name="BtnNavire" type="Button" parent="Fenetre/Corps/ContenuInventaire/ZoneInventaire/DetailItem/MargesDetail/ColonneDetail/ActionsItem"]
 visible = false
 custom_minimum_size = Vector2(0, 44)
@@ -1188,9 +1163,11 @@ theme_override_constants/separation = 8
 layout_mode = 2
 text = "Type :"
 
-[node name="OptionTypeWiki" type="OptionButton" parent="Fenetre/Corps/ContenuWiki/LigneFiltreWiki"]
+[node name="OptionTypeWiki" type="VBoxContainer" parent="Fenetre/Corps/ContenuWiki/LigneFiltreWiki"]
 layout_mode = 2
 size_flags_horizontal = 3
+script = ExtResource("choix_direct")
+boutons = true
 
 [node name="ZoneWiki" type="HBoxContainer" parent="Fenetre/Corps/ContenuWiki"]
 layout_mode = 2
@@ -1445,11 +1422,12 @@ theme_override_constants/separation = 8
 layout_mode = 2
 text = "Objet :"
 
-[node name="ChampObjet" type="OptionButton" parent="Fenetre/Corps/ContenuHotel/ZoneHotel/PanneauVentes/MargesVentes/ColonneVentes/RangeeObjet"]
-fit_to_longest_item = false
-text_overrun_behavior = 3
+[node name="ChampObjet" type="VBoxContainer" parent="Fenetre/Corps/ContenuHotel/ZoneHotel/PanneauVentes/MargesVentes/ColonneVentes/RangeeObjet"]
 layout_mode = 2
 size_flags_horizontal = 3
+script = ExtResource("choix_direct")
+recherche = true
+libelle_recherche = "Rechercher un objet à vendre"
 
 [node name="RangeeMise" type="HBoxContainer" parent="Fenetre/Corps/ContenuHotel/ZoneHotel/PanneauVentes/MargesVentes/ColonneVentes"]
 layout_mode = 2
@@ -1583,11 +1561,11 @@ text = "Retirer"
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Destinataire" type="OptionButton" parent="Fenetre/Corps/ContenuEquipage/ZoneEquipage/PanneauEquipage/MargesEquipage/DefilementEquipage/ColonneEquipage/FormeVirement"]
+[node name="Destinataire" type="VBoxContainer" parent="Fenetre/Corps/ContenuEquipage/ZoneEquipage/PanneauEquipage/MargesEquipage/DefilementEquipage/ColonneEquipage/FormeVirement"]
 layout_mode = 2
 size_flags_horizontal = 3
-fit_to_longest_item = false
-text_overrun_behavior = 3
+script = ExtResource("choix_direct")
+hauteur_liste = 82.0
 
 [node name="Montant" type="SpinBox" parent="Fenetre/Corps/ContenuEquipage/ZoneEquipage/PanneauEquipage/MargesEquipage/DefilementEquipage/ColonneEquipage/FormeVirement"]
 custom_minimum_size = Vector2(145, 0)

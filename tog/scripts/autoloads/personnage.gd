@@ -2,6 +2,7 @@
 extends Node
 
 const CHEMIN_PERSO := "user://perso.cfg"
+var chemin_perso_actif: String = CHEMIN_PERSO
 const SORTS_CLASSE := preload("res://scripts/combat/sorts_classe.gd")
 const POUVOIRS_FRUIT := preload("res://scripts/combat/pouvoirs_fruit.gd")
 const VISUEL_JOUEUR := preload("res://scripts/visuel_joueur.gd")
@@ -421,6 +422,13 @@ func normaliser_apparence(id_race: String, choix: String) -> String:
 		"mink", "fishman":
 			return APPARENCE_PIRATE_DEFAUT
 	return APPARENCE_HUMAINE_DEFAUT
+
+func changer_race_sans_apparence(id_race: String) -> void:
+	if not races.has(id_race):
+		return
+	race_id = id_race
+	apparence = normaliser_apparence(race_id, apparence)
+	recalculer_stats(false)
 
 func prefixe_visuel(id_race: String, variante_sexe: String, choix: String) -> String:
 	var cle_sexe := "F" if variante_sexe == "F" else "M"
@@ -1639,7 +1647,7 @@ func _ecrire_fichier_perso() -> void:
 	cfg.set_value("perso", "prochain_combat_double", prochain_combat_double)
 	cfg.set_value("perso", "ameliorations", ameliorations)
 	cfg.set_value("perso", "recharges_pouvoirs_fruit", recharges_pouvoirs_fruit)
-	perso_cree = cfg.save(CHEMIN_PERSO) == OK
+	perso_cree = cfg.save(chemin_perso_actif) == OK
 
 func charger_perso() -> void:
 	# en ligne, la référence est le perso serveur : ne jamais reprendre
@@ -1647,7 +1655,7 @@ func charger_perso() -> void:
 	if en_ligne:
 		return
 	var cfg := ConfigFile.new()
-	if cfg.load(CHEMIN_PERSO) != OK:
+	if cfg.load(chemin_perso_actif) != OK:
 		return
 	nom = str(cfg.get_value("perso", "nom", "Héros"))
 	race_id = str(cfg.get_value("perso", "race", "1"))
@@ -1780,7 +1788,7 @@ func reinitialiser() -> void:
 func supprimer_perso() -> bool:
 	if en_ligne:
 		return Reseau.demander_effacement_perso()
-	var fichier := ProjectSettings.globalize_path(CHEMIN_PERSO)
+	var fichier := ProjectSettings.globalize_path(chemin_perso_actif)
 	var temporaire := fichier + ".effacement"
 	var sauvegarde_presente := FileAccess.file_exists(fichier)
 	if sauvegarde_presente and DirAccess.rename_absolute(fichier, temporaire) != OK:
@@ -1930,6 +1938,45 @@ func monter_niveau(cible: int) -> void:
 		garde += 1
 	sauvegarder()
 
+func definir_niveau_test(cible: int) -> bool:
+	var outils := get_node_or_null("/root/DeveloperTools")
+	if not OS.is_debug_build() or en_ligne or outils == null or not bool(outils.get("session_active")):
+		return false
+	var niveau_cible := maxi(cible, 1)
+	if niveau_cible == niveau:
+		return true
+	niveau = niveau_cible
+	xp = 0
+	var points_autorises := maxi(niveau - 1, 0) * POINTS_PAR_NIVEAU
+	var points_depenses_total := 0
+	for cle in points_depenses:
+		points_depenses_total += maxi(int(points_depenses[cle]), 0)
+	if points_depenses_total > points_autorises:
+		var a_retirer := points_depenses_total - points_autorises
+		for cle in points_depenses.keys():
+			var depenses := maxi(int(points_depenses[cle]), 0)
+			var retires := mini(depenses, a_retirer)
+			points_depenses[cle] = depenses - retires
+			a_retirer -= retires
+			if int(points_depenses[cle]) == 0:
+				points_depenses.erase(cle)
+			if a_retirer == 0:
+				break
+		points_depenses_total = points_autorises
+	points_statistique = points_autorises - points_depenses_total
+	_filtrer_barre_sorts()
+	for id_sort in sorts_de_classe():
+		if barre_sorts.size() >= TAILLE_BARRE_SORTS:
+			break
+		if not barre_sorts.has(id_sort):
+			barre_sorts.append(id_sort)
+	recalculer_stats(false)
+	vie = mini(vie, vie_max)
+	sauvegarder()
+	caracteristiques_modifiees.emit()
+	barre_sorts_modifiee.emit()
+	return niveau == niveau_cible
+
 # Dépense un point de caractéristique ; renvoie true si réussi
 func depenser_point(cle: String) -> bool:
 	if points_statistique <= 0 or not caracteristiques.has(cle):
@@ -2073,6 +2120,10 @@ func charger_donnees_metiers() -> void:
 
 func professions() -> Dictionary:
 	return _professions
+
+func metier_pour_classe(id_classe: String) -> String:
+	var disponibles := professions_pour_classe(id_classe)
+	return "" if disponibles.is_empty() else str(disponibles[0])
 
 # métiers proposés pour une classe donnée : ceux de la table de liaison, ou
 # toutes les professions actives en repli (classe sans métier défini)

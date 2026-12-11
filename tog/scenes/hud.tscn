@@ -1,7 +1,7 @@
 [gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
-[ext_resource type="Theme" path="res://themes/theme_interface_pirate.tres" id="2_theme"]
+[ext_resource type="Theme" path="res://themes/theme_hud.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://addons/pixel_ui_fantasy/icons/coin.png" id="9_hdv"]
 [ext_resource type="Texture2D" path="res://addons/pixel_ui_fantasy/icons/heart.png" id="11_vie"]
 [ext_resource type="Texture2D" path="res://addons/pixel_ui_fantasy/icons/xp.png" id="12_xp"]
@@ -354,7 +354,7 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -344.0
-offset_top = -148.0
+offset_top = -174.0
 offset_right = -20.0
 offset_bottom = -18.0
 theme = ExtResource("2_theme")
@@ -463,6 +463,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "0 / 100 XP"
 horizontal_alignment = 2
+
+[node name="CapNiveau" type="Label" parent="PanneauStats/Colonne"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Progression sans plafond"
+clip_text = true
 
 [node name="LigneCombat" type="HBoxContainer" parent="PanneauStats/Colonne"]
 mouse_filter = 2

@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Theme" path="res://themes/theme_interface_pirate.tres" id="1_theme"]
+[ext_resource type="Theme" path="res://themes/theme_hud.tres" id="1_theme"]
 
 [node name="CombatUI" type="CanvasLayer"]
 layer = 15

@@ -47,6 +47,7 @@ var _attaque_chargee := false
 var _combat_manager
 var _deplacement_combat: Tween
 var _etiquette_mob: Label
+var _badges_etats_combat: HBoxContainer
 var _animation_marche: ANIMATION_MARCHE
 var _sol_exploration: TileMapLayer
 var _point_apparition: Vector2
@@ -158,6 +159,64 @@ func repere_minicarte() -> Dictionary:
 	return {"categorie": "ennemis", "nom": nom, "role": "Rencontre"}
 
 # survol : surligne l'ennemi, ou tout son camp s'il porte une étiquette
+func afficher_etats_combat(etats: Array[Dictionary]) -> void:
+	if Engine.is_editor_hint():
+		return
+	if etats.is_empty():
+		if is_instance_valid(_badges_etats_combat):
+			_badges_etats_combat.hide()
+		return
+	if not is_instance_valid(_badges_etats_combat):
+		_badges_etats_combat = HBoxContainer.new()
+		_badges_etats_combat.name = "BadgesEtatsCombat"
+		_badges_etats_combat.mouse_filter = Control.MOUSE_FILTER_PASS
+		_badges_etats_combat.add_theme_constant_override("separation", 4)
+		add_child(_badges_etats_combat)
+	for badge_existant in _badges_etats_combat.get_children():
+		_badges_etats_combat.remove_child(badge_existant)
+		badge_existant.queue_free()
+	for etat in etats:
+		var badge := PanelContainer.new()
+		badge.custom_minimum_size = Vector2(30, 30)
+		badge.mouse_filter = Control.MOUSE_FILTER_PASS
+		badge.tooltip_text = str(etat.get("infobulle", "État actif"))
+		var couleur_fond := Color("#34304d")
+		var couleur_bordure := Color("#aaa0ed")
+		match str(etat.get("type", "debuff")):
+			"buff":
+				couleur_fond = Color("#24482d")
+				couleur_bordure = Color("#82d88e")
+			"control":
+				couleur_fond = Color("#542b27")
+				couleur_bordure = Color("#ff8673")
+		var style := StyleBoxFlat.new()
+		style.bg_color = couleur_fond
+		style.border_color = couleur_bordure
+		style.set_border_width_all(1)
+		style.set_corner_radius_all(5)
+		style.content_margin_left = 4.0
+		style.content_margin_right = 4.0
+		style.content_margin_top = 4.0
+		style.content_margin_bottom = 4.0
+		badge.add_theme_stylebox_override("panel", style)
+		var icone := TextureRect.new()
+		icone.texture = etat.get("icone") as Texture2D
+		icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icone.custom_minimum_size = Vector2(20, 20)
+		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.add_child(icone)
+		_badges_etats_combat.add_child(badge)
+	_badges_etats_combat.size = _badges_etats_combat.get_combined_minimum_size()
+	var hauteur_sprite := 64.0
+	if sprite.texture != null:
+		hauteur_sprite = sprite.texture.get_height() * absf(sprite.scale.y) / float(maxi(sprite.vframes, 1))
+	_badges_etats_combat.position = Vector2(
+		-_badges_etats_combat.size.x * 0.5,
+		sprite.position.y - hauteur_sprite * 0.5 - _badges_etats_combat.size.y - 8.0
+	)
+	_badges_etats_combat.show()
+
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
@@ -642,6 +701,48 @@ func recompenser_victoire() -> void:
 	if _combat_manager != null and _combat_manager.has_method("cumuler_recompense"):
 		_combat_manager.cumuler_recompense(Personnage.xp_effectif(xp), berry, objets_gagnes)
 	_appliquer_prime_victoire()
+
+func simuler_tirage_butin_test(graine: int) -> Dictionary:
+	var outils := get_node_or_null("/root/DeveloperTools")
+	if not OS.is_debug_build() or Personnage.en_ligne or outils == null \
+			or not bool(outils.get("session_active")) or graine < 0:
+		return {}
+	var hasard := RandomNumberGenerator.new()
+	hasard.seed = graine
+	var drops := _butin_specifique()
+	if BaseDonnees.disponible and mob_id > 0:
+		var lignes := BaseDonnees.lire(
+			"SELECT drops_json FROM mobs WHERE id = %d AND is_active = 1;" % mob_id)
+		if not lignes.is_empty():
+			var donnees: Variant = JSON.parse_string(str(lignes[0].get("drops_json", "[]")))
+			if donnees is Array:
+				drops.append_array(donnees)
+	var objets: Array[Dictionary] = []
+	for drop in drops:
+		if not drop is Dictionary:
+			continue
+		var probabilite := clampf(float(drop.get("probability", 0.0)), 0.0, 1.0)
+		if hasard.randf() > probabilite:
+			continue
+		var minimum := maxi(int(drop.get("min_quantity", 1)), 0)
+		var maximum := maxi(int(drop.get("max_quantity", 1)), minimum)
+		var quantite := hasard.randi_range(minimum, maximum)
+		var id_objet := str(int(drop.get("item_id", 0)))
+		if id_objet != "0" and quantite > 0:
+			objets.append({
+				"id": id_objet,
+				"nom": Inventaire.nom_objet(id_objet),
+				"quantite": quantite,
+				"type": "drop_mob",
+				"probabilite": probabilite,
+			})
+	return {
+		"graine": graine,
+		"ennemi": nom,
+		"niveau": niveau_personnalise,
+		"rang": "normal",
+		"objets": objets,
+	}
 
 # toute victoire augmente un peu la prime ; tuer un marine rapporte
 # beaucoup plus et fait monter l'hostilité Marine
