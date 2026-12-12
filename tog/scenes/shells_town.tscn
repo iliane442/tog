@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://scenes/pnj_marchand.tscn" id="MarchandPnj"]
 [ext_resource type="Script" path="res://scripts/world/shells_town.gd" id="Projection"]
 [ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
+[ext_resource type="Script" path="res://scripts/world/rencontre_cales.gd" id="RencontreCales"]
 [sub_resource type="CircleShape2D" id="RayonDialogue"]
 radius = 47.0
 
@@ -374,6 +375,20 @@ portee_attaque = 1
 quetes_a_progresser = Array[String]([])
 mob_id = 19
 niveau_personnalise = 3
+
+[node name="RencontreCales" type="Node2D" parent="."]
+position = Vector2(2784, 2912)
+script = ExtResource("RencontreCales")
+
+[node name="Etiquette" type="Label" parent="RencontreCales"]
+position = Vector2(-80, -124)
+size = Vector2(160, 28)
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.95, 0.75, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_constants/outline_size = 7
+text = "Cales du bateau"
+horizontal_alignment = 1
 
 [node name="MaelDeLaGarnison" parent="." instance=ExtResource("DonneurQuetes")]
 position = Vector2(2976, 2528)

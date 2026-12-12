@@ -176,9 +176,8 @@ var caracteristiques: Dictionary = {
 	"defense": 0,
 }
 
-# Barre de sorts du joueur : ids des sorts placés dans les emplacements
-# (dans l'ordre) ; seuls les sorts de la classe peuvent y figurer.
-# Utilisée par les combats ; composée dans l'onglet Sorts du menu.
+# Chaque indice correspond à un raccourci. Une chaîne vide garde un
+# emplacement libre sans décaler les sorts suivants.
 const TAILLE_BARRE_SORTS := 10
 var barre_sorts: Array[String] = []
 
@@ -692,8 +691,7 @@ func _ajouter_xp_fruit(montant: int) -> Array[String]:
 			if connus.has(id):
 				continue
 			debloques.append(id)
-			if not sort_dans_barre(id) and not barre_sorts_pleine():
-				barre_sorts.append(id)
+			remplir_emplacement_sort_libre(barre_sorts, id)
 	caracteristiques_modifiees.emit()
 	if not debloques.is_empty():
 		barre_sorts_modifiee.emit()
@@ -709,35 +707,72 @@ func sorts_disponibles() -> Array[String]:
 	return ids
 
 func sort_dans_barre(id: String) -> bool:
-	return id in barre_sorts
+	return not id.is_empty() and id in barre_sorts
 
 func barre_sorts_pleine() -> bool:
-	return barre_sorts.size() >= TAILLE_BARRE_SORTS
+	return _premier_emplacement_sort_libre(barre_sorts) == -1
 
-# place un sort disponible (classe ou fruit mangé) dans le premier
-# emplacement libre de la barre de combat ; renvoie false si le sort
-# n'est pas disponible ou si la barre est déjà pleine
-func ajouter_sort_barre(id: String) -> bool:
-	if not sorts_disponibles().has(id) or sort_dans_barre(id) or barre_sorts_pleine():
+func sort_dans_emplacement(index: int) -> String:
+	return barre_sorts[index] if index >= 0 and index < barre_sorts.size() else ""
+
+func _premier_emplacement_sort_libre(barre: Array) -> int:
+	var vide := barre.find("")
+	if vide >= 0 and vide < TAILLE_BARRE_SORTS:
+		return vide
+	return barre.size() if barre.size() < TAILLE_BARRE_SORTS else -1
+
+func remplir_emplacement_sort_libre(barre: Array, id: String) -> bool:
+	var index := _premier_emplacement_sort_libre(barre)
+	if index < 0 or id.is_empty() or barre.has(id):
 		return false
-	barre_sorts.append(id)
-	sauvegarder()
-	barre_sorts_modifiee.emit()
+	if index == barre.size():
+		barre.append(id)
+	else:
+		barre[index] = id
 	return true
 
-# retire un sort de la barre de combat ; l'ordre des autres sorts est
-# conservé (rien ne se passe s'il n'y figure pas)
-func retirer_sort_barre(id: String) -> void:
-	if barre_sorts.has(id):
-		barre_sorts.erase(id)
-		sauvegarder()
-		barre_sorts_modifiee.emit()
+func ajouter_sort_barre(id: String) -> bool:
+	if not sorts_disponibles().has(id) or not remplir_emplacement_sort_libre(barre_sorts, id):
+		return false
+	_enregistrer_barre_sorts()
+	return true
 
-# garde en barre uniquement les sorts disponibles (classe + fruit mangé)
+func placer_sort_barre(id: String, index: int) -> bool:
+	if index < 0 or index >= TAILLE_BARRE_SORTS or not sorts_disponibles().has(id):
+		return false
+	var source := barre_sorts.find(id)
+	if source == index:
+		return false
+	var sort_remplace := sort_dans_emplacement(index)
+	while barre_sorts.size() <= index:
+		barre_sorts.append("")
+	# Un sort déjà équipé échange sa place avec le sort de destination.
+	if source >= 0:
+		barre_sorts[source] = sort_remplace
+	barre_sorts[index] = id
+	_enregistrer_barre_sorts()
+	return true
+
+func retirer_sort_barre(id: String) -> void:
+	if not sort_dans_barre(id):
+		return
+	barre_sorts[barre_sorts.find(id)] = ""
+	_enregistrer_barre_sorts()
+
+func _enregistrer_barre_sorts() -> void:
+	sauvegarder()
+	barre_sorts_modifiee.emit()
+
 func _filtrer_barre_sorts() -> void:
-	for id_sort in barre_sorts.duplicate():
-		if not sorts_disponibles().has(id_sort):
-			barre_sorts.erase(id_sort)
+	barre_sorts.resize(mini(barre_sorts.size(), TAILLE_BARRE_SORTS))
+	var disponibles := sorts_disponibles()
+	var deja_places := {}
+	for index in barre_sorts.size():
+		var id := barre_sorts[index]
+		if not disponibles.has(id) or deja_places.has(id):
+			barre_sorts[index] = ""
+		else:
+			deja_places[id] = true
 
 # --- barre d'objets (consommables) ---
 
@@ -812,8 +847,7 @@ func manger_fruit(id_fruit: String) -> String:
 	# de la place ; les suivants suivront au fil des niveaux (gagner_xp)
 	var barre_changee := false
 	for id in sorts_fruit():
-		if sorts.has(id) and not sort_dans_barre(id) and not barre_sorts_pleine():
-			barre_sorts.append(id)
+		if remplir_emplacement_sort_libre(barre_sorts, id):
 			barre_changee = true
 	recalculer_stats()
 	sauvegarder()
@@ -1584,8 +1618,8 @@ func creer(nouveau_nom: String, nouvelle_race: String, nouvelle_classe: String,
 	# sorts de base de la classe : placés d'office dans la barre de combat
 	for id_sort in classes.get(nouvelle_classe, {}).get("sorts_initiaux", []):
 		var id := str(id_sort)
-		if sorts.has(id) and not barre_sorts.has(id):
-			barre_sorts.append(id)
+		if sorts.has(id):
+			remplir_emplacement_sort_libre(barre_sorts, id)
 	metiers = {}
 	# métier unique, choisi à la création
 	if id_profession != "" and _professions.has(id_profession):
@@ -1685,9 +1719,7 @@ func charger_perso() -> void:
 	if barre_lue is Array:
 		barre_sorts = []
 		for id_sort in barre_lue:
-			var id := str(id_sort)
-			if not barre_sorts.has(id):
-				barre_sorts.append(id)
+			barre_sorts.append(str(id_sort))
 	var barre_objets_lue = cfg.get_value("perso", "barre_objets", [])
 	if barre_objets_lue is Array:
 		barre_objets = []
@@ -1742,8 +1774,7 @@ func charger_perso() -> void:
 	# s'appliquent
 	if classe_remplacee:
 		for id_sort in sorts_de_classe():
-			if not sort_dans_barre(id_sort) and not barre_sorts_pleine():
-				barre_sorts.append(id_sort)
+			remplir_emplacement_sort_libre(barre_sorts, id_sort)
 	recalculer_stats()
 	vie = clampi(int(cfg.get_value("perso", "vie", vie_max)), 0, vie_max)
 	# un seul métier par personnage — les sauvegardes à plusieurs métiers
@@ -1919,9 +1950,9 @@ func gagner_xp(montant: int) -> void:
 	# progression : le niveau du fruit (utiliser_pouvoir_fruit)
 	var barre_changee := false
 	if niveau > niveau_avant:
+		var sorts_connus := sorts_de_classe_au_niveau(classe_id, niveau_avant)
 		for id_sort in sorts_de_classe():
-			if not sort_dans_barre(id_sort) and not barre_sorts_pleine():
-				barre_sorts.append(id_sort)
+			if not sorts_connus.has(id_sort) and remplir_emplacement_sort_libre(barre_sorts, id_sort):
 				barre_changee = true
 	# la barre a bougé : le HUD et le menu se resynchronisent
 	if barre_changee:
@@ -1945,6 +1976,7 @@ func definir_niveau_test(cible: int) -> bool:
 	var niveau_cible := maxi(cible, 1)
 	if niveau_cible == niveau:
 		return true
+	var sorts_connus := sorts_de_classe()
 	niveau = niveau_cible
 	xp = 0
 	var points_autorises := maxi(niveau - 1, 0) * POINTS_PAR_NIVEAU
@@ -1966,10 +1998,8 @@ func definir_niveau_test(cible: int) -> bool:
 	points_statistique = points_autorises - points_depenses_total
 	_filtrer_barre_sorts()
 	for id_sort in sorts_de_classe():
-		if barre_sorts.size() >= TAILLE_BARRE_SORTS:
-			break
-		if not barre_sorts.has(id_sort):
-			barre_sorts.append(id_sort)
+		if not sorts_connus.has(id_sort):
+			remplir_emplacement_sort_libre(barre_sorts, id_sort)
 	recalculer_stats(false)
 	vie = mini(vie, vie_max)
 	sauvegarder()

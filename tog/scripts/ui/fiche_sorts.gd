@@ -3,8 +3,9 @@ extends Control
 
 signal fermeture_demandee
 signal action_sort_demandee(id: String)
-signal pouvoir_fruit_demande(id: String)
 
+const BARRE_SORTS := preload("res://scripts/ui/barre_sorts.gd")
+const SORTS_CLASSE := preload("res://scripts/combat/sorts_classe.gd")
 const FOND_SORTS := preload("res://assets/ui/planches/catalogue_sorts.png")
 const CASE_VIERGE := preload("res://assets/ui/planches/sorts_case_vierge.png")
 const CASE_SELECTION := preload("res://assets/ui/planches/sorts_case_selection.png")
@@ -30,18 +31,20 @@ var _filtres: Dictionary = {}
 var _zone_grille: Panel
 var _defilement: ScrollContainer
 var _grille: GridContainer
+var _message_vide: Label
 var _panneau_detail: PanelContainer
 var _icone_detail: TextureRect
 var _nom_detail: Label
 var _metriques_detail: Label
+var _stats_detail: Label
 var _effet_detail: Label
 var _etat_detail: Label
 var _bouton_action: Button
 var _bouton_retour: Button
 var _bouton_fermer: TextureButton
+var _barre_sorts: BARRE_SORTS
 var _boutons_sorts: Dictionary = {}
 var _badges_sorts: Dictionary = {}
-var _sorts: Array[String] = []
 var _etats_sorts: Dictionary = {}
 var _selection: String = ""
 var _filtre: String = "tous"
@@ -70,6 +73,13 @@ func _construire_page() -> void:
 	_zone_grille.add_theme_stylebox_override(
 		"panel", _stylebox(Color("#281811"), Color("#a56d2c"), 12, 3))
 	add_child(_zone_grille)
+	_message_vide = Label.new()
+	_message_vide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_message_vide.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_message_vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_message_vide.add_theme_color_override("font_color", Color("#ffe4b2"))
+	_message_vide.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_zone_grille.add_child(_message_vide)
 
 	_defilement = ScrollContainer.new()
 	_defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -89,6 +99,8 @@ func _construire_page() -> void:
 
 	_construire_recherche_et_filtres()
 	_construire_fiche()
+	_barre_sorts = BARRE_SORTS.new()
+	add_child(_barre_sorts)
 	_construire_boutons_page()
 
 func _construire_recherche_et_filtres() -> void:
@@ -172,6 +184,12 @@ func _construire_fiche() -> void:
 	_metriques_detail.add_theme_color_override("font_color", Color("#6a3022"))
 	colonne.add_child(_metriques_detail)
 
+	_stats_detail = Label.new()
+	_stats_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stats_detail.add_theme_font_size_override("font_size", 15)
+	_stats_detail.add_theme_color_override("font_color", Color("#5c3c21"))
+	colonne.add_child(_stats_detail)
+
 	var separateur := HSeparator.new()
 	colonne.add_child(separateur)
 
@@ -221,33 +239,17 @@ func _construire_boutons_page() -> void:
 	add_child(_bouton_fermer)
 
 func actualiser_catalogue() -> void:
-	var ancienne_position := _defilement.scroll_vertical
 	_construire_etats()
-	_sorts.clear()
-	for cle in Personnage.sorts:
-		var id := str(cle)
-		if Personnage.sorts[cle] is Dictionary:
-			_sorts.append(id)
-	_sorts.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
-	if _selection.is_empty() or not Personnage.sorts.has(_selection):
-		_selection = _premier_sort_disponible()
+	if not _etats_sorts.has(_selection):
+		_selection = "" if _etats_sorts.is_empty() else str(_etats_sorts.keys()[0])
+		_ouverture_detail_compacte = false
 	_rebatir_grille()
 	_actualiser_fiche()
-	if _mode_compact:
-		var bouton_selectionne := _boutons_sorts.get(_selection) as TextureButton
-		if bouton_selectionne != null:
-			bouton_selectionne.grab_focus()
-	call_deferred("_restaurer_position_defilement", ancienne_position)
 
 func actualiser_actions() -> void:
 	for id in _boutons_sorts:
 		_actualiser_badge_sort(str(id))
-		_actualiser_action(str(id))
 	_actualiser_fiche()
-
-func actualiser_action_selection() -> void:
-	if bool((_etats_sorts.get(_selection, {}) as Dictionary).get("pouvoir_menu", false)):
-		_actualiser_action(_selection)
 
 func focus_initial() -> void:
 	if is_instance_valid(_recherche):
@@ -258,32 +260,13 @@ func adapter_disposition() -> void:
 
 func _construire_etats() -> void:
 	_etats_sorts.clear()
-	for id in Personnage.sorts_disponibles():
+	for id in Personnage.sorts_de_classe():
 		_etats_sorts[id] = {"disponible": true, "verrou": ""}
-	for id in Personnage.pouvoirs_fruit_menu():
-		_etats_sorts[id] = {"disponible": true, "pouvoir_menu": true, "verrou": ""}
 	for verrou in Personnage.sorts_de_classe_verrouilles():
-		var id_classe := str(verrou.get("id", ""))
-		if not id_classe.is_empty():
-			_etats_sorts[id_classe] = {
-				"disponible": false,
-				"verrou": "Débloqué au niveau %d du personnage." % int(verrou.get("niveau", 0)),
-			}
-	for verrou in Personnage.sorts_fruit_verrouilles():
-		var id_fruit := str(verrou.get("id", ""))
-		if not id_fruit.is_empty() and not _etats_sorts.has(id_fruit):
-			_etats_sorts[id_fruit] = {
-				"disponible": false,
-				"verrou": "Débloqué au niveau %d du fruit." % int(verrou.get("niveau", 0)),
-			}
-
-func _premier_sort_disponible() -> String:
-	for id in Personnage.sorts_disponibles():
-		if Personnage.sorts.has(id):
-			return id
-	for cle in Personnage.sorts:
-		return str(cle)
-	return ""
+		_etats_sorts[str(verrou["id"])] = {
+			"disponible": false,
+			"verrou": "Débloqué au niveau %d du personnage." % int(verrou["niveau"]),
+		}
 
 func _rebatir_grille() -> void:
 	var position_actuelle := _defilement.scroll_vertical
@@ -293,16 +276,15 @@ func _rebatir_grille() -> void:
 	_boutons_sorts.clear()
 	_badges_sorts.clear()
 	var recherche := _normaliser(_recherche.text.strip_edges())
-	var visibles: Array[String] = []
-	for id in _sorts:
+	for id: String in _etats_sorts:
 		var sort: Dictionary = Personnage.sorts[id]
 		if not _correspond_filtre(sort):
 			continue
 		if not recherche.is_empty() and not _normaliser(str(sort.get("nom", ""))).contains(recherche):
 			continue
-		visibles.append(id)
-	for id in visibles:
 		_ajouter_case_sort(id)
+	_message_vide.visible = _boutons_sorts.is_empty()
+	_message_vide.text = "Aucun sort de classe disponible." if _etats_sorts.is_empty() else "Aucun sort trouvé."
 	_adapter_grille()
 	if not _selection.is_empty() and _boutons_sorts.has(_selection):
 		(_boutons_sorts[_selection] as TextureButton).button_pressed = true
@@ -325,7 +307,7 @@ func _ajouter_case_sort(id: String) -> void:
 	bouton.accessibility_name = str(sort.get("nom", "Sort"))
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.pressed.connect(_selectionner_sort.bind(id))
-	bouton.focus_entered.connect(_survol_sort.bind(id))
+	bouton.focus_entered.connect(_focaliser_sort.bind(id))
 
 	var icone := TextureRect.new()
 	icone.position = Vector2(_taille_case * 0.14, _taille_case * 0.14)
@@ -334,7 +316,9 @@ func _ajouter_case_sort(id: String) -> void:
 	icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if not bool(_etats_sorts.get(id, {}).get("disponible", false)):
+	if bool(_etats_sorts[id]["disponible"]):
+		bouton.set_drag_forwarding(_glisser_sort.bind(bouton, id, icone.texture), Callable(), Callable())
+	else:
 		icone.modulate = Color(0.58, 0.58, 0.58, 1.0)
 	bouton.add_child(icone)
 
@@ -349,6 +333,9 @@ func _ajouter_case_sort(id: String) -> void:
 	_boutons_sorts[id] = bouton
 	_badges_sorts[id] = badge
 	_actualiser_badge_sort(id)
+
+func _glisser_sort(_position: Vector2, bouton: Control, id: String, texture: Texture2D) -> Variant:
+	return BARRE_SORTS.commencer_glisser(bouton, id, texture)
 
 func _actualiser_badge_sort(id: String) -> void:
 	if not _badges_sorts.has(id):
@@ -370,6 +357,7 @@ func _actualiser_fiche() -> void:
 	_icone_detail.texture = null
 	_nom_detail.text = "Choisis un sort" if not existe else str(sort.get("nom", "Sort"))
 	_metriques_detail.text = "" if not existe else _texte_metriques(sort)
+	_stats_detail.text = "" if not existe else _texte_stats(sort)
 	_effet_detail.text = "" if not existe else _description_complete(sort)
 	_effet_detail.tooltip_text = str(sort.get("description", "")) if existe else ""
 	_etat_detail.text = "" if not existe else _texte_etat(_selection)
@@ -390,29 +378,20 @@ func _actualiser_action(id: String) -> void:
 		return
 	var etat: Dictionary = _etats_sorts.get(id, {})
 	var disponible := bool(etat.get("disponible", false))
-	var pouvoir_menu := bool(etat.get("pouvoir_menu", false))
 	if not disponible:
 		_bouton_action.text = "Verrouillé"
 		_bouton_action.disabled = true
 		_bouton_action.tooltip_text = str(etat.get("verrou", "Ce sort n'est pas disponible pour ce personnage."))
-	elif pouvoir_menu:
-		var repos := Personnage.recharge_restante_pouvoir_fruit(id)
-		if repos > 0:
-			_bouton_action.text = "Repos : %d min" % maxi(ceili(repos / 60.0), 1)
-			_bouton_action.disabled = true
-			_bouton_action.tooltip_text = "Ce pouvoir se repose encore."
-		else:
-			_bouton_action.text = "Utiliser"
-			_bouton_action.disabled = false
-			_bouton_action.tooltip_text = "Utiliser ce pouvoir hors combat."
 	else:
 		var equipe := Personnage.sort_dans_barre(id)
 		_bouton_action.text = "Retirer" if equipe else "Équiper"
 		_bouton_action.disabled = not equipe and Personnage.barre_sorts_pleine()
-		_bouton_action.tooltip_text = (
-			"Retirer ce sort de la barre de combat." if equipe
-			else "Ajouter ce sort à la barre de combat."
-		)
+		if equipe:
+			_bouton_action.tooltip_text = "Retirer ce sort de la barre de combat."
+		elif _bouton_action.disabled:
+			_bouton_action.tooltip_text = "Glisse ce sort sur un emplacement pour remplacer un sort."
+		else:
+			_bouton_action.tooltip_text = "Équiper dans le premier emplacement libre."
 
 func _texte_metriques(sort: Dictionary) -> String:
 	var metriques := PackedStringArray()
@@ -421,17 +400,34 @@ func _texte_metriques(sort: Dictionary) -> String:
 	metriques.append("Portée %d" % int(sort.get("portee", 0)))
 	if int(sort.get("degats", 0)) > 0:
 		metriques.append("Dégâts %d" % int(sort.get("degats", 0)))
+	elif int(sort.get("degats", 0)) < 0:
+		metriques.append("Soin %d PV" % absi(int(sort["degats"])))
 	var recharge := int(sort.get("recharge", 0))
 	if recharge > 0:
 		metriques.append("Recharge %d t" % recharge)
 	return "  ·  ".join(metriques)
 
+func _texte_stats(sort: Dictionary) -> String:
+	var stats := PackedStringArray()
+	var type := str(sort.get("type", "")).to_lower()
+	var stat_puissance := Personnage.stat_booster_sort(sort)
+	if not stat_puissance.is_empty():
+		var effet := "Soin" if type in ["heal", "healing"] else "Dégâts"
+		stats.append("%s · %s %+d" % [stat_puissance, effet, roundi(Personnage.bonus_sort_actuel(sort))])
+	if type in ["attack", "debuff", "control"]:
+		stats.append("Précision · Chances de toucher")
+	if SORTS_CLASSE.SORTS_BOUCLIER.has(str(sort.get("id", ""))):
+		stats.append("Vitalité · Puissance du bouclier")
+	for effet: Dictionary in sort.get("effets", []):
+		if int(effet.get("id", 0)) == 12:
+			stats.append("Vitalité · Régénération sur soi")
+			break
+	return "Effets fixes" if stats.is_empty() else "À améliorer\n" + "\n".join(stats)
+
 func _texte_etat(id: String) -> String:
 	var etat: Dictionary = _etats_sorts.get(id, {})
 	if not bool(etat.get("disponible", false)):
 		return str(etat.get("verrou", "Sort du catalogue, indisponible pour ce personnage."))
-	if bool(etat.get("pouvoir_menu", false)):
-		return "Pouvoir du fruit · utilisable hors combat."
 	if Personnage.sort_dans_barre(id):
 		return "Équipé dans la barre de combat."
 	return "Disponible · non équipé."
@@ -485,10 +481,8 @@ func _choisir_filtre(filtre: String) -> void:
 	_filtre = filtre
 	_rebatir_grille()
 
-func _survol_sort(id: String) -> void:
+func _focaliser_sort(id: String) -> void:
 	_selection = id
-	if _mode_compact:
-		_ouverture_detail_compacte = true
 	_actualiser_fiche()
 
 func _selectionner_sort(id: String) -> void:
@@ -500,11 +494,7 @@ func _selectionner_sort(id: String) -> void:
 
 func _declencher_action() -> void:
 	var etat: Dictionary = _etats_sorts.get(_selection, {})
-	if not bool(etat.get("disponible", false)):
-		return
-	if bool(etat.get("pouvoir_menu", false)):
-		pouvoir_fruit_demande.emit(_selection)
-	else:
+	if bool(etat.get("disponible", false)):
 		action_sort_demandee.emit(_selection)
 
 func _fermer_detail_compact() -> void:
@@ -521,9 +511,15 @@ func _adapter_disposition() -> void:
 	_echelle = maxf(absf(get_global_transform_with_canvas().get_scale().x), 0.01)
 	_mode_compact = _echelle < 0.74
 	_taille_case = maxf(54.0, 44.0 / _echelle)
+	var taille_case_barre := clampf(_taille_case, 54.0, 95.0)
+	var hauteur_barre := taille_case_barre + 44.0
+	var barre_y := 688.0 - hauteur_barre
+	_barre_sorts.adapter_taille_cases(taille_case_barre)
+	_barre_sorts.position = Vector2(77, barre_y)
+	_barre_sorts.size = Vector2(1035, hauteur_barre)
 	var hauteur_champ := 40.0
 	var grille_y := 153.0
-	var grille_rect := Rect2(77, grille_y, 779, 535)
+	var grille_rect := Rect2(77, grille_y, 779, barre_y - grille_y + 4)
 	if _mode_compact:
 		hauteur_champ = maxf(40.0, 44.0 / _echelle)
 		_recherche.position = Vector2(30, 100)
@@ -535,7 +531,7 @@ func _adapter_disposition() -> void:
 			bouton_filtre.position = Vector2(positions[index], 100)
 			bouton_filtre.size = Vector2(216, hauteur_champ)
 		grille_y = 100.0 + hauteur_champ + 10.0
-		grille_rect = Rect2(77, grille_y, 1000, 768.0 - grille_y - 86.0)
+		grille_rect = Rect2(77, grille_y, 1035, barre_y - grille_y + 4)
 	else:
 		_recherche.position = Vector2(145, 103)
 		_recherche.size = Vector2(242, 34)
@@ -549,14 +545,14 @@ func _adapter_disposition() -> void:
 			var bouton_filtre := _filtres[["tous", "attaque", "soutien"][index]] as Button
 			bouton_filtre.position = positions[index].position
 			bouton_filtre.size = positions[index].size
-	_zone_grille.position = grille_rect.position
-	_zone_grille.size = grille_rect.size
+	_zone_grille.position = Vector2(grille_rect.position.x, 153)
+	_zone_grille.size = Vector2(grille_rect.size.x, grille_rect.end.y - 153)
 	_defilement.position = grille_rect.position + Vector2(7, 6)
 	_defilement.size = grille_rect.size - Vector2(18, 19)
 	_bouton_retour.visible = _mode_compact
 	if _mode_compact:
 		_panneau_detail.position = Vector2(96, grille_y + 4)
-		_panneau_detail.size = Vector2(960, minf(555, 768.0 - grille_y - 36))
+		_panneau_detail.size = Vector2(996, barre_y - grille_y - 9)
 		_panneau_detail.visible = _ouverture_detail_compacte
 		var taille_icone := maxf(66.0, 56.0 / _echelle)
 		_icone_detail.custom_minimum_size = Vector2.ONE * taille_icone
@@ -565,7 +561,7 @@ func _adapter_disposition() -> void:
 			bouton_action.custom_minimum_size.y = hauteur_action
 	else:
 		_panneau_detail.position = Vector2(860, 153)
-		_panneau_detail.size = Vector2(252, 535)
+		_panneau_detail.size = Vector2(252, barre_y - 153 + 4)
 		_panneau_detail.visible = true
 		_icone_detail.custom_minimum_size = Vector2(66, 66)
 		for bouton_action in [_bouton_action, _bouton_retour]:
@@ -584,6 +580,7 @@ func _adapter_disposition() -> void:
 		bouton.add_theme_font_size_override("font_size", roundi(19 * multiplicateur_police))
 	_nom_detail.add_theme_font_size_override("font_size", roundi(25 * multiplicateur_police))
 	_metriques_detail.add_theme_font_size_override("font_size", roundi(15 * multiplicateur_police))
+	_stats_detail.add_theme_font_size_override("font_size", roundi(15 * multiplicateur_police))
 	_effet_detail.add_theme_font_size_override("font_size", roundi(19 * multiplicateur_police))
 	_etat_detail.add_theme_font_size_override("font_size", roundi(14 * multiplicateur_police))
 	for bouton_action in [_bouton_action, _bouton_retour]:

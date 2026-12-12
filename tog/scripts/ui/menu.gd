@@ -14,6 +14,8 @@ var _wiki_a_actualiser := true
 var _prochaine_maj_hotel_ms := 0
 const MARITIME := preload("res://scripts/world/navigation_maritime.gd")
 const SORTS_CLASSE := preload("res://scripts/combat/sorts_classe.gd")
+const BARRE_SORTS := preload("res://scripts/ui/barre_sorts.gd")
+const ICONES_SORTS := preload("res://scripts/ui/icones_sorts.gd")
 # plafond d'ouverture groupée ("Tout ouvrir") : évite de générer des milliers
 # de lignes de butin d'un coup, ce qui faisait crash le jeu
 const LOT_OUVERTURE_MAX := 1000
@@ -26,7 +28,6 @@ const LARGEUR_NAVIGATION_FICHE := 1180.0
 const HAUTEUR_NAVIGATION_FICHE := 56.0
 const LIBELLES_DETAILS := {
 	"personnage": "Apparence et navire",
-	"sorts": "Barre et maîtrise",
 	"metiers": "Vue d’ensemble de l’atelier",
 }
 const TAILLE_CASE_EQUIP := Vector2(58, 58)
@@ -34,6 +35,7 @@ const ESPACEMENT_CASE_EQUIP := 8.0
 const SECTIONS := [
 	{"id": "personnage", "nom": "Personnage"},
 	{"id": "sorts", "nom": "Sorts"},
+	{"id": "fruit", "nom": "Fruit du démon"},
 	{"id": "quetes", "nom": "Quêtes"},
 	{"id": "inventaire", "nom": "Inventaire"},
 	{"id": "wiki", "nom": "Wiki"},
@@ -47,27 +49,17 @@ const EMPLACEMENTS_DROIT: Array[String] = ["visage", "cou", "arme", "arme2", "an
 const FONDS := {
 	"personnage": preload("res://assets/ui/planches/carnet.jpg"),
 	"inventaire": preload("res://assets/ui/planches/sac.jpg"),
-	"sorts": preload("res://assets/ui/planches/sorts.jpg"),
 }
 const FOND_AUTRES := preload("res://assets/ui/fond_menu_pirate.png")
 # Coordonnées du bouton illustré dans chaque planche de 1380 × 840.
 const FERMETURES := {
 	"personnage": Rect2(1212, 12, 98, 108),
 	"inventaire": Rect2(1242, 76, 81, 63),
-	"sorts": Rect2(1282, 39, 55, 53),
-}
-const ILLUSTRATIONS_SORTS := {
-	"Haki du Roi": preload("res://assets/ui/planches/fiche_haki.png"),
-	"ShakuShaku": preload("res://assets/ui/planches/fiche_lames.png"),
-	"Kuro Kabuto": preload("res://assets/ui/planches/fiche_kabuto.png"),
 }
 var _grille_sale := true
-var _sorts_sales := true
-var _xp_fruit_affichee := -1
-var _boutons_sorts: Dictionary = {}
+var _boutons_sorts_fruit: Dictionary = {}
 var _boutons_pouvoirs_fruit: Dictionary = {}
 var _prochaine_maj_pouvoirs_ms := 0
-var _barre_apercu: PanelContainer
 var _mise_a_jour_sac_prevue := false
 var _mode_inventaire_compact := false
 var _visuel_portrait_charge := ""
@@ -102,7 +94,6 @@ var filtre_portables := false
 # que ce qui peut prendre cette place ("" = pas de filtre)
 var filtre_emplacement := ""
 var _fruit_wiki_visible := false
-var _niveau_sorts := -1
 @onready var info_ventes_joueurs: Label = $Fenetre/Corps/ContenuHotel/ZoneHotel/PanneauAchats/MargesAchats/ColonneAchats/InfoVentesJoueurs
 @onready var liste_ventes_joueurs: VBoxContainer = $Fenetre/Corps/ContenuHotel/ZoneHotel/PanneauAchats/MargesAchats/ColonneAchats/DefilementVentesJoueurs/ListeVentesJoueurs
 const LIBELLES_TYPES_INVENTAIRE := {
@@ -140,8 +131,8 @@ const SCENE_CASE_EQUIPEMENT := preload("res://scenes/case_equipement.tscn")
 @onready var label_vide: Label = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/Vide
 @onready var liste_quetes: VBoxContainer = $Fenetre/Corps/ContenuQuetes/DefilementQuetes/ListeQuetes
 @onready var label_aucune_quete: Label = $Fenetre/Corps/ContenuQuetes/Aucune
-@onready var liste_sorts: VBoxContainer = $Fenetre/Corps/ContenuSorts/DefilementSorts/ListeSorts
-@onready var contenu_sorts: VBoxContainer = $Fenetre/Corps/ContenuSorts
+@onready var contenu_fruit: VBoxContainer = $Fenetre/Corps/ContenuFruit
+@onready var liste_pouvoirs_fruit: VBoxContainer = $Fenetre/Corps/ContenuFruit/DefilementFruit/ListePouvoirs
 @onready var label_nom: Label = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/Identite/Nom
 @onready var ligne_apparence: HBoxContainer = $Fenetre/Corps/ContenuPersonnage/DefilementPersonnage/ColonnePersonnage/CarteIdentite/IdentiteRow/Identite/LigneApparence
 @onready var option_apparence: ChoixDirect = ligne_apparence.get_node("OptionApparence")
@@ -335,7 +326,8 @@ const ICONES_EMPLACEMENTS := {
 }
 @onready var contenus := {
 	"personnage": $Fenetre/Corps/ContenuPersonnage,
-	"sorts": $Fenetre/Corps/ContenuSorts,
+	"sorts": null,
+	"fruit": contenu_fruit,
 	"quetes": $Fenetre/Corps/ContenuQuetes,
 	"inventaire": $Fenetre/Corps/ContenuInventaire,
 	"wiki": $Fenetre/Corps/ContenuWiki,
@@ -347,6 +339,7 @@ const ICONES_EMPLACEMENTS := {
 @onready var noms_sections := {
 	"personnage": "Personnage",
 	"sorts": "Sorts",
+	"fruit": "Fruit du démon",
 	"quetes": "Quêtes",
 	"inventaire": "Inventaire",
 	"wiki": "Wiki",
@@ -370,7 +363,6 @@ func _ready() -> void:
 	fiche_personnage.reinitialisation_demandee.connect(_on_reinitialiser_points)
 	fiche_sorts.fermeture_demandee.connect(fermer)
 	fiche_sorts.action_sort_demandee.connect(_basculer_sort_barre)
-	fiche_sorts.pouvoir_fruit_demande.connect(_on_utiliser_pouvoir_fruit)
 	fiche_metiers.fermeture_demandee.connect(fermer)
 	bouton_toutes_categories.pressed.connect(_choisir_type_sac.bind(null))
 	effacer_emplacement.pressed.connect(_effacer_filtre_emplacement)
@@ -399,7 +391,9 @@ func _ready() -> void:
 	btn_vue_navire.toggled.connect(_basculer_vue_navire)
 	_appliquer_vue_colonne()
 	_construire_onglets_metiers()
-	_construire_onglets_sorts()
+	var barre_fruit := BARRE_SORTS.new()
+	contenu_fruit.add_child(barre_fruit)
+	contenu_fruit.move_child(barre_fruit, 0)
 	$Fenetre/Entete/Fermer.pressed.connect(fermer)
 	btn_valider.pressed.connect(_on_valider_points)
 	btn_reinitialiser.pressed.connect(_on_reinitialiser_points)
@@ -499,13 +493,14 @@ func _adapter_navigation(fiche: bool, largeur_fenetre: float) -> void:
 	navigation_sections.size = Vector2(LARGEUR_NAVIGATION_FICHE, 44) if fiche else Vector2(1270, 48)
 	if not _onglets_sections.has(section_actuelle):
 		return
+	_onglets_sections["fruit"].visible = not Personnage.fruit_id.is_empty()
 	_onglets_sections[section_actuelle].button_pressed = true
 	_bouton_details_section.visible = LIBELLES_DETAILS.has(section_actuelle)
 	_bouton_details_section.text = "Fiche illustrée" if _vue_details else LIBELLES_DETAILS.get(section_actuelle, "")
 
 
 func _affiche_fiche_illustree() -> bool:
-	return LIBELLES_DETAILS.has(section_actuelle) and not _vue_details
+	return section_actuelle == "sorts" or (LIBELLES_DETAILS.has(section_actuelle) and not _vue_details)
 
 
 func _basculer_details_section() -> void:
@@ -646,13 +641,10 @@ func _process(_delta: float) -> void:
 		fermer()
 	elif section_actuelle == "hotel" and Time.get_ticks_msec() >= _prochaine_maj_hotel_ms:
 		_maj_delai_hotel()
-	elif section_actuelle == "sorts" and Time.get_ticks_msec() >= _prochaine_maj_pouvoirs_ms:
+	elif section_actuelle == "fruit" and Time.get_ticks_msec() >= _prochaine_maj_pouvoirs_ms:
 		_prochaine_maj_pouvoirs_ms = Time.get_ticks_msec() + 250
-		if fiche_sorts.visible:
-			fiche_sorts.actualiser_action_selection()
-		else:
-			for id: String in _boutons_pouvoirs_fruit:
-				_maj_bouton_pouvoir_fruit(id, _boutons_pouvoirs_fruit[id])
+		for id: String in _boutons_pouvoirs_fruit:
+			_maj_bouton_pouvoir_fruit(id, _boutons_pouvoirs_fruit[id])
 
 func _input(event: InputEvent) -> void:
 	if not fenetre.visible or not event is InputEventKey or not event.pressed or event.echo:
@@ -689,6 +681,8 @@ func ouvrir(section: String = "") -> void:
 		return
 	if section != "" and not contenus.has(section):
 		return
+	if section == "fruit" and Personnage.fruit_id.is_empty():
+		return
 	if fenetre.visible and section == section_actuelle:
 		return
 	if section != "":
@@ -696,6 +690,8 @@ func ouvrir(section: String = "") -> void:
 		section_actuelle = section
 	elif section_actuelle == "":
 		section_actuelle = "personnage"
+	elif section_actuelle == "fruit" and Personnage.fruit_id.is_empty():
+		section_actuelle = "sorts"
 	_ajuster_fenetre()
 	var etait_fermee := not fenetre.visible
 	var combat := get_tree().current_scene.get_node_or_null("CombatManager")
@@ -750,7 +746,8 @@ func maj_section() -> void:
 	zone_inventaire.visible = est_inventaire and not _mode_inventaire_compact
 	zone_inventaire_compacte.visible = est_inventaire and _mode_inventaire_compact
 	for section in contenus:
-		contenus[section].visible = section == section_actuelle
+		if contenus[section] != null:
+			contenus[section].visible = section == section_actuelle
 	titre.text = noms_sections[section_actuelle]
 	# filtre d'emplacement actif : l'onglet le dit
 	if section_actuelle == "inventaire" and filtre_emplacement != "":
@@ -759,11 +756,10 @@ func maj_section() -> void:
 		"personnage":
 			maj_personnage()
 		"sorts":
-			if fiche_sorts.visible:
-				fiche_sorts.adapter_disposition()
-				fiche_sorts.actualiser_catalogue()
-			elif _sorts_sales or _niveau_sorts != Personnage.niveau or _xp_fruit_affichee != Personnage.fruit_xp:
-				maj_sorts()
+			fiche_sorts.adapter_disposition()
+			fiche_sorts.actualiser_catalogue()
+		"fruit":
+			maj_pouvoirs_fruit()
 		"quetes":
 			maj_quetes()
 		"reputation":
@@ -845,8 +841,13 @@ func _sur_personnage_modifie() -> void:
 			var details_inventaire := Inventaire.details_objet(detail_id_courant)
 			_maj_bouton_equiper(details_inventaire, detail_id_courant)
 			_maj_bouton_navire(details_inventaire, detail_id_courant)
-	elif section_actuelle == "sorts" and fiche_sorts.visible:
+	elif section_actuelle == "sorts":
 		fiche_sorts.actualiser_catalogue()
+	elif section_actuelle == "fruit":
+		if Personnage.fruit_id.is_empty():
+			ouvrir("sorts")
+		else:
+			maj_pouvoirs_fruit()
 	elif section_actuelle == "equipage" and not Equipages.mon_equipage.is_empty():
 		_actualiser_solde_equipage()
 
@@ -1011,74 +1012,20 @@ func _on_debug_niveau_200() -> void:
 	Personnage.monter_niveau(200)
 	maj_personnage()
 
-const TAILLE_CASE_SORT := Vector2(56, 56)
-const ICONES_SORTS := preload("res://scripts/ui/icones_sorts.gd")
-
-# --- sous-onglets des sorts : classe d'un côté, fruit du démon de l'autre ---
-var _vue_sorts := "classe"
-var _rangee_onglets_sorts: HBoxContainer
-var _btn_onglet_sorts_classe: Button
-var _btn_onglet_sorts_fruit: Button
-
-func maj_sorts() -> void:
-	_sorts_sales = false
-	_niveau_sorts = Personnage.niveau
-	_xp_fruit_affichee = Personnage.fruit_xp
-	_boutons_sorts.clear()
+func maj_pouvoirs_fruit() -> void:
+	_boutons_sorts_fruit.clear()
 	_boutons_pouvoirs_fruit.clear()
-	for enfant in liste_sorts.get_children():
-		liste_sorts.remove_child(enfant)
+	for enfant in liste_pouvoirs_fruit.get_children():
+		liste_pouvoirs_fruit.remove_child(enfant)
 		enfant.queue_free()
-	_construire_barre_sorts()
-	_maj_onglets_sorts()
-	var ids_classe: Array[String] = Personnage.sorts_de_classe()
-	# sorts disponibles hors classe (pouvoirs du fruit mangé débloqués
-	# par leur niveau d'utilisation)
-	var ids_fruit: Array[String] = []
-	for id_sort in Personnage.sorts_disponibles():
-		if not ids_classe.has(id_sort):
-			ids_fruit.append(id_sort)
-	# les pouvoirs de menu (Greffe de Vie) vivent ici, pas sur la barre :
-	# l'onglet du fruit est leur seul point d'entrée
-	for id_pouvoir in Personnage.pouvoirs_fruit_menu():
-		if not ids_fruit.has(id_pouvoir):
-			ids_fruit.append(id_pouvoir)
-	var verrous_classe := Personnage.sorts_de_classe_verrouilles()
-	var verrous_fruit := Personnage.sorts_fruit_verrouilles()
-	# la vue « fruit » ne se tient qu'avec un fruit dans l'estomac :
-	# sans lui, l'onglet n'existe pas et la classe occupe tout
-	var vue_fruit := _vue_sorts == "fruit" and Personnage.fruit_id != ""
-	if vue_fruit:
-		_construire_fiche_fruit(ids_fruit, verrous_fruit)
-		if ids_fruit.is_empty() and verrous_fruit.is_empty():
-			var vide_fruit := Label.new()
-			vide_fruit.text = "Aucun pouvoir n'est encore débloqué."
-			liste_sorts.add_child(vide_fruit)
-			return
-		_ajouter_titre_section_sorts("Pouvoirs du fruit du démon")
-		for id_fruit in ids_fruit:
-			_construire_carte_sort(id_fruit, "", Personnage.POUVOIRS_FRUIT_MENU.has(id_fruit))
-		for verrou in verrous_fruit:
-			_construire_carte_sort(verrou["id"], "Débloqué au niveau %d du fruit du démon." % int(verrou["niveau"]), Personnage.POUVOIRS_FRUIT_MENU.has(str(verrou["id"])))
-		return
-	if ids_classe.is_empty() and verrous_classe.is_empty():
-		var vide := Label.new()
-		vide.text = "Aucun sort n'est disponible pour le moment."
-		liste_sorts.add_child(vide)
-		return
-	_ajouter_titre_section_sorts("Sorts de classe")
-	for id_classe in ids_classe:
-		if Personnage.sorts.has(id_classe):
-			_construire_carte_sort(id_classe)
-	for verrou in verrous_classe:
-		_construire_carte_sort(verrou["id"], "Débloqué au niveau %d du personnage." % int(verrou["niveau"]))
-
-func _ajouter_titre_section_sorts(texte: String) -> void:
-	var titre_section := Label.new()
-	titre_section.text = texte
-	titre_section.theme_type_variation = "Ribbon"
-	titre_section.add_theme_font_size_override("font_size", 24)
-	liste_sorts.add_child(titre_section)
+	var ids_fruit := Personnage.sorts_fruit()
+	ids_fruit.append_array(Personnage.pouvoirs_fruit_menu())
+	var verrous := Personnage.sorts_fruit_verrouilles()
+	_construire_fiche_fruit(ids_fruit, verrous)
+	for id in ids_fruit:
+		_construire_carte_pouvoir_fruit(id)
+	for verrou in verrous:
+		_construire_carte_pouvoir_fruit(verrou["id"], "Débloqué au niveau %d du fruit du démon." % int(verrou["niveau"]))
 
 # fiche du fruit mangé, en tête de son onglet : nom, niveau, expérience
 # vers le prochain palier et pouvoirs débloqués
@@ -1127,98 +1074,22 @@ func _construire_fiche_fruit(ids_fruit: Array[String], verrous_fruit: Array[Dict
 		bouton_max.pressed.connect(_monter_fruit_niveau_max)
 		colonne.add_child(bouton_max)
 	encadre.add_child(colonne)
-	liste_sorts.add_child(encadre)
+	liste_pouvoirs_fruit.add_child(encadre)
 
 # bouton de la fiche du fruit : tous ses pouvoirs débloqués d'un coup,
 # la fiche se reconstruit sur-le-champ
 func _monter_fruit_niveau_max() -> void:
 	Personnage.monter_fruit_niveau_max()
-	maj_sorts()
-
-# la rangée de sous-onglets des sorts : classe d'un côté, pouvoirs du
-# fruit mangé de l'autre ; elle n'apparaît qu'avec un fruit dans
-# l'estomac, sinon la liste de classe occupe tout l'onglet
-func _construire_onglets_sorts() -> void:
-	_rangee_onglets_sorts = HBoxContainer.new()
-	_rangee_onglets_sorts.add_theme_constant_override("separation", 8)
-	_btn_onglet_sorts_classe = Button.new()
-	_btn_onglet_sorts_classe.text = "Sorts de classe"
-	_btn_onglet_sorts_classe.toggle_mode = true
-	_btn_onglet_sorts_classe.button_pressed = true
-	_btn_onglet_sorts_classe.pressed.connect(_sur_onglet_sorts.bind("classe"))
-	_btn_onglet_sorts_fruit = Button.new()
-	_btn_onglet_sorts_fruit.text = "Fruit du démon"
-	_btn_onglet_sorts_fruit.toggle_mode = true
-	_btn_onglet_sorts_fruit.pressed.connect(_sur_onglet_sorts.bind("fruit"))
-	_rangee_onglets_sorts.add_child(_btn_onglet_sorts_classe)
-	_rangee_onglets_sorts.add_child(_btn_onglet_sorts_fruit)
-	contenu_sorts.add_child(_rangee_onglets_sorts)
-	contenu_sorts.move_child(_rangee_onglets_sorts, 0)
-
-func _sur_onglet_sorts(vue: String) -> void:
-	_vue_sorts = vue
-	maj_sorts()
-
-func _maj_onglets_sorts() -> void:
-	if _rangee_onglets_sorts == null:
-		return
-	var a_fruit := Personnage.fruit_id != ""
-	_rangee_onglets_sorts.visible = a_fruit
-	if not a_fruit:
-		_vue_sorts = "classe"
-	_btn_onglet_sorts_classe.button_pressed = _vue_sorts == "classe"
-	_btn_onglet_sorts_fruit.button_pressed = _vue_sorts == "fruit"
-
-# barre de sorts : un bouton par emplacement ; les emplacements vides
-# sont grisés, cliquer un sort placé le retire de la barre
-func _construire_barre_sorts() -> void:
-	var encadre := PanelContainer.new()
-	encadre.add_theme_stylebox_override("panel", FICHE_MENU)
-	var colonne := VBoxContainer.new()
-	colonne.add_theme_constant_override("separation", 8)
-	var titre_barre := Label.new()
-	titre_barre.text = "Barre de sorts - %d / %d" % [
-		Personnage.barre_sorts.size(), Personnage.TAILLE_BARRE_SORTS]
-	titre_barre.add_theme_font_size_override("font_size", 22)
-	colonne.add_child(titre_barre)
-	var slots := HBoxContainer.new()
-	slots.add_theme_constant_override("separation", 8)
-	for i in Personnage.TAILLE_BARRE_SORTS:
-		var id: String = Personnage.barre_sorts[i] if i < Personnage.barre_sorts.size() else ""
-		var bouton := Button.new()
-		bouton.custom_minimum_size = TAILLE_CASE_SORT
-		if id != "" and Personnage.sorts.has(id):
-			var sort: Dictionary = Personnage.sorts[id]
-			bouton.icon = ICONES_SORTS.pour_sort(id, str(sort.get("type", "")))
-			bouton.expand_icon = true
-			bouton.tooltip_text = "%s\nCliquez pour retirer de la barre." % sort.get("nom", "Sort")
-			bouton.pressed.connect(_on_retirer_sort_barre.bind(id))
-		else:
-			bouton.disabled = true
-		slots.add_child(bouton)
-	colonne.add_child(slots)
-	encadre.add_child(colonne)
-	liste_sorts.add_child(encadre)
-	liste_sorts.move_child(encadre, 0)
-	_barre_apercu = encadre
+	maj_pouvoirs_fruit()
 
 func _sur_barre_modifiee() -> void:
-	if not fenetre.visible or section_actuelle != "sorts" or fiche_sorts.visible:
-		_sorts_sales = true
-		if fenetre.visible and fiche_sorts.visible:
-			fiche_sorts.actualiser_actions()
+	if not fenetre.visible:
 		return
-	if is_instance_valid(_barre_apercu):
-		liste_sorts.remove_child(_barre_apercu)
-		_barre_apercu.queue_free()
-	var disponibles := Personnage.sorts_disponibles()
-	for id: String in disponibles:
-		if not _boutons_sorts.has(id):
-			maj_sorts()
-			return
-	_construire_barre_sorts()
-	for id: String in _boutons_sorts:
-		_maj_action_sort(id, _boutons_sorts[id])
+	if section_actuelle == "sorts":
+		fiche_sorts.actualiser_actions()
+	elif section_actuelle == "fruit":
+		for id: String in _boutons_sorts_fruit:
+			_maj_action_sort(id, _boutons_sorts_fruit[id])
 
 func _maj_action_sort(id: String, bouton: Button) -> void:
 	var equipe := Personnage.sort_dans_barre(id)
@@ -1226,21 +1097,19 @@ func _maj_action_sort(id: String, bouton: Button) -> void:
 	bouton.disabled = not equipe and Personnage.barre_sorts_pleine()
 	bouton.accessibility_name = "%s — %s" % [Personnage.sorts[id]["nom"], bouton.text]
 
-# carte d'un sort de la classe : nom, icône, infos, description et
-# bouton de placement dans la barre de combat
-func _construire_carte_sort(id: String, texte_verrou: String = "", hors_combat := false) -> void:
+func _construire_carte_pouvoir_fruit(id: String, texte_verrou: String = "") -> void:
 	if not Personnage.sorts.has(id):
 		return
 	var sort: Dictionary = Personnage.sorts[id]
+	var hors_combat := Personnage.POUVOIRS_FRUIT_MENU.has(id)
 	var encadre := PanelContainer.new()
 	encadre.add_theme_stylebox_override("panel", FICHE_MENU)
 	var boite := VBoxContainer.new()
 	var entete := HBoxContainer.new()
 	entete.add_theme_constant_override("separation", 10)
 	var icone := TextureRect.new()
-	var illustration: Texture2D = ILLUSTRATIONS_SORTS.get(sort.get("nom", ""))
-	icone.texture = illustration if illustration != null else ICONES_SORTS.pour_sort(id, str(sort.get("type", "")))
-	icone.custom_minimum_size = Vector2(128, 72) if illustration else Vector2(40, 40)
+	icone.texture = ICONES_SORTS.pour_sort(id, str(sort.get("type", "")))
+	icone.custom_minimum_size = Vector2(40, 40)
 	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -1254,7 +1123,11 @@ func _construire_carte_sort(id: String, texte_verrou: String = "", hors_combat :
 		btn_barre.pressed.connect(_on_utiliser_pouvoir_fruit.bind(id))
 		_maj_bouton_pouvoir_fruit(id, btn_barre)
 	elif texte_verrou.is_empty():
-		_boutons_sorts[id] = btn_barre
+		icone.mouse_filter = Control.MOUSE_FILTER_STOP
+		icone.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		icone.set_drag_forwarding(func(_position: Vector2) -> Variant:
+			return BARRE_SORTS.commencer_glisser(icone, id, icone.texture), Callable(), Callable())
+		_boutons_sorts_fruit[id] = btn_barre
 		_maj_action_sort(id, btn_barre)
 		btn_barre.pressed.connect(_basculer_sort_barre.bind(id))
 	else:
@@ -1314,7 +1187,7 @@ func _construire_carte_sort(id: String, texte_verrou: String = "", hors_combat :
 	boite.add_child(infos)
 	boite.add_child(description)
 	encadre.add_child(boite)
-	liste_sorts.add_child(encadre)
+	liste_pouvoirs_fruit.add_child(encadre)
 
 func _maj_bouton_pouvoir_fruit(id: String, bouton: Button) -> void:
 	var repos := Personnage.recharge_restante_pouvoir_fruit(id)
@@ -1359,9 +1232,6 @@ func _basculer_sort_barre(id: String) -> void:
 		Personnage.retirer_sort_barre(id)
 	else:
 		Personnage.ajouter_sort_barre(id)
-
-func _on_retirer_sort_barre(id: String) -> void:
-	Personnage.retirer_sort_barre(id)
 
 # un pouvoir du fruit (hors barre, hors combat) se lance ici : on
 # arme le ciblage puis on referme le menu, le patient se désigne d'un
@@ -1951,7 +1821,7 @@ func _utiliser_consommable(id: String) -> void:
 
 # mange le fruit du démon sélectionné dans le détail — action définitive
 # (un seul fruit par personnage), d'où l'écran de confirmation ; les
-# pouvoirs débloqués apparaissent dans la barre et l'onglet Sorts
+# pouvoirs débloqués apparaissent dans la barre et l’onglet Fruit du démon
 func _on_bouton_manger_fruit() -> void:
 	if detail_id_courant == "" or Personnage.fruit_id != "":
 		return
@@ -1961,7 +1831,7 @@ func _on_bouton_manger_fruit() -> void:
 	var id_fruit := detail_id_courant
 	var dialogue := ConfirmationDialog.new()
 	dialogue.title = "Manger le fruit"
-	dialogue.dialog_text = "Manger %s est définitif. Un personnage peut manger un seul fruit.\n\nTu retrouveras ses premiers pouvoirs et ses paliers de maîtrise dans l’onglet Sorts." % Inventaire.nom_objet(id_fruit)
+	dialogue.dialog_text = "Manger %s est définitif. Un personnage peut manger un seul fruit.\n\nTu retrouveras ses premiers pouvoirs et ses paliers de maîtrise dans l’onglet Fruit du démon." % Inventaire.nom_objet(id_fruit)
 	dialogue.ok_button_text = "Manger"
 	dialogue.cancel_button_text = "Attendre"
 	dialogue.confirmed.connect(_confirmer_manger_fruit.bind(id_fruit))
@@ -1978,10 +1848,10 @@ func _confirmer_manger_fruit(id_fruit: String) -> void:
 		return
 	maj_grille()
 	maj_detail_aucun()
-	maj_sorts()
+	_onglets_sections["fruit"].show()
 	var info := AcceptDialog.new()
 	info.title = "Fruit mangé !"
-	info.dialog_text = "Tes premiers pouvoirs sont disponibles dans l’onglet Sorts. Les suivants se débloquent avec la maîtrise."
+	info.dialog_text = "Tes premiers pouvoirs sont disponibles dans l’onglet Fruit du démon. Les suivants se débloquent avec la maîtrise."
 	add_child(info)
 	info.popup_centered()
 	info.visibility_changed.connect(func() -> void:

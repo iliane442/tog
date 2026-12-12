@@ -302,10 +302,7 @@ func changer_classe_test(id_classe: String) -> bool:
 	Personnage._filtrer_barre_sorts()
 	var sorts_ajoutes := 0
 	for id_sort in Personnage.sorts_de_classe():
-		if Personnage.barre_sorts.size() >= Personnage.TAILLE_BARRE_SORTS:
-			break
-		if not Personnage.barre_sorts.has(id_sort):
-			Personnage.barre_sorts.append(id_sort)
+		if Personnage.remplir_emplacement_sort_libre(Personnage.barre_sorts, id_sort):
 			sorts_ajoutes += 1
 	Personnage.recalculer_stats(false)
 	if metier_modifie:

@@ -105,11 +105,11 @@ static func _modifier_niveau(perso: Dictionary, niveau: int, niveau_avant := 0) 
 	if niveau > niveau_avant:
 		var barre: Variant = perso.get("barre_sorts", [])
 		if barre is Array:
-			for sort in Personnage.sorts_de_classe_au_niveau(str(perso.get("classe", "")), niveau):
-				if barre.size() >= Personnage.TAILLE_BARRE_SORTS:
-					break
-				if sort not in barre:
-					barre.append(sort)
+			var classe := str(perso.get("classe", ""))
+			var sorts_connus := Personnage.sorts_de_classe_au_niveau(classe, niveau_avant)
+			for sort in Personnage.sorts_de_classe_au_niveau(classe, niveau):
+				if not sorts_connus.has(sort):
+					Personnage.remplir_emplacement_sort_libre(barre, sort)
 			perso["barre_sorts"] = barre
 	var message := "Niveau %d enregistré. %d point(s) de caractéristiques disponibles." % [niveau, budget - investis]
 	if reinitialises:

@@ -93,7 +93,7 @@ const DEFINITIONS := {
 	"shells_rats": {
 		"lieu": "shells_town",
 		"etapes": [
-			{"action": "defi", "scene": "shells_town", "texte": "Éliminer cinq nuisibles des cales", "nombre": 5, "ennemi": "Nuisible des cales", "mob": 18},
+			{"action": "combat", "scene": "shells_town", "texte": "Cliquer sur le bateau des cales du port pour affronter les cinq rats en un seul combat", "nombre": 5, "ennemi": "Rat des cales", "mob": 25},
 		],
 	},
 	"shells_fer": {

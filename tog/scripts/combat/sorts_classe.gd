@@ -4,6 +4,8 @@ const POUVOIRS_FRUIT := preload("res://scripts/combat/pouvoirs_fruit.gd")
 
 const VOISINS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const PUISSANCE_SECONDAIRE := 0.5
+# Boucliers d’absorption exprimés en part des PV max du lanceur.
+const SORTS_BOUCLIER := {"247": 0.30}
 
 # Ces règles complètent le catalogue, y compris les copies SQLite des parties existantes.
 const SORTS := {

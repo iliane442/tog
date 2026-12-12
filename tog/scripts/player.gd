@@ -38,8 +38,6 @@ var _sort_selectionne_id := "boule_de_feu"
 var _sort_survole_id := ""
 var _sort_preselectionne_combat := ""
 var _recharges_sorts: Dictionary = {}  # id_sort -> tours de recharge restants
-# sorts qui posent un bouclier d'absorption : id -> part des PV max
-const SORTS_BOUCLIER := {"247": 0.30}
 const SORT_ROOM_CLE := POUVOIRS_FRUIT.ROOM
 # la Greffe de Vie (250) : pouvoir du bistouri hors combat — la moitié
 # des PV max rendue au chirurgien ou à un compagnon de groupe/équipage
@@ -1118,8 +1116,8 @@ func _lancer_sort_etat(_id_sort: String, sort: Dictionary, cible: Node2D) -> boo
 				_combat_manager.enregistrer_pouvoir_fruit(_id_sort)
 		# l'Égide des anciens couvre son capitaine d'un bouclier
 		# d'absorption proportionnel à ses PV, valable deux tours
-		if SORTS_BOUCLIER.has(_id_sort):
-			var pool := maxi(roundi(float(SORTS_BOUCLIER[_id_sort]) * float(Personnage.vie_max)), 1)
+		if SORTS_CLASSE.SORTS_BOUCLIER.has(_id_sort):
+			var pool := maxi(roundi(float(SORTS_CLASSE.SORTS_BOUCLIER[_id_sort]) * float(Personnage.vie_max)), 1)
 			Personnage.gagner_bouclier(pool)
 			_tours_bouclier_restants = 2
 			_combat_manager.afficher_message("L’Égide te couvre d’un bouclier de %d points (2 tours)." % pool)

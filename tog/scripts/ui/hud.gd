@@ -216,7 +216,7 @@ func maj_barre_sorts() -> void:
 	for index in range(barre_sorts.get_child_count()):
 		var bouton: Button = barre_sorts.get_child(index) as Button
 		bouton.get_node("Badge").text = _raccourci(index)
-		var id_sort: String = Personnage.barre_sorts[index] if index < Personnage.barre_sorts.size() else ""
+		var id_sort := Personnage.sort_dans_emplacement(index)
 		if id_sort != "" and Personnage.sorts.has(id_sort):
 			var sort: Dictionary = Personnage.sorts[id_sort]
 			bouton.icon = ICONES_SORTS.pour_sort(id_sort, str(sort.get("type", "")))
@@ -313,10 +313,11 @@ func _construire_etiquettes_sorts() -> void:
 func _survol_sort(index: int) -> void:
 	if _gestionnaire_combat == null or not _gestionnaire_combat.en_combat:
 		return
-	if barre_objets_active or index >= Personnage.barre_sorts.size():
+	var id_sort := Personnage.sort_dans_emplacement(index)
+	if barre_objets_active or id_sort.is_empty():
 		return
 	if _joueur != null and is_instance_valid(_joueur) and _joueur.has_method("previsualiser_sort"):
-		_joueur.call("previsualiser_sort", Personnage.barre_sorts[index])
+		_joueur.call("previsualiser_sort", id_sort)
 
 # la souris quitte la barre : le fantôme s'efface
 func _quitte_survol_sort() -> void:
@@ -327,8 +328,9 @@ func _raccourci(index: int) -> String:
 	return Touches.libelle_action("sort_%d" % (index + 1))
 
 func _on_emplacement_sort_clique(index: int) -> void:
-	if index < Personnage.barre_sorts.size():
-		_utiliser_sort(Personnage.barre_sorts[index])
+	var id_sort := Personnage.sort_dans_emplacement(index)
+	if not id_sort.is_empty():
+		_utiliser_sort(id_sort)
 
 func _utiliser_sort(id_sort: String) -> void:
 	if _joueur == null or not is_instance_valid(_joueur):

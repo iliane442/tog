@@ -167,7 +167,7 @@ const DEFINITIONS := {
 	},
 	"shells_rats": {
 		"titre": "Rats des cales",
-		"description": "Tuer 5 rats dans les cales du port de Shells Town.",
+		"description": "Clique sur le bateau des cales du port de Shells Town pour affronter les 5 rats en même temps.",
 		"type": "combat",
 		"categorie": "zone",
 		"objectif": 5,
