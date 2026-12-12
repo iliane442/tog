@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/pnj_donneur.tscn" id="DonneurQuetes"]
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="Script" path="res://scripts/world/terrain_village_fushia.gd" id="Terrain"]
 [ext_resource type="Script" path="res://scripts/world/nuages_fushia.gd" id="Nuages"]
@@ -1204,3 +1205,10 @@ position = Vector2(1472, 1496)
 texture = ExtResource("Fleurs")
 scale = Vector2(0.66, 0.66)
 offset = Vector2(0, -8)
+
+[node name="EloiDuQuai" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(2712, 1224)
+chain_quetes = Array[String](["c0_depart", "c0_histoires"])
+nom_affiche = "Éloi, le maître de quai"
+paroles = "Je tiens le registre des départs et je connais les histoires du port."
+apparence = "humain_loguetown"

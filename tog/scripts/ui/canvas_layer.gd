@@ -14,6 +14,8 @@ var _rappel_choix: Callable
 var _libelle_choix: String
 var _rappel_secondaire: Callable
 var _btn_secondaire: Button
+var _choix_quetes: OptionButton
+var _ids_proposes: Array[String] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -26,6 +28,11 @@ func _ready() -> void:
 	btn_refuser.get_parent().move_child(_btn_secondaire, btn_refuser.get_index())
 	_btn_secondaire.hide()
 	_btn_secondaire.pressed.connect(_on_secondaire)
+	_choix_quetes = OptionButton.new()
+	_choix_quetes.hide()
+	_choix_quetes.item_selected.connect(_afficher_quete_proposee)
+	texte.get_parent().add_child(_choix_quetes)
+	texte.get_parent().move_child(_choix_quetes, texte.get_index() + 1)
 
 func ouvrir(quest_id: String, pnj: Node2D) -> void:
 	pnj_actuel = pnj
@@ -53,33 +60,26 @@ func ouvrir_choix(titre: String, description: String, libelle_bouton: String, ra
 	_btn_secondaire.text = libelle_secondaire
 	_btn_secondaire.visible = rappel_secondaire.is_valid()
 
-# dialogue de choix entre plusieurs quêtes alternatives proposées par un PNJ
+# Les PNJ peuvent proposer plus de deux quêtes dans le même dialogue.
 func ouvrir_choix_quetes(ids: Array, pnj: Node2D) -> void:
 	pnj_actuel = pnj
 	quest_id_actuel = ""
-	var textes: Array = []
-	for id in ids:
-		var q := QuestManager.get_quest(str(id))
-		textes.append("• %s — %s" % [q.get("titre", ""), q.get("description", "")])
-	_rappel_choix = _accepter_quete.bind(str(ids[0]))
-	_libelle_choix = str(QuestManager.get_quest(str(ids[0])).get("titre", "Accepter"))
-	if ids.size() > 1:
-		_rappel_secondaire = _accepter_quete.bind(str(ids[1]))
-	else:
-		_rappel_secondaire = Callable()
-	_afficher(pnj.nom_affiche, "Choisis ta voie :\n\n" + "\n\n".join(textes))
-	_btn_secondaire.text = str(QuestManager.get_quest(str(ids[1])).get("titre", "")) if ids.size() > 1 else ""
-	_btn_secondaire.visible = _rappel_secondaire.is_valid()
+	_rappel_choix = Callable()
+	_afficher(pnj.nom_affiche, "Quêtes disponibles")
+	_choix_quetes.clear()
+	_ids_proposes.assign(ids)
+	for id: String in _ids_proposes:
+		_choix_quetes.add_item(str(QuestManager.get_quest(id)["titre"]))
+	_choix_quetes.select(-1)
+	_choix_quetes.show()
 
-# accepte une quête depuis un dialogue de choix (fermeture comprise)
-func _accepter_quete(id: String) -> void:
-	QuestManager.accepter_quete(id)
-	if QuestManager.nombre_etapes(id) > 1:
-		QuestManager.progresser(id, "acceptation")
-	fermer()
+func _afficher_quete_proposee(index: int) -> void:
+	if index >= 0 and index < _ids_proposes.size() and is_instance_valid(pnj_actuel):
+		ouvrir(_ids_proposes[index], pnj_actuel)
 
 func _afficher(titre: String, description: String) -> void:
 	_btn_secondaire.hide()
+	_choix_quetes.hide()
 	var a_quete := quest_id_actuel != ""
 	var a_choix := _rappel_choix.is_valid()
 	# une quête déjà en cours ne peut plus être acceptée : on la rend
@@ -109,15 +109,13 @@ func _on_accepter() -> void:
 			QuestManager.valider_quete(quest_id_actuel)
 		else:
 			QuestManager.accepter_quete(quest_id_actuel)
-			# une quête multi-étapes compte son acceptation comme une étape
-			if QuestManager.nombre_etapes(quest_id_actuel) > 1:
-				QuestManager.progresser(quest_id_actuel, "acceptation")
 		fermer()
 		return
 	var rappel := _rappel_choix
 	# fermer AVANT d'exécuter : le changement de zone refuse les pauses
 	fermer()
-	rappel.call()
+	if rappel.is_valid():
+		rappel.call()
 
 func _on_refuser() -> void:
 	fermer()
@@ -125,7 +123,8 @@ func _on_refuser() -> void:
 func _on_secondaire() -> void:
 	var rappel := _rappel_secondaire
 	fermer()
-	rappel.call()
+	if rappel.is_valid():
+		rappel.call()
 
 func fermer() -> void:
 	panel.visible = false

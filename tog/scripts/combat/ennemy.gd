@@ -17,9 +17,10 @@ signal vaincu
 # mob correspondant dans la table `mobs` (0 = aucun : récompenses
 # estimées à partir des stats de l'ennemi)
 @export var mob_id := 0
-@export var quetes_a_progresser: Array[String] = ["1"]
+@export var quetes_a_progresser: Array[String] = []
 @export var texture_personnalisee: Texture2D
 @export var niveau_personnalise := 1
+@export var utiliser_nom_personnalise := false
 # étiquette de rencontre : vide = combat individuel, sinon détecter
 # n'importe quel membre engage tous les ennemis de même étiquette
 @export var groupe := ""
@@ -152,8 +153,7 @@ func repere_minicarte() -> Dictionary:
 	# à atteindre : il passe devant la simple rencontre (sauf si la
 	# quête est déjà prête à être rendue ailleurs)
 	for quest_id in quetes_a_progresser:
-		if QuestManager.quetes_actives.has(quest_id) and not QuestManager.est_prete(quest_id) \
-				and QuestManager.quetes.has(quest_id):
+		if QuestManager.action_valide(quest_id, "combat", get_tree().current_scene.scene_file_path.get_file().get_basename(), str(name)):
 			return {"categorie": "objectif", "nom": nom,
 				"role": "Vaincre · " + str(QuestManager.quetes[quest_id]["titre"])}
 	return {"categorie": "ennemis", "nom": nom, "role": "Rencontre"}
@@ -277,7 +277,10 @@ func _charger_visuel_mob() -> void:
 	var ligne: Dictionary = lignes[0]
 	_appliquer_sprite(str(ligne.get("sprite_path", "")))
 	if not Engine.is_editor_hint():
-		_ajouter_etiquette(str(ligne.get("name", "")), int(ligne.get("level", 1)))
+		if utiliser_nom_personnalise:
+			_ajouter_etiquette(nom, niveau_personnalise)
+		else:
+			_ajouter_etiquette(str(ligne.get("name", "")), int(ligne.get("level", 1)))
 
 func _appliquer_sprite(chemin: String) -> void:
 	if chemin == "":
@@ -444,8 +447,7 @@ func recevoir_degats(degats: int) -> void:
 	if pv > 0:
 		return
 	for quest_id in quetes_a_progresser:
-		if QuestManager.quetes_actives.has(quest_id):
-			QuestManager.progresser(quest_id)
+		QuestManager.progresser_action(quest_id, "combat", get_tree().current_scene.scene_file_path.get_file().get_basename(), str(name))
 	recompenser_victoire()
 	if _combat_manager != null:
 		_combat_manager.ennemi_vaincu(self)

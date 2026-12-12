@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/pnj_donneur.tscn" id="DonneurQuetes"]
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_syrup.tscn" id="FerrySyrup"]
@@ -363,7 +364,7 @@ degats_attaque = 18
 portee_attaque = 1
 pm_max = 3
 mob_id = 2
-quetes_a_progresser = Array[String](["baratie_galopins", "c4_pontons"])
+quetes_a_progresser = Array[String](["baratie_galopins", "c4_pontons", "trm_c4_krieg"])
 niveau_personnalise = 17
 groupe = "ivrognes_baratie"
 texture_personnalisee = ExtResource("sprite_ile_pirate_krieg")
@@ -377,7 +378,7 @@ degats_attaque = 19
 portee_attaque = 1
 pm_max = 3
 mob_id = 2
-quetes_a_progresser = Array[String](["baratie_galopins", "c4_pontons"])
+quetes_a_progresser = Array[String](["baratie_galopins", "c4_pontons", "trm_c4_krieg"])
 niveau_personnalise = 18
 groupe = "ivrognes_baratie"
 texture_personnalisee = ExtResource("sprite_ile_pirate_krieg_cuirasse")
@@ -391,7 +392,21 @@ degats_attaque = 20
 portee_attaque = 1
 pm_max = 3
 mob_id = 2
-quetes_a_progresser = Array[String](["baratie_galopins", "c4_pontons"])
+quetes_a_progresser = Array[String](["baratie_galopins", "c4_pontons", "trm_c4_krieg"])
 niveau_personnalise = 18
 groupe = "ivrognes_baratie"
 texture_personnalisee = ExtResource("sprite_ile_pirate_krieg")
+
+[node name="RemiDeLaCuisine" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(1632, 992)
+chain_quetes = Array[String](["baratie_poissons", "baratie_moules", "trm_c4_baratie", "baratie_epices"])
+nom_affiche = "Rémi, le commis"
+paroles = "La cuisine manque de poisson, de moules et d'épices. Je suis près des cuisines si tu veux nous aider."
+apparence = "mink_renard"
+
+[node name="EmileDesPontons" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(1376, 992)
+chain_quetes = Array[String](["c4_rumeur", "baratie_galopins"])
+nom_affiche = "Émile, le veilleur"
+paroles = "Des rumeurs circulent au port. Je garde les pontons pendant le service."
+apparence = "humain_loguetown"

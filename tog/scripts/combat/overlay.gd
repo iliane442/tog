@@ -17,6 +17,7 @@ var _lire_case_curseur: Callable
 # survolée ; recalculées à chaque changement de survol
 var _lire_apercu_zone: Callable
 var _case_survolee := HORS_GRILLE
+var _placement := false
 var _contour_survol: Node2D
 
 func _ready() -> void:
@@ -57,7 +58,12 @@ func afficher_danger(cases: Array[Vector2i]) -> void:
 	cases_danger = cases.duplicate()
 	queue_redraw()
 
+func afficher_placement(cases: Array[Vector2i]) -> void:
+	afficher(cases)
+	_placement = true
+
 func afficher(cases: Array[Vector2i]) -> void:
+	_placement = false
 	cases_deplacement = cases.duplicate()
 	cases_sort.clear()
 	cases_zone.clear()
@@ -71,6 +77,7 @@ func afficher_sort(cases: Array[Vector2i]) -> void:
 	queue_redraw()
 
 func effacer() -> void:
+	_placement = false
 	cases_deplacement.clear()
 	cases_sort.clear()
 	cases_zone.clear()
@@ -101,13 +108,14 @@ func _draw() -> void:
 	if _sol == null or _sol.tile_set == null:
 		return
 	var taille := Vector2(_sol.tile_set.tile_size)
-	_dessiner_cases(cases_deplacement, Color(0.2, 0.5, 1.0, 0.4), Color(0.5, 0.8, 1.0, 0.85), taille)
-	_dessiner_cases(cases_sort, Color(1.0, 0.1, 0.1, 0.4), Color(1.0, 0.4, 0.4, 0.9), taille)
-	# la figure de zone recouvre la portée : dorée, pour la distinguer
-	_dessiner_cases(cases_zone, Color(1.0, 0.75, 0.2, 0.38), Color(1.0, 0.75, 0.35, 0.9), taille)
-	# la Room active : dôme verdâtre qui recouvre tout le reste
-	_dessiner_cases(cases_salle, Color(0.45, 0.95, 0.6, 0.30), Color(0.5, 1.0, 0.7, 0.9), taille)
-	_dessiner_cases(cases_danger, Color("#ff721970"), Color("#ffc45f"), taille, 3.5)
+	if _placement:
+		_dessiner_cases(cases_deplacement, Color("#339b9973"), Color("#a5eee2"), taille)
+	else:
+		_dessiner_cases(cases_deplacement, Color("#78a83a80"), Color("#d0ed94"), taille)
+	_dessiner_cases(cases_sort, Color("#3d75ba82"), Color("#b0dbff"), taille)
+	_dessiner_cases(cases_zone, Color("#e8a43c96"), Color("#ffe4a0"), taille, 3.0)
+	_dessiner_cases(cases_salle, Color("#9467c857"), Color("#d8b8ffbd"), taille)
+	_dessiner_cases(cases_danger, Color("#c04c3596"), Color("#ffb498"), taille, 3.5)
 	for case in cases_danger:
 		var centre := to_local(_sol.to_global(_sol.map_to_local(case)))
 		var eclair := PackedVector2Array([
@@ -122,15 +130,15 @@ func _dessiner_cases(cases: Array[Vector2i], remplissage: Color, bordure: Color,
 		var coins := _coins_case(case, taille)
 		draw_colored_polygon(coins, remplissage)
 		coins.append(coins[0])
-		draw_polyline(coins, bordure, epaisseur)
+		draw_polyline(coins, bordure, epaisseur, true)
 
 func _dessiner_survol() -> void:
 	if _case_survolee == HORS_GRILLE or not is_instance_valid(_sol):
 		return
 	var coins := _coins_case(_case_survolee, Vector2(_sol.tile_set.tile_size))
 	coins.append(coins[0])
-	_contour_survol.draw_polyline(coins, Color("#242e37"), 5.0)
-	_contour_survol.draw_polyline(coins, Color("#fff1c9"), 2.8)
+	_contour_survol.draw_polyline(coins, Color("#31271c"), 5.0, true)
+	_contour_survol.draw_polyline(coins, Color("#fff1c9"), 2.8, true)
 
 func _coins_case(case: Vector2i, taille: Vector2) -> PackedVector2Array:
 	var centre := _sol.map_to_local(case)

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/pnj_donneur.tscn" id="DonneurQuetes"]
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_orange.tscn" id="FerryOrange"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
@@ -373,5 +374,19 @@ portee_attaque = 1
 quetes_a_progresser = Array[String]([])
 mob_id = 19
 niveau_personnalise = 3
+
+[node name="MaelDeLaGarnison" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(2976, 2528)
+chain_quetes = Array[String](["c1_ravitaillement", "shells_morgan", "shells_patrouille"])
+nom_affiche = "Maël, le sergent"
+paroles = "Le commerce est fermé et la garnison de Morgan surveille les rues. J'ai besoin d'aide."
+apparence = "humain_duelliste"
+
+[node name="AlixDesCales" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(3232, 2528)
+chain_quetes = Array[String](["shells_rats", "shells_fer", "shells_panneaux"])
+nom_affiche = "Alix, la magasinière"
+paroles = "Il manque du fer au magasin. Je veille aussi sur les cales et les panneaux du quartier."
+apparence = "humaine_pirate"
 
 [editable path="Paysage/DecorShellsTown"]

@@ -422,7 +422,7 @@ func _ready() -> void:
 	Inventaire.inventaire_modifie.connect(_sur_inventaire_modifie)
 	QuestManager.quete_acceptee.connect(maj_quetes)
 	QuestManager.quete_progressee.connect(maj_quetes)
-	QuestManager.quete_etape_changee.connect(maj_quetes)
+	QuestManager.quete_etape_changee.connect(maj_quetes.unbind(1))
 	QuestManager.quete_abandonnee.connect(maj_quetes)
 	QuestManager.quete_terminee.connect(maj_quetes)
 	Personnage.caracteristiques_modifiees.connect(_sur_personnage_modifie)
@@ -1378,13 +1378,9 @@ func maj_quetes(_quest_id: String = "") -> void:
 		return
 	for enfant in liste_quetes.get_children():
 		enfant.queue_free()
-	# toutes les quêtes en cours s'affichent, y compris celles dont
-	# l'objectif est atteint et qui attendent d'être rendues au PNJ
-	var visibles: Array = []
-	for id in QuestManager.quetes_actives:
-		visibles.append(id)
+	var visibles := QuestManager.quetes_actives.keys()
 	label_aucune_quete.visible = visibles.is_empty()
-	(liste_quetes.get_parent() as ScrollContainer).visible = not visibles.is_empty()
+	(liste_quetes.get_parent() as ScrollContainer).visible = not label_aucune_quete.visible
 	for id in visibles:
 		var quest: Dictionary = QuestManager.get_quest(id)
 		var encadre := PanelContainer.new()
@@ -1406,16 +1402,15 @@ func maj_quetes(_quest_id: String = "") -> void:
 		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var progression := Label.new()
 		if QuestManager.est_prete(id):
-			progression.text = "Prête à être validée !"
-		elif QuestManager.nombre_etapes(id) > 1:
-			var etape: int = QuestManager.etape_actuelle(id)
-			progression.text = "Étape %d/%d : %s" % [etape + 1, QuestManager.nombre_etapes(id), QuestManager.texte_etape(id)]
+			progression.text = "Prête à être rendue au PNJ"
 		else:
-			progression.text = "Progression : %d / %d" % [QuestManager.progression_etape(id), QuestManager.objectif_etape(id)]
-		var btn_terminer := Button.new()
-		btn_terminer.text = "Dév. · Terminer"
-		btn_terminer.visible = OS.is_debug_build()
-		btn_terminer.pressed.connect(_on_terminer_quete.bind(id))
+			var etape := QuestManager.etape_actuelle(id)
+			progression.text = "%s · %s (%d / %d)" % [QuestManager.lieu_etape(id),
+				QuestManager.texte_etape(id), QuestManager.progression_etape(id), QuestManager.objectif_etape(id)]
+			var nombre := QuestManager.nombre_etapes(id)
+			if nombre > 1:
+				progression.text = "Étape %d/%d · " % [etape + 1, nombre] + progression.text
+		progression.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var btn_abandonner := Button.new()
 		btn_abandonner.text = "Abandonner"
 		btn_abandonner.pressed.connect(_on_abandonner_quete.bind(id))
@@ -1423,14 +1418,10 @@ func maj_quetes(_quest_id: String = "") -> void:
 		boite.add_child(progression)
 		var actions := HBoxContainer.new()
 		actions.alignment = BoxContainer.ALIGNMENT_END
-		actions.add_child(btn_terminer)
 		actions.add_child(btn_abandonner)
 		boite.add_child(actions)
 		encadre.add_child(boite)
 		liste_quetes.add_child(encadre)
-
-func _on_terminer_quete(id: String) -> void:
-	QuestManager.terminer_quete(id)
 
 func _on_abandonner_quete(id: String) -> void:
 	QuestManager.abandonner_quete(id)

@@ -36,8 +36,6 @@ func installer_repere_voyage(carte: Node) -> void:
 
 func _traverser(corps: Node2D) -> void:
 	if corps.is_in_group("player"):
-		# franchir un passage fait avancer les quêtes d'exploration en cours
-		QuestManager.progresser_type("exploration", "passage:" + str(name))
 		get_tree().current_scene.rejoindre_zone(destination, arrivee)
 
 func repere_minicarte() -> Dictionary:

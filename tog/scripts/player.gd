@@ -678,7 +678,7 @@ func _on_placement_commence() -> void:
 				_cases_placement.append(candidate)
 	if _overlay != null:
 		_overlay.definir_sol(_sol, _case_combat_sous_souris)
-		_overlay.afficher(_cases_placement)
+		_overlay.afficher_placement(_cases_placement)
 
 func _valider_placement() -> void:
 	if _combat_manager == null or not _combat_manager.en_placement:
@@ -984,9 +984,9 @@ func _selectionner_sort(id_sort: String) -> void:
 	if cible == null or not is_instance_valid(cible):
 		_combat_manager.afficher_message("Aucune cible disponible pour ce sort.")
 	elif distance > portee:
-		_combat_manager.afficher_message("Cible hors portée : déplace-toi sur une case bleue, puis clique sur la cible.")
+		_combat_manager.afficher_message("Cible hors portée : déplace-toi sur une case verte, puis clique sur la cible.")
 	elif cible != self and not _combat_manager.ligne_de_vue_libre(ma_case(), _case_de(cible.global_position)):
-		_combat_manager.afficher_message("Ligne de vue bloquée. Déplace-toi sur une case bleue pour changer d’angle.")
+		_combat_manager.afficher_message("Ligne de vue bloquée. Déplace-toi sur une case verte pour changer d’angle.")
 	elif _combat_manager.cible_verrouillee() == cible and cible != null:
 		# cible verrouillée via les touches de sélection : le sort part
 		# directement, sans attendre un clic de confirmation
@@ -1690,7 +1690,7 @@ func _lancer_boule_de_feu(cible_visée: Node2D = null) -> bool:
 	var depart := ma_case()
 	var distance := _distance_depuis(cible)
 	if distance < _sort_boule_de_feu.portee_min or distance > _sort_boule_de_feu.portee_max:
-		_combat_manager.afficher_message("Ennemi hors portée : déplace-toi sur une case bleue.")
+		_combat_manager.afficher_message("Ennemi hors portée : déplace-toi sur une case verte.")
 		return false
 	if not _combat_manager.ligne_de_vue_libre(depart, case_ennemi):
 		_combat_manager.afficher_message("La ligne de vue vers l’ennemi est bloquée.")

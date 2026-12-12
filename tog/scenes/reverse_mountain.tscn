@@ -350,10 +350,10 @@ text = ""
 horizontal_alignment = 1
 
 [node name="BaliseDesBoeufs" type="Node2D" parent="." groups=["points_fushia"]]
-position = Vector2(850.0, 1400.0)
+position = Vector2(864, 1824)
 script = ExtResource("Recolte")
 titre = "Balise de l'Île des Bœufs"
-description = "Sur le rocher plat que les marins appellent l'Île des Bœufs, la balise répond au premier appel. De là, on voit la baie d'un seul regard."
+description = "Depuis le quai ouest, la balise de l'Île des Bœufs répond au premier appel."
 quete = "reverse_balises"
 objet = ""
 quantite = 1

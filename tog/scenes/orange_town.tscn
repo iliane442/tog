@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/pnj_donneur.tscn" id="DonneurQuetes"]
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_syrup.tscn" id="FerrySyrup"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
@@ -240,7 +241,7 @@ degats_attaque = 10
 portee_attaque = 1
 pm_max = 3
 mob_id = 1
-quetes_a_progresser = Array[String](["orange_patrouille", "c2_chouchou"])
+quetes_a_progresser = Array[String](["c2_patrouille", "c2_chouchou", "orange_baggy"])
 niveau_personnalise = 8
 groupe = "patrouille_baggy"
 texture_personnalisee = ExtResource("sprite_ile_cabaji")
@@ -253,7 +254,7 @@ degats_attaque = 11
 portee_attaque = 1
 pm_max = 4
 mob_id = 3
-quetes_a_progresser = Array[String](["orange_patrouille", "c2_chouchou"])
+quetes_a_progresser = Array[String](["c2_patrouille", "c2_chouchou", "orange_baggy"])
 niveau_personnalise = 9
 groupe = "patrouille_baggy"
 texture_personnalisee = ExtResource("sprite_ile_mohji")
@@ -266,7 +267,7 @@ degats_attaque = 13
 portee_attaque = 2
 pm_max = 3
 mob_id = 1
-quetes_a_progresser = Array[String](["orange_patrouille", "c2_chouchou"])
+quetes_a_progresser = Array[String](["c2_patrouille", "c2_chouchou", "orange_baggy"])
 niveau_personnalise = 10
 groupe = "patrouille_baggy"
 texture_personnalisee = ExtResource("sprite_ile_richie")
@@ -296,3 +297,17 @@ quetes_a_progresser = Array[String]([])
 niveau_personnalise = 6
 groupe = "crabes_du_ressac"
 texture_personnalisee = ExtResource("sprite_ile_crabe_cotier")
+
+[node name="ColinDuChapiteau" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(5664, 7776)
+chain_quetes = Array[String](["c2_zone_libre", "c2_patrouille"])
+nom_affiche = "Colin, le guetteur"
+paroles = "Je surveille la route du chapiteau et j'attends des nouvelles de la ville."
+apparence = "mink_lynx"
+
+[node name="EdithDuVerger" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(5920, 7776)
+chain_quetes = Array[String](["orange_oranges", "orange_rats", "orange_vivres"])
+nom_affiche = "Édith, la tenancière"
+paroles = "Le verger peut nourrir les habitants. Aide-moi à remplir les réserves et à protéger la boutique."
+apparence = "humaine_loguetown"

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/pnj_donneur.tscn" id="DonneurQuetes"]
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_orange.tscn" id="FerryOrange"]
@@ -643,3 +644,17 @@ quetes_a_progresser = Array[String]([])
 niveau_personnalise = 3
 groupe = "meute_ouest"
 texture_personnalisee = ExtResource("sprite_ile_chien_du_manoir")
+
+[node name="AdeleDuManoir" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(5152, 6432)
+chain_quetes = Array[String](["c3_bibliotheque", "c3_poneglyphe", "syrup_herbes", "trm_c3_argent"])
+nom_affiche = "Adèle, l'intendante"
+paroles = "Je travaille pour Kaya. Je m'occupe de ses archives et des réserves médicinales du manoir."
+apparence = "humaine_loguetown"
+
+[node name="BasileDesCretes" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(4768, 6624)
+chain_quetes = Array[String](["c3_veillee", "syrup_loups", "trm_c3_kaya", "trm_c3_atelier"])
+nom_affiche = "Basile, le veilleur"
+paroles = "Depuis les crêtes, on voit les caches et les allées et venues autour du manoir."
+apparence = "humain_pirate"

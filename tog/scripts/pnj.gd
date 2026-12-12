@@ -9,7 +9,7 @@ const CLIC_EXPLORATION := preload("res://scripts/world/clic_exploration.gd")
 
 # chaîne des quêtes proposées par ce PNJ, dans l'ordre ; la première non
 # terminée et non déjà en cours est proposée à chaque dialogue
-@export var chain_quetes: Array[String] = ["1"]
+@export var chain_quetes: Array[String] = []
 @export var nom_affiche: String
 @export_multiline var paroles: String
 
@@ -112,29 +112,23 @@ func quete_a_valider() -> String:
 
 func repere_minicarte() -> Dictionary:
 	var nom := nom_affiche if not nom_affiche.is_empty() else str(name)
-	var quete := quest_suivante()
-	if not quete.is_empty():
-		return {"categorie": "quetes", "nom": nom, "role": str(QuestManager.quetes[quete]["titre"])}
 	var a_valider := quete_a_valider()
 	if not a_valider.is_empty():
 		return {"categorie": "validation", "nom": nom,
 			"role": "À valider · " + str(QuestManager.quetes[a_valider]["titre"])}
+	var quete := quest_suivante()
+	if not quete.is_empty():
+		return {"categorie": "quetes", "nom": nom, "role": str(QuestManager.quetes[quete]["titre"])}
 	return {"categorie": "pnj", "nom": nom, "role": "Dialogue"}
 
 func ouvrir_dialogue() -> void:
-	# une quête active à son étape de choix et sans choix tranché ouvre le dialogue de choix
+	var scene := get_tree().current_scene.scene_file_path.get_file().get_basename()
 	for id_quete in chain_quetes:
-		if QuestManager.quetes_actives.has(id_quete) and not QuestManager.est_prete(id_quete) \
-				and QuestManager.quetes.has(id_quete):
-			var choix: Dictionary = QuestManager.quetes[id_quete].get("choix", {})
-			if not choix.is_empty() and int(QuestManager.quetes[id_quete].get("etape_choix", -1)) == QuestManager.etape_actuelle(id_quete) \
-					and QuestManager.choix_fait(id_quete) == "":
-				_ouvrir_choix_quete(id_quete)
-				return
-	# parler à ce PNJ fait avancer les quêtes de sa chaîne encore actives
+		if QuestManager.action_valide(id_quete, "choix_pnj", scene):
+			_ouvrir_choix_quete(id_quete, scene)
+			return
 	for id_quete in chain_quetes:
-		if QuestManager.quetes_actives.has(id_quete) and not QuestManager.est_prete(id_quete):
-			QuestManager.progresser(id_quete, "pnj:" + str(name))
+		QuestManager.progresser_action(id_quete, "dialogue", scene)
 	# une quête prête à être rendue passe avant toute nouvelle proposition
 	var a_valider := quete_a_valider()
 	if a_valider != "":
@@ -150,7 +144,7 @@ func ouvrir_dialogue() -> void:
 		get_tree().current_scene.get_node("DialogueUI").ouvrir_texte(nom_affiche, paroles)
 
 # quête avec branches de choix : deux options proposées, chacune avec sa conséquence
-func _ouvrir_choix_quete(id_quete: String) -> void:
+func _ouvrir_choix_quete(id_quete: String, scene: String) -> void:
 	var branches: Array = QuestManager.quetes[id_quete].get("choix", {}).keys()
 	var libelles := {
 		"justice": "Conseiller la justice",
@@ -166,6 +160,6 @@ func _ouvrir_choix_quete(id_quete: String) -> void:
 	var quest: Dictionary = QuestManager.quetes[id_quete]
 	get_tree().current_scene.get_node("DialogueUI").ouvrir_choix(
 		str(quest.get("titre", nom_affiche)), str(quest.get("description", "")),
-		str(libelles.get(b1, b1)), QuestManager.choisir.bind(id_quete, b1),
+		str(libelles.get(b1, b1)), QuestManager.choisir.bind(id_quete, b1, "choix_pnj", scene),
 		str(libelles.get(b2, b2)) if b2 != "" else "",
-		QuestManager.choisir.bind(id_quete, b2) if b2 != "" else Callable())
+		QuestManager.choisir.bind(id_quete, b2, "choix_pnj", scene) if b2 != "" else Callable())

@@ -95,9 +95,8 @@ var _panneau_roster: PanelContainer
 var _scroll_roster: ScrollContainer
 var _liste_roster: VBoxContainer
 var _bouton_roster: Button
-var _roster_deplie := false
+var _roster_deplie := true
 var _roster_rafraichissement_planifie := false
-var _roster_positionne := false
 var _combattant_actif: Node2D
 var _marqueur_tour: Node2D
 var _hasard := RandomNumberGenerator.new()
@@ -111,7 +110,7 @@ const ICONE_ETAT_GEMME := preload("res://addons/pixel_ui_fantasy/icons/gem.png")
 const SCENE_COMBAT_UI := preload("res://scenes/combat_ui.tscn")
 const SCRIPT_ADVERSAIRE_PVP := preload("res://scripts/combat/adversaire_pvp.gd")
 const DEGATS_FLOTTANTS := preload("res://scripts/combat/degats_flottants.gd")
-const THEME_COMBAT := preload("res://themes/theme_hud.tres")
+const THEME_COMBAT := preload("res://themes/theme_combat.tres")
 
 func _ready() -> void:
 	_hasard.randomize()
@@ -410,7 +409,6 @@ func _construire_interface() -> void:
 	_label_vie_ennemi = _ui.get_node("FicheEnnemi/Marges/Colonne/LigneVie/VieTexte") as Label
 	_label_stats_ennemi = _ui.get_node("FicheEnnemi/Marges/Colonne/Stats") as Label
 	_label_etats_ennemi = _ui.get_node("FicheEnnemi/Marges/Colonne/Etats") as Label
-	_styliser_fiche_ennemi()
 	_fiche_ennemi.hide()
 	_actualiser_fiche_ennemi()
 	# bouton de proposition de combat (affiché par proposer_combat quand
@@ -418,6 +416,7 @@ func _construire_interface() -> void:
 	_bouton_combattre = Button.new()
 	_bouton_combattre.text = "Combattre"
 	_bouton_combattre.theme = THEME_COMBAT
+	_bouton_combattre.theme_type_variation = &"CombatAction"
 	_bouton_combattre.custom_minimum_size = Vector2(160, 44)
 	_bouton_combattre.pressed.connect(_on_bouton_combattre_presse)
 	_ui.add_child(_bouton_combattre)
@@ -449,132 +448,97 @@ func _sur_stats_joueur() -> void:
 #  ROSTER DES COMBATTANTS (menu dépliant) ET TOUR ACTIF
 # ============================================================
 
-# panneau déroulant des stats des alliés et des ennemis du combat ;
-# replié (défaut), le combattant dont c'est le tour est mis en avant
-# sur l'arène par une flèche dorée
 func _construire_roster() -> void:
 	_panneau_roster = PanelContainer.new()
 	_panneau_roster.theme = THEME_COMBAT
-	_panneau_roster.custom_minimum_size = Vector2(220, 0)
-	_panneau_roster.add_theme_stylebox_override(
-		"panel", _creer_style_panneau(Color("#101923"), Color("#d6aa54"), 2)
-	)
 	_ui.add_child(_panneau_roster)
 	var colonne := VBoxContainer.new()
-	colonne.add_theme_constant_override("separation", 5)
+	colonne.add_theme_constant_override("separation", 6)
 	_panneau_roster.add_child(colonne)
 	_bouton_roster = Button.new()
-	_bouton_roster.text = "▸ Combattants"
 	_bouton_roster.custom_minimum_size = Vector2(0, 34)
-	_bouton_roster.add_theme_font_size_override("font_size", 16)
 	_bouton_roster.pressed.connect(basculer_roster)
 	colonne.add_child(_bouton_roster)
 	_scroll_roster = ScrollContainer.new()
-	_scroll_roster.custom_minimum_size = Vector2(0, 200)
-	_scroll_roster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll_roster.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_scroll_roster.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll_roster.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll_roster.visible = _roster_deplie
 	colonne.add_child(_scroll_roster)
 	_liste_roster = VBoxContainer.new()
-	_liste_roster.visible = _roster_deplie
 	_liste_roster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_liste_roster.add_theme_constant_override("separation", 5)
 	_scroll_roster.add_child(_liste_roster)
 	_panneau_roster.hide()
 	get_viewport().size_changed.connect(_placer_roster)
 
-# positionne le roster en haut à droite, sous la barre de navigation et
-# le panneau de berries du HUD, aligné sur leur marge droite ; sa taille
-# suit le contenu, il est repositionné à chaque rafraîchissement
 func _placer_roster() -> void:
-	if _panneau_roster == null or not is_instance_valid(_panneau_roster):
-		return
-	var haut := 160.0
-	var marge_droite := 20.0
-	var scene_courante := get_tree().current_scene
-	if scene_courante != null:
-		var hud: Node = scene_courante.find_child("HUD", true, false)
-		if hud != null:
-			var berry := hud.get_node_or_null("BerryPanel") as Control
-			if berry != null:
-				haut = berry.offset_bottom + 12.0
-				marge_droite = -berry.offset_right
-	var ecran := get_viewport().get_visible_rect().size
-	var taille_min := _panneau_roster.get_combined_minimum_size()
-	var largeur := minf(taille_min.x, maxf(ecran.x - 2.0 * marge_droite, 1.0))
-	var hauteur := minf(taille_min.y, maxf(ecran.y - haut - 16.0, 1.0))
+	var marge := 20.0
+	var haut := 95.0
+	var largeur := 306.0 if _roster_deplie else 200.0
+	var hauteur := minf(_liste_roster.get_combined_minimum_size().y + 64.0, 350.0) if _roster_deplie else 58.0
 	_panneau_roster.size = Vector2(largeur, hauteur)
-	_panneau_roster.position = Vector2(maxf(ecran.x - largeur - marge_droite, 0.0), haut)
-	_roster_positionne = true
+	_panneau_roster.position = Vector2(get_viewport().get_visible_rect().size.x - largeur - marge, haut)
 
-# déploie ou replie la liste des combattants ; replié, le tour actif
-# est rappelé sur l'arène par le marqueur doré
 func basculer_roster() -> void:
 	_roster_deplie = not _roster_deplie
-	_panneau_roster.custom_minimum_size.x = 320.0 if _roster_deplie else 220.0
-	_liste_roster.visible = _roster_deplie
 	_scroll_roster.visible = _roster_deplie
-	_bouton_roster.text = ("▾ Combattants" if _roster_deplie else "▸ Combattants")
-	if _roster_deplie:
-		_rafraichir_roster()
-	_placer_roster()
-	_marquer_tour(_combattant_actif)
+	_rafraichir_roster()
 
-# ouvre la liste des combattants en début de combat : les vies de
-# toutes les entités présentes restent visibles d'un coup d'œil
-# (repliable à tout moment depuis le bouton)
 func defplier_roster() -> void:
 	if not _roster_deplie:
 		basculer_roster()
 
-# reconstruit la liste des combattants (alliés puis ennemis), avec le
-# tour actif surligné
 func _rafraichir_roster() -> void:
 	if _liste_roster == null:
 		return
 	_panneau_roster.visible = en_combat
 	if not en_combat:
 		return
+	var titre := "Ordre des tours" if _ordre_visible() else "Combattants"
+	_bouton_roster.text = ("%s  ▾" if _roster_deplie else "%s  ▸") % titre
 	if not _roster_deplie:
-		if not _roster_positionne:
-			_placer_roster()
+		_placer_roster()
 		return
-	_placer_roster()
 	if _roster_rafraichissement_planifie:
 		return
 	_roster_rafraichissement_planifie = true
 	call_deferred("_reconstruire_roster")
 
+func _ordre_visible() -> bool:
+	return not en_placement and (not groupe_actif or not _ordre_tours.is_empty())
+
 func _reconstruire_roster() -> void:
 	_roster_rafraichissement_planifie = false
-	if _liste_roster == null or not is_instance_valid(_liste_roster) or not en_combat or not _roster_deplie:
+	if not en_combat or not _roster_deplie:
 		return
 	for enfant in _liste_roster.get_children():
 		_liste_roster.remove_child(enfant)
 		enfant.queue_free()
-	_ajouter_titre_roster("Alliés")
-	var allies := [_joueur]
-	for miroir in _miroirs_groupe.values():
-		if miroir is Node and is_instance_valid(miroir):
-			allies.append(miroir)
-	for allie in allies:
-		if allie != null and is_instance_valid(allie):
-			_ajouter_ligne_roster(allie)
-	_ajouter_titre_roster("Ennemis")
-	for ennemi in ennemis_actifs():
-		_ajouter_ligne_roster(ennemi)
-	# le panneau reste compact et la liste défile quand elle dépasse sa hauteur
+	var combattants := _combattants_roster()
+	var debut := maxi(combattants.find(_combattant_actif), 0)
+	for rang in combattants.size():
+		_ajouter_ligne_roster(combattants[(debut + rang) % combattants.size()])
 	_placer_roster()
 
-func _ajouter_titre_roster(texte: String) -> void:
-	var titre := Label.new()
-	titre.text = texte.to_upper()
-	titre.add_theme_font_size_override("font_size", 14)
-	titre.add_theme_color_override("font_color", Color("#ffd978"))
-	titre.add_theme_color_override("font_outline_color", Color("#090e13"))
-	titre.add_theme_constant_override("outline_size", 2)
-	_liste_roster.add_child(titre)
+func _combattants_roster() -> Array[Node2D]:
+	var combattants: Array[Node2D] = []
+	if groupe_actif and _ordre_visible():
+		for entree: Dictionary in _ordre_tours:
+			var cle := _cle_de(entree)
+			var combattant := _cible_par_cle(cle) if cle.begins_with("p:") else _ennemi_du_nom(str(entree["id"]))
+			if combattant_vivant(combattant):
+				combattants.append(combattant)
+		return combattants
+
+	if combattant_vivant(_joueur):
+		combattants.append(_joueur)
+	for miroir in _miroirs_groupe.values():
+		if combattant_vivant(miroir):
+			combattants.append(miroir)
+	combattants.append_array(ennemis_actifs())
+	if pvp_actif and not pvp_premier and _ordre_visible():
+		combattants.reverse()
+	return combattants
 
 # chaque combattant est une carte autonome, avec PV chiffrés et états
 # identifiés par leur type et leur durée (pas uniquement par la couleur)
@@ -586,10 +550,13 @@ func _ajouter_ligne_roster(entite: Node2D) -> void:
 	var pv := clampi(int(stats["pv"]), 0, pv_max)
 	var est_allie: bool = entite == _joueur or (entite is SCRIPT_ADVERSAIRE_PVP and entite.allie)
 	var est_actif: bool = entite == _combattant_actif
-	var fond_carte := Color("#172431") if est_allie else Color("#2a2022")
-	var bordure_carte := Color("#d6aa54") if est_actif else (Color("#41677b") if est_allie else Color("#76504b"))
+	var fond_carte := Color("#343d29") if est_allie else Color("#423029")
+	var bordure_carte := Color("#6f8052") if est_allie else Color("#916552")
+	if est_actif:
+		fond_carte = Color("#544632")
+		bordure_carte = Color("#ebc985")
 	var carte := PanelContainer.new()
-	carte.add_theme_stylebox_override("panel", _creer_style_panneau(fond_carte, bordure_carte, 1))
+	carte.add_theme_stylebox_override("panel", _creer_style_panneau(fond_carte, bordure_carte, 2 if est_actif else 1))
 	_liste_roster.add_child(carte)
 	var marge := MarginContainer.new()
 	marge.add_theme_constant_override("margin_left", 5)
@@ -604,19 +571,19 @@ func _ajouter_ligne_roster(entite: Node2D) -> void:
 	ligne.add_theme_constant_override("separation", 6)
 	var nom := Label.new()
 	nom.add_theme_font_size_override("font_size", 15)
-	nom.text = ("▶ " if est_actif else "") + str(stats["nom"])
-	nom.add_theme_color_override("font_color", Color("#ffd978") if est_actif else Color("#f4ead8"))
-	nom.add_theme_color_override("font_outline_color", Color("#090e13"))
-	nom.add_theme_constant_override("outline_size", 2)
-	nom.tooltip_text = "Attaque : %d   Défense : %d" % [
-		int(stats.get("attaque", 0)), int(stats.get("defense", 0))
+	nom.text = str(stats["nom"])
+	nom.theme_type_variation = &"CombatTitre" if est_actif else &""
+	nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nom.mouse_filter = Control.MOUSE_FILTER_PASS
+	nom.tooltip_text = "%s\nAttaque : %d   Défense : %d" % [
+		stats["nom"], int(stats.get("attaque", 0)), int(stats.get("defense", 0))
 	]
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ligne.add_child(nom)
 	var statut := Label.new()
 	statut.text = "TOUR" if est_actif else ("ALLIÉ" if est_allie else "ENNEMI")
 	statut.add_theme_font_size_override("font_size", 11)
-	statut.add_theme_color_override("font_color", Color("#ffd978") if est_actif else Color("#c2d0db"))
+	statut.theme_type_variation = &"CombatTitre" if est_actif else &"CombatAide"
 	ligne.add_child(statut)
 	bloc.add_child(ligne)
 	var ligne_vie := HBoxContainer.new()
@@ -624,7 +591,6 @@ func _ajouter_ligne_roster(entite: Node2D) -> void:
 	var titre_vie := Label.new()
 	titre_vie.text = "PV"
 	titre_vie.add_theme_font_size_override("font_size", 12)
-	titre_vie.add_theme_color_override("font_color", Color("#f4ead8"))
 	ligne_vie.add_child(titre_vie)
 	var barre_vie := _creer_barre_vie_roster(pv, pv_max)
 	barre_vie.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -632,9 +598,6 @@ func _ajouter_ligne_roster(entite: Node2D) -> void:
 	var valeurs := Label.new()
 	valeurs.text = "%d / %d" % [pv, pv_max]
 	valeurs.add_theme_font_size_override("font_size", 13)
-	valeurs.add_theme_color_override("font_color", Color("#fff4df"))
-	valeurs.add_theme_color_override("font_outline_color", Color("#090e13"))
-	valeurs.add_theme_constant_override("outline_size", 2)
 	valeurs.custom_minimum_size = Vector2(68, 0)
 	valeurs.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	ligne_vie.add_child(valeurs)
@@ -656,8 +619,8 @@ func _ajouter_ligne_roster(entite: Node2D) -> void:
 			badge.text = texte_etat
 			badge.tooltip_text = "%s\n%s" % [str(etat["nom"]), str(etat["description"])]
 			badge.add_theme_font_size_override("font_size", 12)
-			badge.add_theme_color_override("font_outline_color", Color("#090e13"))
-			badge.add_theme_constant_override("outline_size", 2)
+			badge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			badge.mouse_filter = Control.MOUSE_FILTER_PASS
 			match type_etat:
 				"buff":
 					badge.add_theme_color_override("font_color", Color("#a5e6ae"))
@@ -699,35 +662,13 @@ func _etats_roster(entite: Node2D) -> Array[Dictionary]:
 		})
 	return resultat
 
-# petite barre de vie du roster : verte au-delà de la moitié, orange
-# jusqu'au quart, rouge en dessous
 func _creer_barre_vie_roster(pv: int, pv_max: int) -> ProgressBar:
 	var barre := ProgressBar.new()
-	barre.custom_minimum_size = Vector2(90, 10)
-	barre.min_value = 0
+	barre.custom_minimum_size = Vector2(90, 8)
+	barre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	barre.max_value = pv_max
 	barre.value = pv
 	barre.show_percentage = false
-	var proportion := float(pv) / float(pv_max)
-	var couleur := Color("#e53935")
-	if proportion > 0.5:
-		couleur = Color("#4caf50")
-	elif proportion > 0.25:
-		couleur = Color("#ffa726")
-	var fond := StyleBoxFlat.new()
-	fond.bg_color = Color(0.0, 0.0, 0.0, 0.55)
-	fond.corner_radius_top_left = 3
-	fond.corner_radius_top_right = 3
-	fond.corner_radius_bottom_left = 3
-	fond.corner_radius_bottom_right = 3
-	var remplissage := StyleBoxFlat.new()
-	remplissage.bg_color = couleur
-	remplissage.corner_radius_top_left = 3
-	remplissage.corner_radius_top_right = 3
-	remplissage.corner_radius_bottom_left = 3
-	remplissage.corner_radius_bottom_right = 3
-	barre.add_theme_stylebox_override("background", fond)
-	barre.add_theme_stylebox_override("fill", remplissage)
 	return barre
 
 # stats affichables d'un combattant (joueur local depuis Personnage,
@@ -749,9 +690,10 @@ func _stats_combattant(entite: Node2D) -> Dictionary:
 	return {"nom": str(entite.get("nom")), "pv": int(entite.get("pv")),
 		"pv_max": maxi(int(pv_max), 1), "attaque": int(entite.get("degats_attaque"))}
 
-# le joueur local ou player.gd annonce qui joue : le marqueur part sur
-# lui (menu replié) et sa ligne est surlignée (menu déplié)
+# L'arène et la liste suivent le même combattant actif.
 func definir_combattant_actif(entite: Node2D) -> void:
+	if entite != _combattant_actif and _scroll_roster != null:
+		_scroll_roster.scroll_vertical = 0
 	_combattant_actif = entite if entite != null and is_instance_valid(entite) and en_combat else null
 	_marquer_tour(_combattant_actif)
 	_rafraichir_roster()
@@ -768,11 +710,10 @@ func adversaire_duel() -> Node2D:
 		return null
 	return adversaire
 
-# flèche dorée battante au-dessus du combattant dont c'est le tour ;
-# visible seulement quand le roster est replié
+# La flèche dorée suit le combattant actif sur l'arène.
 func _marquer_tour(entite: Node2D) -> void:
 	_retirer_marqueur_tour()
-	if entite == null or not is_instance_valid(entite) or _roster_deplie:
+	if entite == null or not is_instance_valid(entite):
 		return
 	var marqueur := _creer_marqueur_tour()
 	entite.add_child(marqueur)
@@ -784,6 +725,10 @@ func _marquer_tour(entite: Node2D) -> void:
 		var rangs := maxi(int(sprite.vframes), 1)
 		hauteur = sprite.position.y - sprite.texture.get_height() * sprite.scale.y / (2.0 * rangs) - 16.0
 	marqueur.position = Vector2(0, hauteur)
+	var battement := marqueur.create_tween().set_loops()
+	battement.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	battement.tween_property(marqueur, "position:y", hauteur - 5.0, 0.5)
+	battement.tween_property(marqueur, "position:y", hauteur, 0.5)
 	_marqueur_tour = marqueur
 
 func _retirer_marqueur_tour() -> void:
@@ -797,12 +742,8 @@ func _creer_marqueur_tour() -> Node2D:
 	marqueur.z_index = 30
 	var fleche := Polygon2D.new()
 	fleche.polygon = PackedVector2Array([Vector2(-10, -12), Vector2(10, -12), Vector2(0, 2)])
-	fleche.color = Color("#ffd166")
+	fleche.color = Color("#f3cf83")
 	marqueur.add_child(fleche)
-	var battement := marqueur.create_tween()
-	battement.set_loops()
-	battement.tween_property(fleche, "position:y", -5.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	battement.tween_property(fleche, "position:y", 0.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	return marqueur
 
 # branche la fiche de survol sur un ennemi donné (mouse_entered avec
@@ -877,9 +818,8 @@ func _actualiser_fiche_ennemi() -> void:
 	]
 	_label_etats_ennemi.text = _texte_etats_cible(cible)
 	var nombre_etats := 1 if _label_etats_ennemi.text == "Aucun effet actif" else _label_etats_ennemi.text.split("\n").size()
-	_label_etats_ennemi.custom_minimum_size.y = maxf(40.0, float(nombre_etats * 20))
-	var taille_minimale := _fiche_ennemi.get_combined_minimum_size()
-	_fiche_ennemi.size = Vector2(maxf(320.0, taille_minimale.x), maxf(250.0, taille_minimale.y))
+	_label_etats_ennemi.custom_minimum_size.y = float(nombre_etats * 20)
+	_fiche_ennemi.reset_size()
 
 func _texte_etats_cible(cible: Node) -> String:
 	if cible == null or not is_instance_valid(cible):
@@ -953,38 +893,6 @@ func _icone_etat(id_etat: int, type_etat: String) -> Texture2D:
 			return ICONE_ETAT_VERROU
 		_:
 			return ICONE_ETAT_CROIX
-
-func _styliser_fiche_ennemi() -> void:
-	_fiche_ennemi.custom_minimum_size = Vector2(320, 0)
-	_fiche_ennemi.add_theme_stylebox_override(
-		"panel", _creer_style_panneau(Color("#101923"), Color("#d6aa54"), 2)
-	)
-	var titre_ennemi := _ui.get_node("FicheEnnemi/Marges/Colonne/Titre") as Label
-	titre_ennemi.add_theme_color_override("font_color", Color("#ffd978"))
-	titre_ennemi.add_theme_font_size_override("font_size", 17)
-	_label_nom_ennemi.add_theme_color_override("font_color", Color("#ffd978"))
-	_label_nom_ennemi.add_theme_font_size_override("font_size", 18)
-	_barre_vie_ennemi.custom_minimum_size.x = 130.0
-	_label_vie_ennemi.add_theme_color_override("font_color", Color("#fff4df"))
-	_label_vie_ennemi.add_theme_color_override("font_outline_color", Color("#090e13"))
-	_label_vie_ennemi.add_theme_constant_override("outline_size", 2)
-	_label_vie_ennemi.add_theme_font_size_override("font_size", 16)
-	_label_stats_ennemi.custom_minimum_size.y = 0
-	_label_stats_ennemi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_label_stats_ennemi.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label_stats_ennemi.add_theme_color_override("font_color", Color("#e7edf2"))
-	_label_stats_ennemi.add_theme_font_size_override("font_size", 15)
-	var titre_etats := _ui.get_node("FicheEnnemi/Marges/Colonne/EtatsTitre") as Label
-	titre_etats.text = "ÉTATS ACTIFS"
-	titre_etats.add_theme_color_override("font_color", Color("#ffd978"))
-	titre_etats.add_theme_font_size_override("font_size", 15)
-	_label_etats_ennemi.custom_minimum_size.y = 40
-	_label_etats_ennemi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_label_etats_ennemi.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_label_etats_ennemi.add_theme_color_override("font_color", Color("#fff4df"))
-	_label_etats_ennemi.add_theme_color_override("font_outline_color", Color("#090e13"))
-	_label_etats_ennemi.add_theme_constant_override("outline_size", 2)
-	_label_etats_ennemi.add_theme_font_size_override("font_size", 14)
 
 func _positionner_fiche_ennemi() -> void:
 	if _fiche_ennemi == null or not _fiche_ennemi.visible:
@@ -1151,7 +1059,6 @@ func lancer_combat(groupe = null) -> void:
 	_retirer_marqueur_tour()
 	tour_actif_change.emit(_combattant_actif)
 	_rafraichir_roster()
-	_rafraichir_roster()
 	# monde partagé : annoncer le combat contre ce camp (lookup au
 	# runtime : Reseau n'est pas chargé dans l'éditeur)
 	groupe_actif = groupe_combat != "" and not pvp_actif
@@ -1216,7 +1123,6 @@ func lancer_duel(adversaire: SCRIPT_ADVERSAIRE_PVP, premier: bool) -> void:
 	_combattant_actif = null
 	_retirer_marqueur_tour()
 	tour_actif_change.emit(_combattant_actif)
-	_rafraichir_roster()
 	_rafraichir_roster()
 
 # case de départ d'un duelliste : le premier à gauche (case joueur),
@@ -1808,6 +1714,7 @@ func _appliquer_ordre_groupe(evenement: Dictionary) -> void:
 	if nouvelles.is_empty():
 		return
 	_ordre_tours = nouvelles
+	_rafraichir_roster()
 	var recherche := _cle_active
 	if recherche == "":
 		recherche = str(evenement.get("actuel", ""))
@@ -2031,8 +1938,7 @@ func ennemi_vaincu_par_groupe(ennemi: Node) -> void:
 		var quetes: Variant = ennemi.get("quetes_a_progresser")
 		if quetes is Array:
 			for quest_id in quetes:
-				if QuestManager.quetes_actives.has(quest_id):
-					QuestManager.progresser(quest_id)
+				QuestManager.progresser_action(quest_id, "combat", get_tree().current_scene.scene_file_path.get_file().get_basename(), str(ennemi.name))
 		if ennemi.has_method("recompenser_victoire"):
 			ennemi.recompenser_victoire()
 	ennemi_vaincu(ennemi)
@@ -2122,6 +2028,7 @@ func valider_placement() -> void:
 	if not en_combat or not en_placement:
 		return
 	en_placement = false
+	_rafraichir_roster()
 	combat_commence.emit()
 	# duel : notre case de placement part à l'adversaire — son miroir
 	# de nous rejoint notre vraie place (grille identique), exactement
@@ -2281,6 +2188,7 @@ func _afficher_recompenses_combat() -> void:
 			noms.append("%s x%d" % [Inventaire.nom_objet(str(id)), int(objets[id])])
 		lignes.append("Objets : " + ", ".join(noms))
 	var fenetre := AcceptDialog.new()
+	fenetre.theme = THEME_COMBAT
 	fenetre.title = "Victoire !"
 	fenetre.dialog_text = "\n".join(lignes)
 	fenetre.ok_button_text = "Continuer"
@@ -2300,8 +2208,7 @@ func afficher_message(message: String) -> void:
 	if interface_hud != null and interface_hud.has_method("afficher_message_sort"):
 		interface_hud.call("afficher_message_sort", message)
 
-# transmet le compte à rebours du tour au HUD (label Timer de la ligne
-# de combat) ; secondes négatives = tour terminé, label effacé
+# Un compte à rebours négatif masque le chronomètre du pupitre.
 func maj_temps_tour(secondes: int) -> void:
 	var interface_hud: Node = get_tree().current_scene.find_child("HUD", true, false)
 	if interface_hud != null and interface_hud.has_method("maj_temps_tour"):

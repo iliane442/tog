@@ -18,7 +18,7 @@ const DEFINITIONS := {
 		"categorie": "histoire",
 		"objectif": 3,
 		"recompense_xp": 100, "recompense_berry": 200,
-		"recompenses_objets": [{"item_id": 999, "quantity": 1}],
+		"recompenses_objets": [],
 		"etapes": ["Parler à Corbin au port", "Accepter la promesse", "Recevoir les clés du quai → La Lanterne débloquée"],
 	},
 	"c0_depart": {
@@ -196,7 +196,7 @@ const DEFINITIONS := {
 		"categorie": "histoire",
 		"objectif": 4,
 		"recompense_xp": 420, "recompense_berry": 720,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}, {"item_id": 998, "quantity": 1}],
+		"recompenses_objets": [{"item_id": 866, "quantity": 1}, {"item_id": 180, "quantity": 1}],
 		"etapes": ["Monter au chapiteau (tuer 3 hommes)", "Dialoguer avec Baggy", "Boss : vaincre Baggy", "Fouiller le butin → message de Roger"],
 	},
 	"c2_zone_libre": {
@@ -243,13 +243,13 @@ const DEFINITIONS := {
 		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
 	},
 	"orange_oranges": {
-		"titre": "Récolte d'oranges",
+		"titre": "Les récoltes du verger",
 		"description": "Cueillir 6 oranges dans les vergers d'Orange Town.",
 		"type": "collecte",
 		"categorie": "zone",
 		"objectif": 6,
 		"recompense_xp": 80, "recompense_berry": 140,
-		"recompenses_objets": [{"item_id": 105, "quantity": 6}],
+		"recompenses_objets": [{"item_id": 14, "quantity": 6}],
 	},
 	"orange_rats": {
 		"titre": "Rats de la boutique",
@@ -285,7 +285,7 @@ const DEFINITIONS := {
 		"categorie": "cachee",
 		"objectif": 3,
 		"recompense_xp": 520, "recompense_berry": 860,
-		"recompenses_objets": [{"item_id": 997, "quantity": 1}],
+		"recompenses_objets": [{"item_id": 180, "quantity": 1}],
 		"etapes": ["Retourner au manoir de Kaya (salle du grand salon)", "Trouver la porte dissimulée (indice du Vieil érudit)", "Récupérer la copie de ponéglyphe → Ponéglyphe n°1"],
 		"condition_deblocage": "parler_vieil_erudit_loguetown",
 	},
@@ -296,7 +296,7 @@ const DEFINITIONS := {
 		"categorie": "cachee",
 		"objectif": 2,
 		"recompense_xp": 600, "recompense_berry": 1000,
-		"recompenses_objets": [{"item_id": 996, "quantity": 1}],
+		"recompenses_objets": [{"item_id": 180, "quantity": 1}],
 		"etapes": ["Examiner le ponéglyphe (interaction)", "Si compréhension suffisante → fragment de vérité ajouté au journal"],
 		"condition_deblocage": "c3_bibliotheque_terminee",
 	},
@@ -499,13 +499,13 @@ const DEFINITIONS := {
 
 	# 🟢 Zone
 	"coco_mandarines": {
-		"titre": "Récolte de mandarines",
+		"titre": "Les paniers de Bellemère",
 		"description": "Cueillir 6 mandarines dans le jardin de Bellemère.",
 		"type": "collecte",
 		"categorie": "zone",
 		"objectif": 6,
 		"recompense_xp": 100, "recompense_berry": 180,
-		"recompenses_objets": [{"item_id": 109, "quantity": 6}],
+		"recompenses_objets": [{"item_id": 14, "quantity": 6}],
 	},
 	"coco_patrouille": {
 		"titre": "Hommes d'Arlong",
@@ -548,8 +548,8 @@ const DEFINITIONS := {
 		"type": "dialogue",
 		"categorie": "histoire",
 		"objectif": 3,
-		"recompense_xp": 200, "recompense_berry": -500,
-		"recompenses_objets": [{"item_id": 995, "quantity": 1}],
+		"recompense_xp": 200, "recompense_berry": 0,
+		"recompenses_objets": [],
 		"etapes": ["Aller au bureau des visas", "Payer 500 berry", "Obtenir le visa → réputation Marine +"],
 		"indisponible_si": "pirate_tag_loguetown",
 	},
@@ -585,7 +585,7 @@ const DEFINITIONS := {
 		"categorie": "histoire",
 		"objectif": 4,
 		"recompense_xp": 1000, "recompense_berry": 1700,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}, {"item_id": 994, "quantity": 3}],
+		"recompenses_objets": [{"item_id": 866, "quantity": 1}, {"item_id": 192, "quantity": 3}],
 		"etapes": ["Repérer Mistral sur la grand-place", "Le suivre jusqu'au marché noir", "Voler 3 bordereaux (pickpocket/combat)", "Lire les bordereaux → preuve"],
 	},
 	"c6_smoker": {

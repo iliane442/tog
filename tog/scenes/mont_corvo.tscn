@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/pnj_donneur.tscn" id="DonneurQuetes"]
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
 [ext_resource type="Script" path="res://scripts/world/escalier_corvo.gd" id="Escalier"]
@@ -436,7 +437,7 @@ nom = "Sanglier des sous-bois"
 pv_max = 65
 degats_attaque = 7
 portee_attaque = 1
-quetes_a_progresser = Array[String]([])
+quetes_a_progresser = Array[String](["fushia_sangliers"])
 texture_personnalisee = ExtResource("art_sanglier")
 niveau_personnalise = 2
 
@@ -446,7 +447,7 @@ nom = "Sanglier des sous-bois"
 pv_max = 72
 degats_attaque = 8
 portee_attaque = 1
-quetes_a_progresser = Array[String]([])
+quetes_a_progresser = Array[String](["fushia_sangliers"])
 texture_personnalisee = ExtResource("art_sanglier")
 niveau_personnalise = 3
 
@@ -489,3 +490,10 @@ portee_attaque = 1
 quetes_a_progresser = Array[String]([])
 texture_personnalisee = ExtResource("Loup")
 niveau_personnalise = 5
+
+[node name="YunaDeCorvo" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(1888, 2976)
+chain_quetes = Array[String](["fushia_sangliers", "fushia_grotte"])
+nom_affiche = "Yuna, la pisteuse"
+paroles = "J'observe les traces près du sentier. Les sangliers sont de sortie et la grotte des Os est toute proche."
+apparence = "mink_renard_f"

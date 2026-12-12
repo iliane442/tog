@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/pnj_donneur.tscn" id="DonneurQuetes"]
 [ext_resource type="PackedScene" path="res://scenes/lagune_cocoyashi.tscn" id="Lagune"]
 [ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
 [ext_resource type="Texture2D" path="res://assets/world/syrup_village/chaloupe.png" id="Chaloupe"]
@@ -471,3 +472,17 @@ zone_clic = Rect2(-94, -214, 188, 252)
 [node name="Etiquette" type="Label" parent="EntreeArlongPark"]
 mouse_filter = 2
 text = "Entrer dans Arlong Park"
+
+[node name="LeonieDeLaVigie" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(5856, 3296)
+chain_quetes = Array[String](["c5_nezumi", "trm_c4_arlong", "coco_patrouille", "coco_requins", "trm_c4_compteuse"])
+nom_affiche = "Léonie, la vigie"
+paroles = "Je surveille la côte et la grille d'Arlong Park. Si tu as des nouvelles des patrouilles, je suis ici."
+apparence = "humaine_duelliste"
+
+[node name="MinaDuVillage" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(5600, 3104)
+chain_quetes = Array[String](["coco_panneaux", "trm_c4_bouteille", "trm_c4_sel"])
+nom_affiche = "Mina, la soigneuse"
+paroles = "Les habitants se souviennent de Bellemère. J'essaie de retrouver les objets qu'elle nous a laissés."
+apparence = "mink_lynx_f"

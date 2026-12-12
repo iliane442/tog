@@ -142,7 +142,7 @@ pv_max = 50
 degats_attaque = 8
 pm_max = 3
 portee_attaque = 2
-quetes_a_progresser = Array[String](["1", "fushia_guet"])
+quetes_a_progresser = Array[String](["fushia_guet"])
 
 [node name="GuetteurCamp" parent="Rencontres" groups=["fushia_renforts"] instance=ExtResource("5_urblq")]
 position = Vector2(5536, 1760)
@@ -152,7 +152,7 @@ pv_max = 50
 degats_attaque = 8
 pm_max = 3
 portee_attaque = 2
-quetes_a_progresser = Array[String](["1", "fushia_guet"])
+quetes_a_progresser = Array[String](["fushia_guet"])
 
 [node name="GuetteurCrete" parent="Rencontres" groups=["fushia_renforts"] instance=ExtResource("5_urblq")]
 position = Vector2(6112, 1760)
@@ -162,7 +162,7 @@ pv_max = 55
 degats_attaque = 8
 pm_max = 3
 portee_attaque = 2
-quetes_a_progresser = Array[String](["1", "fushia_guet"])
+quetes_a_progresser = Array[String](["fushia_guet"])
 
 [node name="GuetteurEtang" parent="Rencontres" groups=["fushia_renforts"] instance=ExtResource("5_urblq")]
 position = Vector2(6496, 2208)
@@ -172,7 +172,7 @@ pv_max = 55
 degats_attaque = 8
 pm_max = 3
 portee_attaque = 2
-quetes_a_progresser = Array[String](["1", "fushia_guet"])
+quetes_a_progresser = Array[String](["fushia_guet"])
 
 [node name="GuetteurSentier" parent="Rencontres" groups=["fushia_renforts"] instance=ExtResource("5_urblq")]
 position = Vector2(4512, 2784)
@@ -182,7 +182,7 @@ pv_max = 55
 degats_attaque = 8
 pm_max = 3
 portee_attaque = 2
-quetes_a_progresser = Array[String](["1", "fushia_guet"])
+quetes_a_progresser = Array[String](["fushia_guet"])
 
 [node name="PirateBois" parent="Rencontres" groups=["fushia_renforts"] instance=ExtResource("5_urblq")]
 position = Vector2(1760, 2656)
@@ -192,7 +192,7 @@ pv_max = 80
 degats_attaque = 8
 pm_max = 3
 portee_attaque = 2
-quetes_a_progresser = Array[String](["2"])
+quetes_a_progresser = Array[String]([])
 
 [node name="PirateColline" parent="Rencontres" groups=["fushia_renforts"] instance=ExtResource("5_urblq")]
 position = Vector2(6624, 1504)
@@ -202,7 +202,7 @@ pv_max = 80
 degats_attaque = 8
 pm_max = 3
 portee_attaque = 2
-quetes_a_progresser = Array[String](["2"])
+quetes_a_progresser = Array[String]([])
 
 [node name="PirateCrique" parent="Rencontres" groups=["fushia_renforts"] instance=ExtResource("5_urblq")]
 position = Vector2(7520, 6368)
@@ -212,7 +212,7 @@ pv_max = 80
 degats_attaque = 8
 pm_max = 3
 portee_attaque = 2
-quetes_a_progresser = Array[String](["2"])
+quetes_a_progresser = Array[String]([])
 
 [node name="LoupDuBois" parent="Rencontres" instance=ExtResource("5_urblq")]
 position = Vector2(2528, 1952)
@@ -222,7 +222,7 @@ pv_max = 90
 degats_attaque = 10
 pm_max = 3
 portee_attaque = 2
-quetes_a_progresser = Array[String](["4"])
+quetes_a_progresser = Array[String]([])
 
 [node name="LoupDesSouches" parent="Rencontres" instance=ExtResource("5_urblq")]
 position = Vector2(3104, 2912)
@@ -232,7 +232,7 @@ pv_max = 90
 degats_attaque = 10
 pm_max = 3
 portee_attaque = 2
-quetes_a_progresser = Array[String](["4"])
+quetes_a_progresser = Array[String]([])
 
 [node name="Moussaillon" parent="Rencontres" instance=ExtResource("5_urblq")]
 position = Vector2(7200, 1376)
@@ -252,7 +252,7 @@ pv_max = 110
 degats_attaque = 12
 pm_max = 3
 portee_attaque = 1
-quetes_a_progresser = Array[String](["8"])
+quetes_a_progresser = Array[String]([])
 
 [node name="CrabeBaie" parent="Rencontres" groups=["fushia_renforts"] instance=ExtResource("5_urblq")]
 position = Vector2(8736, 6048)
@@ -262,7 +262,7 @@ pv_max = 110
 degats_attaque = 12
 pm_max = 3
 portee_attaque = 1
-quetes_a_progresser = Array[String](["8"])
+quetes_a_progresser = Array[String]([])
 
 [node name="Buggy" parent="Rencontres" instance=ExtResource("5_urblq")]
 position = Vector2(8928, 1952)
@@ -272,7 +272,7 @@ pv_max = 220
 degats_attaque = 18
 pm_max = 4
 portee_attaque = 3
-quetes_a_progresser = Array[String](["5"])
+quetes_a_progresser = Array[String]([])
 
 [node name="Alvida" parent="Rencontres" instance=ExtResource("5_urblq")]
 position = Vector2(6944, 5920)

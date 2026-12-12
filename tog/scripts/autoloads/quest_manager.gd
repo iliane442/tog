@@ -4,9 +4,11 @@ extends Node
 const CHEMIN_QUETES := "user://quetes.cfg"
 var chemin_quetes_actif: String = CHEMIN_QUETES
 const QUETES_REVOLUTION := preload("res://scripts/world/quetes_revolution.gd")
+const PARCOURS := preload("res://scripts/world/parcours_quetes.gd")
+const VERSION_PARCOURS := 1
 const ILES_QUETES := preload("res://scripts/world/iles_quetes.gd")
 
-# seules les quêtes de la trame révolutionnaire sont en jeu
+# Catalogue issu de la trame et des objectifs présents sur les cartes.
 var quetes: Dictionary = {}
 
 # quetes_actives: id -> {"etape": int, "progression": int, "sources": Array}
@@ -23,9 +25,27 @@ signal quete_abandonnee(quest_id: String)
 signal quete_terminee(quest_id: String)
 
 func _ready() -> void:
-	# seule la trame révolutionnaire définit les quêtes du jeu : ni la
-	# base SQLite ni l'ancienne trame ne sont chargées
 	quetes = QUETES_REVOLUTION.DEFINITIONS.duplicate(true)
+	for id in PARCOURS.DEFINITIONS:
+		var parcours: Dictionary = PARCOURS.DEFINITIONS[id]
+		var definition: Dictionary = quetes.get(id, {})
+		if definition.is_empty():
+			definition = {"titre": parcours["titre"], "categorie": "zone",
+				"recompense_xp": 80, "recompense_berry": 130, "recompenses_objets": []}
+		var textes: Array[String] = []
+		var nombres: Array[int] = []
+		for etape: Dictionary in parcours["etapes"]:
+			textes.append(str(etape["texte"]))
+			nombres.append(int(etape.get("nombre", 1)))
+		definition["etapes"] = textes
+		definition["objectifs_etapes"] = nombres
+		definition["description"] = ". ".join(textes) + "."
+		definition["etape_choix"] = -1
+		for i in parcours["etapes"].size():
+			if str(parcours["etapes"][i]["action"]).begins_with("choix_"):
+				definition["etape_choix"] = i
+				break
+		quetes[id] = definition
 	charger_quetes()
 	_nettoyer_actives_orphelines()
 
@@ -38,13 +58,66 @@ func _nettoyer_actives_orphelines() -> void:
 
 # île où se déroule la quête ("" si inconnue) — affichée dans le menu
 func ile_de(id: String) -> String:
-	return str(ILES_QUETES.ILE_PAR_QUETE.get(id, ""))
+	var lieu := str(PARCOURS.DEFINITIONS.get(id, {}).get("lieu", ""))
+	return str(ILES_QUETES.ILE_PAR_QUETE.get(id, lieu.replace("_", " ").capitalize()))
 
 func get_quest(id: String) -> Dictionary:
-	# une quête terminée reste lisible (pour un futur historique)
-	if quetes_terminees.has(id):
-		return quetes.get(id, {})
-	return quetes[id]
+	return quetes.get(id, {})
+
+func etape_en_cours(id: String) -> Dictionary:
+	var etapes: Array = PARCOURS.DEFINITIONS.get(id, {}).get("etapes", [])
+	var index := etape_actuelle(id)
+	return etapes[index] if index >= 0 and index < etapes.size() else {}
+
+func lieu_etape(id: String) -> String:
+	var lieu: Variant = etape_en_cours(id).get("scene", "")
+	var scenes: Array = lieu if lieu is Array else [lieu]
+	var noms: Array[String] = []
+	for scene: String in scenes:
+		var libelle := scene.replace("_", " ").capitalize()
+		if not libelle.is_empty():
+			noms.append(libelle)
+	return " / ".join(noms)
+
+func lieu_correspond(etape: Dictionary, scene: String) -> bool:
+	var attendu: Variant = etape.get("scene", "")
+	return scene in attendu if attendu is Array else scene == attendu
+
+func action_valide(id: String, action: String, scene: String, cible := "") -> bool:
+	var etape := etape_en_cours(id)
+	if etape.get("action", "") != action or not lieu_correspond(etape, scene):
+		return false
+	var cibles: Array = etape.get("cibles", [])
+	return cibles.is_empty() or cible in cibles
+
+func progresser_action(id: String, action: String, scene: String, cible := "", source := "") -> bool:
+	if not action_valide(id, action, scene, cible):
+		return false
+	var avant := [etape_actuelle(id), progression_etape(id)]
+	progresser(id, source)
+	return avant != [etape_actuelle(id), progression_etape(id)]
+
+func signaler_arrivee(scene: String) -> void:
+	for id: String in quetes_actives.keys():
+		progresser_action(id, "arrivee", scene)
+
+func action_au_repere(id: String, action: String, scene: String, source: String) -> String:
+	if not action_valide(id, action, scene):
+		return ""
+	var etape := etape_en_cours(id)
+	if action == "paiement":
+		var cout: int = etape["cout"]
+		if Personnage.berry < cout:
+			return "Il te faut %d Berry." % cout
+		Personnage.ajouter_berry(-cout)
+	elif action == "livraison":
+		var objet: String = etape["objet"]
+		var quantite: int = etape["quantite"]
+		if int(Inventaire.objets.get(objet, 0)) < quantite:
+			return "Il te faut %d × %s." % [quantite, Inventaire.nom_objet(objet)]
+		Inventaire.retirer_objet(objet, quantite)
+	progresser_action(id, action, scene, "", source)
+	return ""
 
 # --- structure multi-étapes -------------------------------------------------
 
@@ -62,7 +135,7 @@ func objectif_etape(id: String, etape: int = -1) -> int:
 	if etape < 0:
 		etape = etape_actuelle(id)
 	var objectifs: Array = quetes[id].get("objectifs_etapes", [])
-	if etape < objectifs.size():
+	if etape >= 0 and etape < objectifs.size():
 		return int(objectifs[etape])
 	# quête sans "etapes" (zone) : l'objectif global est celui de l'unique étape
 	if nombre_etapes(id) == 1:
@@ -109,15 +182,15 @@ func est_prete(id: String) -> bool:
 
 func accepter_quete(id: String) -> void:
 	# une quête déjà terminée ne peut pas être refaite
-	if quetes_terminees.has(id) or quetes_actives.has(id):
+	if not est_disponible(id) or quetes_actives.has(id):
 		return
-	quetes_actives[id] = {"etape": 0, "progression": 0, "sources": []}
+	quetes_actives[id] = _nouvelle_progression()
 	quete_acceptee.emit(id)
 	sauvegarder_quetes()
 
 # fait progresser l'étape courante ; source évite le double comptage
 func progresser(id: String, source: String = "") -> void:
-	if not quetes_actives.has(id):
+	if not quetes_actives.has(id) or est_prete(id):
 		return
 	var entry: Variant = quetes_actives[id]
 	if entry is int:
@@ -165,7 +238,10 @@ func terminer_quete(id: String) -> void:
 
 # une quête avec "indisponible_si" n'est proposée que si la condition n'est pas remplie
 func est_disponible(id: String) -> bool:
-	if not quetes.has(id):
+	if not quetes.has(id) or est_deja_terminee(id):
+		return false
+	var prerequis := str(PARCOURS.DEFINITIONS.get(id, {}).get("prerequis", ""))
+	if not prerequis.is_empty() and not est_deja_terminee(prerequis):
 		return false
 	var cond := str(quetes[id].get("indisponible_si", ""))
 	if cond == "pirate_tag_loguetown":
@@ -198,25 +274,23 @@ func choix_fait(id: String) -> String:
 	return ""
 
 # enregistre le choix et fait progresser la quête d'un cran
-func choisir(id: String, branche: String) -> void:
+func choisir(id: String, branche: String, action: String, scene: String) -> void:
+	if not action.begins_with("choix_") or not action_valide(id, action, scene) or choix_fait(id) != "":
+		return
+	if not quetes[id].get("choix", {}).has(branche):
+		return
+	quetes_actives[id]["choix_fait"] = branche
 	appliquer_consequence(id, branche)
-	if quetes_actives.has(id) and quetes_actives[id] is Dictionary:
-		quetes_actives[id]["choix_fait"] = branche
-	progresser(id, "choix:" + branche)
+	progresser_action(id, action, scene)
 
-# fait progresser d'un cran toutes les quêtes actives d'un type donné
-# (ex. "dialogue" à chaque interaction PNJ, "exploration" à chaque passage de zone)
-func progresser_type(type: String, source: String = "") -> void:
-	for id in quetes_actives.keys():
-		if quetes.has(id) and str(quetes[id].get("type", "")) == type \
-				and not est_prete(id):
-			progresser(id, source)
+func _nouvelle_progression() -> Dictionary:
+	return {"etape": 0, "progression": 0, "sources": [], "version": VERSION_PARCOURS}
 
 # verse les récompenses puis déplace la quête vers les terminées
 func _terminer(id: String) -> void:
-	_distribuer_recompenses(id)
 	quetes_actives.erase(id)
 	quetes_terminees[id] = true
+	_distribuer_recompenses(id)
 	quete_terminee.emit(id)
 	sauvegarder_quetes()
 
@@ -268,11 +342,19 @@ func charger_quetes() -> void:
 	if actives is Dictionary:
 		for id in actives:
 			var val = actives[id]
-			if val is int:
-				# migration ancien format : int -> structure multi-étapes
-				quetes_actives[str(id)] = {"etape": 0, "progression": int(val), "sources": []}
-			else:
+			if val is Dictionary and int(val.get("version", 0)) == VERSION_PARCOURS:
 				quetes_actives[str(id)] = val
+			elif quetes.has(str(id)):
+				# Les anciennes étapes utilisaient des déclencheurs différents.
+				var progression := _nouvelle_progression()
+				var etapes: Array = PARCOURS.DEFINITIONS[str(id)]["etapes"]
+				if etapes.size() == 1 and str(etapes[0]["action"]) in ["combat", "recolte"]:
+					var ancien := int(val) if val is int else int(val.get("progression", 0))
+					if val is Dictionary and int(val.get("etape", 0)) >= 1:
+						progression["etape"] = 1
+					else:
+						progression["progression"] = clampi(ancien, 0, int(etapes[0]["nombre"]) - 1)
+				quetes_actives[str(id)] = progression
 	var terminees = cfg.get_value("quetes", "terminees", [])
 	if terminees is Array:
 		for id in terminees:

@@ -2,6 +2,7 @@ extends Node2D
 
 const SCENE_ENNEMI := preload("res://scenes/ennemy.tscn")
 const ESCALE_NAVIRES := preload("res://scripts/world/escale_navires.gd")
+const REPERES_QUETE := preload("res://scripts/world/reperes_quete.gd")
 const REPERE_VOYAGE := preload("res://scripts/world/repere_voyage.gd")
 
 @export var renouveler_rencontres := true
@@ -84,7 +85,12 @@ func _ready() -> void:
 		if enfant.has_method("installer_repere_voyage"):
 			enfant.installer_repere_voyage(self)
 	for pnj in get_tree().get_nodes_in_group("pnj_fushia"):
-		pnj.dialogue_opened.connect($DialogueUI.ouvrir)
+		if is_ancestor_of(pnj) and pnj.has_signal("dialogue_opened"):
+			pnj.dialogue_opened.connect($DialogueUI.ouvrir)
+	var reperes := REPERES_QUETE.new()
+	reperes.name = "ReperesQuete"
+	add_child(reperes)
+	reperes.installer(self)
 	# tous les camps de monstres reviennent : les rencontres de la
 	# scène rejoignent les renforts historiques de Fushia
 	var sentinelles: Array = []

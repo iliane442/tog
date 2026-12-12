@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/pnj_donneur.tscn" id="DonneurQuetes"]
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="Texture2D" path="res://assets/world/loguetown/volumes/entrepot_du_bassin_v2.tres" id="EntrepotDuBassin"]
 [ext_resource type="Texture2D" path="res://assets/world/loguetown/volumes/maison_de_carrefour_v2.tres" id="MaisonDeCarrefour"]
@@ -850,7 +851,7 @@ degats_attaque = 34
 portee_attaque = 2
 pm_max = 3
 mob_id = 0
-quetes_a_progresser = Array[String](["trm_c5b_fourgant"])
+quetes_a_progresser = Array[String](["trm_c5b_fourgant", "c6_mistral"])
 niveau_personnalise = 28
 groupe = ""
 texture_personnalisee = ExtResource("sprite_ile_mistral")
@@ -881,3 +882,24 @@ quetes_a_progresser = Array[String]([])
 niveau_personnalise = 1
 groupe = "volailles_logue"
 texture_personnalisee = ExtResource("sprite_ile_poule_du_quai")
+
+[node name="LouDeLaCapitainerie" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(1632, 2272)
+chain_quetes = Array[String](["c6_arrivee", "c6_echafaud", "c6_depart", "trm_c5b_registre", "trm_c5b_visa", "logue_panneaux"])
+nom_affiche = "Lou, la capitainerie"
+paroles = "Je tiens le registre des navires. Je peux te renseigner sur le quai, les départs et les formalités."
+apparence = "humaine_pirate"
+
+[node name="DianeDeLaMarine" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(1568, 1824)
+chain_quetes = Array[String](["c6_smoker", "c6_tashigi", "c6_arene", "logue_filous", "logue_marins"])
+nom_affiche = "Diane, la vigie"
+paroles = "La Marine surveille le quai et le quartier de l'arène. J'ai plusieurs affaires à régler dans les rues."
+apparence = "humaine_duelliste"
+
+[node name="NoraDesEntrepots" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(1952, 2272)
+chain_quetes = Array[String](["c6_reconstruction", "logue_bois", "logue_fer", "logue_rats", "trm_c5b_comptoir", "logue_vivres", "trm_c5b_fourgant"])
+nom_affiche = "Nora, l'intendante"
+paroles = "La ville doit refaire ses réserves et réparer ses bâtiments. Je m'occupe des livraisons et des entrepôts."
+apparence = "humaine_loguetown"

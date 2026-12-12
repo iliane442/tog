@@ -14,6 +14,20 @@ const CLIC_EXPLORATION := preload("res://scripts/world/clic_exploration.gd")
 @onready var etiquette: Label = $Etiquette
 
 var _disponible := true
+const AUTRES_QUETES := {
+	"trm_c3_atelier": ["c3_caches"],
+	"trm_c3_kaya": ["trm_c3_kuro", "c3_veillee"],
+	"trm_c4_baratie": ["c4_zeff", "c4_rumeur"],
+	"trm_c5b_comptoir": ["c6_mistral"],
+	"logue_panneaux": ["c6_reconstruction"],
+	"orange_vivres": ["orange_oranges"],
+}
+
+func _ids_quetes() -> Array:
+	return [quete] + AUTRES_QUETES.get(quete, [])
+
+func _scene_actuelle() -> String:
+	return get_tree().current_scene.scene_file_path.get_file().get_basename()
 
 func _ready() -> void:
 	if objet != "" or quete != "":
@@ -29,13 +43,11 @@ func _ready() -> void:
 func repere_minicarte() -> Dictionary:
 	if not _disponible:
 		return {}
-	# un point lié à une quête en cours est l'endroit où aller (sauf si
-	# la quête est déjà prête à être rendue ailleurs)
-	if quete != "" and QuestManager.quetes_actives.has(quete) \
-			and not QuestManager.est_prete(quete) and QuestManager.quetes.has(quete):
-		var role := "Parler · " if interlocuteur else "Quête · "
-		return {"categorie": "objectif", "nom": titre,
-			"role": role + str(QuestManager.quetes[quete]["titre"])}
+	for id: String in _ids_quetes():
+		var action := "lecture" if objet.is_empty() else "recolte"
+		if QuestManager.action_valide(id, action, _scene_actuelle()) or QuestManager.action_valide(id, "choix_point", _scene_actuelle()):
+			return {"categorie": "objectif", "nom": titre,
+				"role": str(QuestManager.get_quest(id)["titre"])}
 	if objet == "":
 		return {}
 	return {"categorie": "ressources", "nom": titre, "role": "À récolter"}
@@ -59,30 +71,28 @@ func _unhandled_input(event: InputEvent) -> void:
 func _interagir() -> void:
 	if not _disponible:
 		return
+	var scene := _scene_actuelle()
 	if objet == "":
-		if quete != "" and QuestManager.quetes_actives.has(quete) and QuestManager.quetes.has(quete) \
-				and str(QuestManager.quetes[quete].get("type", "")) == "choix" \
-				and int(QuestManager.quetes[quete].get("etape_choix", -1)) == QuestManager.etape_actuelle(quete) \
-				and QuestManager.choix_fait(quete) == "":
-			_ouvrir_choix_quete(quete)
+		if QuestManager.action_valide(quete, "choix_point", scene):
+			_ouvrir_choix_quete(quete, scene)
 			return
-		if quete != "":
-			QuestManager.progresser(quete, str(name))
+		for id: String in _ids_quetes():
+			QuestManager.progresser_action(id, "lecture", scene, str(name), scene + ":" + str(name))
 		get_tree().current_scene.get_node("DialogueUI").ouvrir_texte(titre, description)
 		return
 	_disponible = false
 	sprite.modulate.a = 0.38
 	etiquette.hide()
 	Inventaire.ajouter_objet(objet, quantite)
-	if quete != "":
-		QuestManager.progresser(quete)
+	for id: String in _ids_quetes():
+		QuestManager.progresser_action(id, "recolte", scene, str(name))
 	get_tree().current_scene.afficher_info_fushia("+%d %s" % [quantite, Inventaire.nom_objet(objet)])
 	await get_tree().create_timer(retour_secondes, false).timeout
 	_disponible = true
 	sprite.modulate.a = 1.0
 
 # quête de type "choix" : deux branches proposées, chacune avec sa conséquence
-func _ouvrir_choix_quete(id_quete: String) -> void:
+func _ouvrir_choix_quete(id_quete: String, scene: String) -> void:
 	var branches: Array = QuestManager.quetes[id_quete].get("choix", {}).keys()
 	var libelles := {
 		"poser_symbole": "Poser ton symbole",
@@ -95,6 +105,6 @@ func _ouvrir_choix_quete(id_quete: String) -> void:
 	var b2 := str(branches[1]) if branches.size() > 1 else ""
 	get_tree().current_scene.get_node("DialogueUI").ouvrir_choix(
 		titre, description,
-		str(libelles.get(b1, b1)), QuestManager.choisir.bind(id_quete, b1),
+		str(libelles.get(b1, b1)), QuestManager.choisir.bind(id_quete, b1, "choix_point", scene),
 		str(libelles.get(b2, b2)) if b2 != "" else "",
-		QuestManager.choisir.bind(id_quete, b2) if b2 != "" else Callable())
+		QuestManager.choisir.bind(id_quete, b2, "choix_point", scene) if b2 != "" else Callable())

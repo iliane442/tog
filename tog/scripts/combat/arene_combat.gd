@@ -171,10 +171,10 @@ func _creer_fond() -> void:
 		fond.texture = fond_personnalise
 		fond.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		fond.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		fond.modulate = Color(0.77, 0.86, 0.96)
+		fond.modulate = Color(0.84, 0.80, 0.69)
 	else:
 		var degrade := Gradient.new()
-		degrade.colors = PackedColorArray([Color("#354047"), Color("#1a2128"), Color("#11171e")])
+		degrade.colors = PackedColorArray([Color("#5b5340"), Color("#35352a"), Color("#211f18")])
 		degrade.offsets = PackedFloat32Array([0.0, 0.64, 1.0])
 		var texture_fond := GradientTexture2D.new()
 		texture_fond.gradient = degrade
@@ -202,14 +202,15 @@ func _contour_mur(case: Vector2i) -> PackedVector2Array:
 func _dessiner_plateau() -> void:
 	var cadre := Rect2(Vector2.ZERO, Vector2(dimensions * TAILLE_CASE))
 	var bord := _contour(cadre.grow(5.0))
-	_plateau.draw_colored_polygon(_decaler(bord, Vector2(0, HAUTEUR_PLATEAU + 14.0)), Color("#161d22"))
-	_dessiner_faces(_plateau, bord, HAUTEUR_PLATEAU, Color("#574b40"), Color("#3b3735"))
-	_plateau.draw_colored_polygon(bord, Color("#353633"))
+	_plateau.draw_colored_polygon(_decaler(bord, Vector2(0, HAUTEUR_PLATEAU + 14.0)), Color("#211c14"))
+	_dessiner_faces(_plateau, bord, HAUTEUR_PLATEAU, Color("#756049"), Color("#514436"))
+	_plateau.draw_colored_polygon(bord, Color("#504432"))
 	for y in dimensions.y:
 		for x in dimensions.x:
 			var dalle := Rect2(Vector2(x, y) * TAILLE_CASE, Vector2.ONE * TAILLE_CASE).grow(-1.2)
 			var contour := _contour(dalle)
-			var teinte := Color("#a59a84").darkened(float((x * 17 + y * 11) % 5) * 0.024)
+			var teinte := Color("#bcaa87") if (x + y) % 2 == 0 else Color("#aa9876")
+			teinte = teinte.darkened(float((x * 17 + y * 11) % 5) * 0.018)
 			if obstacles.get_cell_source_id(Vector2i(x, y)) != -1:
 				teinte = teinte.darkened(0.26)
 			_plateau.draw_colored_polygon(contour, teinte)
@@ -223,8 +224,8 @@ func _dessiner_plateau() -> void:
 func _dessiner_mur(bloc: Node2D, case: Vector2i) -> void:
 	var base := _decaler(_contour_mur(case), -bloc.position)
 	var dessus := _decaler(base, Vector2.UP * HAUTEUR_MUR)
-	_dessiner_faces(bloc, dessus, HAUTEUR_MUR, Color("#746759"), Color("#4d4b49"))
-	bloc.draw_colored_polygon(dessus, Color("#888070"))
+	_dessiner_faces(bloc, dessus, HAUTEUR_MUR, Color("#816b55"), Color("#514334"))
+	bloc.draw_colored_polygon(dessus, Color("#979078"))
 	if maconnerie == null:
 		_appliquer_pierre(bloc, dessus, Vector2(1.0 / 3.0, 0.5), 0.48)
 	else:

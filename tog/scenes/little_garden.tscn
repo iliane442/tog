@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/pnj_donneur.tscn" id="DonneurQuetes"]
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_whisky.tscn" id="FerryWhisky"]
@@ -649,3 +650,10 @@ quetes_a_progresser = Array[String]([])
 niveau_personnalise = 3
 groupe = "faune_garden"
 texture_personnalisee = ExtResource("sprite_ile_ankylosaure")
+
+[node name="LinaDesSteles" parent="." instance=ExtResource("DonneurQuetes")]
+position = Vector2(1568, 2016)
+chain_quetes = Array[String](["lg_petroglyphes", "lg_baies"])
+nom_affiche = "Lina, l'exploratrice"
+paroles = "Je relève les marques gravées dans la pierre. Je prends aussi des notes sur les baies de la jungle."
+apparence = "mink_lynx_f"
