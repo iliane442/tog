@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://assets/world/loguetown/interieurs/atelier.tscn" id="Atelier"]
 [ext_resource type="Texture2D" path="res://assets/world/loguetown/interieurs/etablis.png" id="Etablis"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pnj/iris.png" id="Marchand"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pnj/makino.png" id="Fournisseur"]
 
 [sub_resource type="AtlasTexture" id="Etabli"]
 atlas = ExtResource("Etablis")
@@ -16,4 +17,6 @@ retour = &"Cuisinier"
 etabli = SubResource("Etabli")
 marchand = "Maëlle, cuisinière"
 portrait_marchand = ExtResource("Marchand")
+fournisseur = "Makino, fournisseuse"
+portrait_fournisseur = ExtResource("Fournisseur")
 couleur_tapis = Color(0.5216, 0.2863, 0.2706, 1)

@@ -12,6 +12,8 @@ const PORTEE_ETABLI := 82.0
 @export var etabli: Texture2D
 @export var marchand: String
 @export var portrait_marchand: Texture2D
+@export var fournisseur: String
+@export var portrait_fournisseur: Texture2D
 @export var couleur_tapis := Color("#725b4f")
 @export var parquet := true
 
@@ -23,6 +25,9 @@ func _enter_tree() -> void:
 	$Marchand.profession_id = profession_id
 	$Marchand/NomMarchand.text = marchand
 	$Marchand/Sprite2D.texture = portrait_marchand
+	$Fournisseur.profession_id = profession_id
+	$Fournisseur/NomFournisseur.text = fournisseur
+	$Fournisseur/Sprite2D.texture = portrait_fournisseur
 	$Paysage/Etabli.texture = etabli
 	if etabli != null:
 		var meuble: Sprite2D = $Paysage/Etabli

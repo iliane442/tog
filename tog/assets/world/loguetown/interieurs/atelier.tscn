@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/zone_exploration.tscn" id="Zone"]
 [ext_resource type="Script" path="res://scripts/world/atelier_loguetown.gd" id="Atelier"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_marchand.tscn" id="Marchand"]
+[ext_resource type="PackedScene" path="res://scenes/pnj_fournisseur.tscn" id="Fournisseur"]
 [ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
 [ext_resource type="Texture2D" path="res://assets/world/syrup_village/manoir/bureau.png" id="Comptoir"]
 [ext_resource type="Texture2D" path="res://assets/world/shells_town/port/caisses.png" id="Caisses"]
@@ -66,6 +67,11 @@ position = Vector2(288, 288)
 
 [node name="Marchand" parent="." instance=ExtResource("Marchand")]
 position = Vector2(480, 160)
+largeur_zone_clic = 90.0
+hauteur_zone_clic = 112.0
+
+[node name="Fournisseur" parent="." instance=ExtResource("Fournisseur")]
+position = Vector2(170, 190)
 largeur_zone_clic = 90.0
 hauteur_zone_clic = 112.0
 

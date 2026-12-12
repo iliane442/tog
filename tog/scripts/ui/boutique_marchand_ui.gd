@@ -30,6 +30,8 @@ var _tween_popup: Tween
 var _minuteur: Timer
 # catalogue complet : [{id: String, nom: String, prix: int}]
 var _catalogue: Array = []
+# vrai quand la boutique ne liste que les ressources de base du métier
+var _mode_fournitures := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -46,8 +48,9 @@ func _ready() -> void:
 	btn_vendre.toggled.connect(_on_onglet_vendre)
 	btn_tout_vendre.pressed.connect(_tout_vendre)
 
-func ouvrir(nom_marchand: String = "Marchand Ambulant", profession_id: int = 0) -> void:
+func ouvrir(nom_marchand: String = "Marchand Ambulant", profession_id: int = 0, mode_fournitures: bool = false) -> void:
 	titre.text = nom_marchand
+	_mode_fournitures = mode_fournitures
 	_charger_catalogue(profession_id)
 	fenetre.visible = true
 	btn_acheter.set_pressed_no_signal(true)
@@ -90,7 +93,17 @@ func _charger_catalogue(profession_id: int) -> void:
 	_catalogue.clear()
 	var filtre := ""
 	var tri := "type, base_price, id"
-	if profession_id > 0:
+	if _mode_fournitures and profession_id > 0:
+		# ressources de base (type 'ressource', ache tables) utilisées par les
+		# crafts actifs de la profession de l'atelier
+		filtre = (
+			" AND type = 'ressource'"
+			+ " AND id IN (SELECT ing.ingredient_id FROM item_craft_ingredients ing"
+			+ " JOIN crafts c ON c.result_item_id = ing.item_id"
+			+ " WHERE c.is_active = 1 AND c.profession_id = %d)" % profession_id
+		)
+		tri = "base_price, id"
+	elif profession_id > 0:
 		filtre = (
 			" AND id IN (SELECT ing.ingredient_id FROM item_craft_ingredients ing"
 			+ " JOIN items composant ON composant.id = ing.ingredient_id"
