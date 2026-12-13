@@ -18,6 +18,7 @@
 
 import hashlib
 import html
+import hmac
 import json
 import os
 import secrets
@@ -71,11 +72,22 @@ MODERATION = {
         "Le compte ne pourra plus se connecter. Pour couper une session en cours, utilisez aussi « Expulser ».",
     ),
     "unban": ("Débannir", "Le compte pourra de nouveau se connecter."),
+    "promote": (
+        "Nommer administrateur",
+        "Le rôle d’administrateur sera chargé à la prochaine connexion au jeu.",
+    ),
+    "demote": (
+        "Retirer le rôle d’administrateur",
+        "Le rôle de joueur sera chargé à la prochaine connexion au jeu.",
+    ),
 }
+CHANGEMENTS_ROLE = {"promote": 1, "demote": 0}
 MESSAGES = {
     "kick": "Expulsion demandée. Le serveur la traitera sous 2 secondes si le joueur est en ligne.",
     "ban": "Compte banni.",
     "unban": "Compte débanni.",
+    "promote": "Compte nommé administrateur.",
+    "demote": "Rôle d’administrateur retiré.",
     "berry": "Solde de Berry enregistré.",
     "json": "Sauvegarde du personnage enregistrée.",
     "demande": "Demande envoyée au serveur.",
@@ -301,6 +313,10 @@ def badges(compte):
     return f'<div class="badges">{statut}{admin}</div>'
 
 
+def action_role(compte):
+    return "demote" if compte["admin"] else "promote"
+
+
 def date_affichee(valeur):
     if not valeur:
         return "—"
@@ -477,6 +493,8 @@ def page_perso(compte, filtres, message="", erreur="", saisie=None, modification
     bouton_acces = "btn" if compte["banni"] else "btn danger"
     lien_acces = html.escape(url("/moderation", action=acces, **params))
     lien_kick = html.escape(url("/moderation", action="kick", **params))
+    role = action_role(compte)
+    lien_role = html.escape(url("/moderation", action=role, **params))
     outils = ""
     niveau_form = ""
     inventaire = ""
@@ -567,6 +585,10 @@ def page_perso(compte, filtres, message="", erreur="", saisie=None, modification
         <a class="btn danger" href="{lien_kick}">Expulser</a>
         <a class="{bouton_acces}" href="{lien_acces}">{MODERATION[acces][0]}</a>
       </div>
+    </section>
+    <section class="card pad stack">
+      <h2>Rôle du compte</h2>
+      <div class="actions"><a class="btn" href="{lien_role}">{MODERATION[role][0]}</a></div>
     </section>
     {outils}
   </div>
@@ -729,13 +751,17 @@ def page_confirmation(compte, action, filtres):
     pseudo = compte["pseudo"]
     params = {"pseudo": pseudo, **filtres}
     retour = html.escape(url("/perso", **params))
-    bouton = "btn primary" if action == "unban" else "btn danger primary"
+    bouton = "btn primary" if action in ("unban", "promote") else "btn danger primary"
+    caches = champs_caches(action=action, **params)
+    if action in CHANGEMENTS_ROLE:
+        caches += champs_caches(confirmation=confirmation_role(compte["id"], action))
     return page(libelle, f"""
 <div class="card pad narrow stack">
-  <h1>{libelle} {html.escape(pseudo)} ?</h1>
+  <h1>{libelle} ?</h1>
+  <p>Compte <strong>{html.escape(pseudo)}</strong></p>
   <p>{effet}</p>
   <form class="actions" action="/moderation" method="post">
-    {champs_caches(action=action, **params)}
+    {caches}
     <button class="{bouton}">Confirmer</button>
     <a class="btn" href="{retour}">Annuler</a>
   </form>
@@ -755,9 +781,9 @@ def page_login(erreur=""):
 </div>""", connecte=False)
 
 
-def page_erreur(titre, message, retour="/"):
+def page_erreur(titre, message, retour="/", libelle_retour="Retour aux joueurs"):
     return page(titre, f"""<div class="card pad narrow stack"><h1>{titre}</h1>
-<p>{message}</p><a class="btn" href="{html.escape(retour)}">Retour aux joueurs</a></div>""")
+<p>{message}</p><a class="btn" href="{html.escape(retour)}">{libelle_retour}</a></div>""")
 
 
 def lire_champs(texte):
@@ -767,6 +793,12 @@ def lire_champs(texte):
 
 def correspond_au_jeton(valeur):
     return bool(TOKEN) and secrets.compare_digest(valeur.encode(), TOKEN.encode())
+
+
+def confirmation_role(compte_id, action):
+    # La confirmation protège le changement de rôle et le lie au compte ciblé.
+    contenu = f"role:{compte_id}:{action}".encode()
+    return hmac.new(TOKEN.encode(), contenu, hashlib.sha256).hexdigest()
 
 
 def enregistrer_demande(conn, compte_id, action, parametres, demande):
@@ -923,7 +955,7 @@ class Handler(BaseHTTPRequestHandler):
                     ))
                 action = champs.get("action")
                 acces = "unban" if compte["banni"] else "ban"
-                if action not in ("kick", acces):
+                if action not in ("kick", acces, action_role(compte)):
                     return self._redirect(url("/perso", pseudo=pseudo, **filtres))
                 return self._send(page_confirmation(compte, action, filtres))
         except (sqlite3.Error, OSError):
@@ -943,7 +975,7 @@ class Handler(BaseHTTPRequestHandler):
         pseudo = champs.get("pseudo", "")
         filtres = self._filtres(champs)
         if self.path == "/moderation" and action in MODERATION:
-            return self._moderer(pseudo, action, filtres)
+            return self._moderer(pseudo, action, filtres, champs.get("confirmation", ""))
         if self.path == "/perso" and action in ("berry", "json"):
             return self._sauver_perso(pseudo, action, champs, filtres)
         if self.path == "/personnage-action" and action in ("don", "niveau", "deplacement"):
@@ -958,13 +990,22 @@ class Handler(BaseHTTPRequestHandler):
         etat = champs.get("etat", "")
         return {"q": champs.get("q", "").strip(), "etat": etat if etat in FILTRES else ""}
 
-    def _moderer(self, pseudo, action, filtres):
+    def _moderer(self, pseudo, action, filtres, confirmation):
+        confirmation_valide = True
         try:
             with closing(db()) as conn, conn:
                 conn.execute("BEGIN IMMEDIATE")
                 compte = conn.execute("SELECT id FROM mmo_comptes WHERE pseudo = ?", (pseudo,)).fetchone()
                 if compte is not None:
-                    if action == "kick":
+                    if action in CHANGEMENTS_ROLE:
+                        signature = confirmation_role(compte["id"], action)
+                        confirmation_valide = secrets.compare_digest(confirmation.encode(), signature.encode())
+                        if confirmation_valide:
+                            conn.execute(
+                                "UPDATE mmo_comptes SET admin = ? WHERE id = ?",
+                                (CHANGEMENTS_ROLE[action], compte["id"]),
+                            )
+                    elif action == "kick":
                         conn.execute(
                             """INSERT INTO mmo_admin_actions (action, pseudo) SELECT 'kick', ?
                                WHERE NOT EXISTS (
@@ -981,6 +1022,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._db_indisponible()
         if compte is None:
             return self._introuvable(filtres)
+        if not confirmation_valide:
+            return self._send(page_erreur(
+                "Confirmation invalide",
+                "Rouvrez la fiche du joueur pour confirmer le changement de rôle.",
+                url("/perso", pseudo=pseudo, **filtres), "Retour à la fiche",
+            ), 403)
         return self._redirect(url("/perso", pseudo=pseudo, avis=action, **filtres))
 
     def _sauver_perso(self, pseudo, action, champs, filtres):

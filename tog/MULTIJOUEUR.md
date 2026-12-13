@@ -307,6 +307,8 @@ l'accès au tailnet (ACL Tailscale : seul le Pi est exposé).
 Depuis cette page, on peut :
 
 - voir tous les comptes (état banni/admin, niveau, Berry, dernière sauvegarde) ;
+- nommer un **administrateur** ou lui retirer ce rôle dans **Gérer → Rôle du compte**.
+  Le serveur de jeu charge le rôle à la prochaine connexion du joueur.
 - **bannir / débannir** un compte (colonne `banni` de `mmo_comptes`, refusé à la connexion) ;
 - **expulser** un joueur en ligne (action `kick` déposée dans
   `mmo_admin_actions`, exécutée par le serveur sous 2 s) ;

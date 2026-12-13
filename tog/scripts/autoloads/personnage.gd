@@ -162,6 +162,9 @@ var perso_cree := false
 # sauvegarde part immédiatement au serveur et le fichier local
 # perso.cfg n'est plus lu ni écrit (il ne sert qu'en mode hors ligne)
 var en_ligne := false
+# vrai quand le compte connecté au serveur a le rôle administrateur :
+# débloque les outils développeur (panneau F6) même en multijoueur
+var est_admin := false
 
 # Caractéristiques (style Dofus)
 var caracteristiques: Dictionary = {
@@ -1971,7 +1974,8 @@ func monter_niveau(cible: int) -> void:
 
 func definir_niveau_test(cible: int) -> bool:
 	var outils := get_node_or_null("/root/DeveloperTools")
-	if not OS.is_debug_build() or en_ligne or outils == null or not bool(outils.get("session_active")):
+	if not (OS.is_debug_build() or est_admin) or (en_ligne and not est_admin) \
+			or outils == null or not bool(outils.get("session_active")):
 		return false
 	var niveau_cible := maxi(cible, 1)
 	if niveau_cible == niveau:

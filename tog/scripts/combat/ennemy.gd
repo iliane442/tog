@@ -714,8 +714,9 @@ func recompenser_victoire() -> void:
 
 func simuler_tirage_butin_test(graine: int) -> Dictionary:
 	var outils := get_node_or_null("/root/DeveloperTools")
-	if not OS.is_debug_build() or Personnage.en_ligne or outils == null \
-			or not bool(outils.get("session_active")) or graine < 0:
+	if not (OS.is_debug_build() or Personnage.est_admin) \
+			or (Personnage.en_ligne and not Personnage.est_admin) \
+			or outils == null or not bool(outils.get("session_active")) or graine < 0:
 		return {}
 	var hasard := RandomNumberGenerator.new()
 	hasard.seed = graine

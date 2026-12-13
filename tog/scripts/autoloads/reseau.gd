@@ -67,6 +67,7 @@ var _effacement_perso_en_attente := false
 var adresse_preferee := "127.0.0.1:%d" % PORT_DEFAUT
 var pseudo_prefere := ""
 var message_accueil := ""
+var message_accueil_en_erreur := true
 var _adresse_auth := ""
 var _pseudo_auth := ""
 var _mot_de_passe_auth := ""
@@ -153,10 +154,6 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connecte_au_serveur)
 	multiplayer.connection_failed.connect(_on_echec_connexion)
 	multiplayer.server_disconnected.connect(_on_serveur_perdu)
-	# la croix de la fenêtre éteint aussi le serveur dédié amorcé par
-	# ce jeu (get_tree().quit() passe par NOTIFICATION_PREDELETE, la
-	# croix n'y mène pas toujours : le signal la prend en charge)
-	get_tree().root.close_requested.connect(_couper_serveur_local)
 	charger_preferences()
 	_construire_chat()
 	_chat.hide()
@@ -182,27 +179,8 @@ func _process(delta: float) -> void:
 #  SERVEUR
 # ============================================================
 
-# pid du serveur dédié amorcé depuis ce jeu (0 : aucun) : il ne lui
-# survit pas — fermer le jeu éteint aussi le serveur
-var pid_serveur_local := 0
-
-# tue le serveur dédié démarré par ce client (bouton « Serveur » de
-# l'accueil) ; sans ce nettoyage il restait en tâche de fond après la
-# fermeture du jeu
-func _couper_serveur_local() -> void:
-	if pid_serveur_local <= 0:
-		return
-	OS.kill(pid_serveur_local)
-	pid_serveur_local = 0
-
-func _notification(quoi: int) -> void:
-	# destruction de l'autoload (get_tree().quit(), fermeture finale) :
-	# le serveur s'éteint avec le jeu — la croix de la fenêtre se
-	# prend en compte par le signal close_requested branché dans _ready
-	if quoi == NOTIFICATION_PREDELETE:
-		_couper_serveur_local()
-
-# démarre le serveur (appelé par la scène serveur_monde.tscn)
+# démarre le serveur dédié (lancé sur sa machine hôte, hors du jeu :
+# godot --headless --path . scenes/serveur_monde.tscn)
 func demarrer_serveur(port := PORT_DEFAUT) -> bool:
 	var peer := ENetMultiplayerPeer.new()
 	if peer.create_server(port, JOUEURS_MAX) != OK:
@@ -502,10 +480,10 @@ func demande_inscription(nom_pseudo: String, mdp: String) -> void:
 	nom_pseudo = nom_pseudo.strip_edges()
 	var validation := _valider_identifiants(nom_pseudo, mdp)
 	if validation != "":
-		rpc_id(peer_id, "reponse_authentification", false, validation, "")
+		rpc_id(peer_id, "reponse_authentification", false, validation, "", false)
 		return
 	if not _compte(nom_pseudo).is_empty():
-		rpc_id(peer_id, "reponse_authentification", false, "Ce pseudo est déjà pris.", "")
+		rpc_id(peer_id, "reponse_authentification", false, "Ce pseudo est déjà pris.", "", false)
 		return
 	var sel := _creer_sel()
 	_sql("INSERT INTO mmo_comptes (pseudo, sel, hash, iterations) VALUES ('%s', '%s', '%s', %d);" % [
@@ -514,7 +492,7 @@ func demande_inscription(nom_pseudo: String, mdp: String) -> void:
 	_ouvrir_session(peer_id, nom_pseudo)
 	# nouveau compte : aucun perso n'existe encore, le client doit en
 	# créer un avant de jouer (le perso local n'est jamais importé)
-	rpc_id(peer_id, "reponse_authentification", true, "Compte créé. Crée ton personnage.", "")
+	rpc_id(peer_id, "reponse_authentification", true, "Compte créé. Crée ton personnage.", "", false)
 	rpc_id(peer_id, "maj_equipage", _snapshot_equipage(str(_sessions[peer_id].get("nom_personnage", ""))))
 	rpc_id(peer_id, "maj_hdventes", _snapshot_hdventes())
 
@@ -526,10 +504,10 @@ func demande_connexion(nom_pseudo: String, mdp: String) -> void:
 	var peer_id := multiplayer.get_remote_sender_id()
 	var compte := _compte(nom_pseudo.strip_edges())
 	if compte.is_empty() or _hacher_mdp(mdp, str(compte["sel"])) != str(compte["hash"]):
-		rpc_id(peer_id, "reponse_authentification", false, "Pseudo ou mot de passe incorrect.", "")
+		rpc_id(peer_id, "reponse_authentification", false, "Pseudo ou mot de passe incorrect.", "", false)
 		return
 	if bool(compte["banni"]):
-		rpc_id(peer_id, "reponse_authentification", false, "Ce compte a été banni.", "")
+		rpc_id(peer_id, "reponse_authentification", false, "Ce compte a été banni.", "", false)
 		return
 	var pseudo_final := nom_pseudo.strip_edges()
 	var compte_id := int(compte["id"])
@@ -537,7 +515,7 @@ func demande_connexion(nom_pseudo: String, mdp: String) -> void:
 	var perso_json := _perso_du_serveur(compte_id)
 	_ouvrir_session(peer_id, pseudo_final, perso_json)
 	_sessions[peer_id]["admin"] = bool(compte["admin"])
-	rpc_id(peer_id, "reponse_authentification", true, "Connexion réussie.", perso_json)
+	rpc_id(peer_id, "reponse_authentification", true, "Connexion réussie.", perso_json, bool(compte["admin"]))
 	rpc_id(peer_id, "maj_equipage", _snapshot_equipage(str(_sessions[peer_id].get("nom_personnage", ""))))
 	rpc_id(peer_id, "maj_hdventes", _snapshot_hdventes())
 
@@ -2492,6 +2470,7 @@ func _echouer_authentification(message: String) -> void:
 # Le personnage solo reprend sa place en mémoire au départ du compte.
 func _retablir_perso_local() -> void:
 	Personnage.en_ligne = false
+	Personnage.est_admin = false
 	Inventaire.recharger_etat_local()
 	Personnage.reinitialiser()
 	Personnage.charger_perso()
@@ -2506,7 +2485,7 @@ func _retablir_ressources_partagees() -> void:
 
 # RPC client : réponse d'inscription/connexion (le perso suit si connu)
 @rpc("any_peer", "call_remote", "reliable")
-func reponse_authentification(ok: bool, message: String, perso_json: String) -> void:
+func reponse_authentification(ok: bool, message: String, perso_json: String, admin := false) -> void:
 	if multiplayer.is_server() or _action_en_attente.is_empty():
 		return
 	if not ok:
@@ -2518,6 +2497,7 @@ func reponse_authentification(ok: bool, message: String, perso_json: String) -> 
 	_effacer_tentative_auth()
 	sauvegarder_preferences()
 	Personnage.en_ligne = true
+	Personnage.est_admin = admin
 	# ressources partagées : coffres du monde et croix au trésor
 	# vivent sur le serveur pendant la session
 	Coffres.basculer_en_ligne()
@@ -3823,9 +3803,10 @@ func jouer_hors_ligne() -> void:
 	# position ramenée du serveur par une session en ligne)
 	_charger_position_locale()
 
-func revenir_accueil(message: String = "") -> void:
+func revenir_accueil(message: String = "", en_erreur := true) -> void:
 	jouer_hors_ligne()
 	message_accueil = message
+	message_accueil_en_erreur = en_erreur
 	get_tree().change_scene_to_file.call_deferred(CHEMIN_ACCUEIL)
 
 # --- mémorisation de la position du joueur ---

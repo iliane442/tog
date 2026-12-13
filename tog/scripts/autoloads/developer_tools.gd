@@ -20,14 +20,20 @@ var _journal: Array[String] = []
 var _bouton: Button
 var _panneau: Control
 
+# Le panneau est ouvert aux builds debug et, en ligne, aux comptes
+# dont le serveur a confirmé le rôle administrateur.
+func _peut_ouvrir() -> bool:
+	return OS.is_debug_build() or Personnage.est_admin
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if not OS.is_debug_build():
-		return
 	_creer_interface()
+	Reseau.authentification_resultat.connect(func(_ok: bool, _message: String) -> void:
+		if _bouton != null:
+			_bouton.visible = _peut_ouvrir())
 
 func _input(event: InputEvent) -> void:
-	if not OS.is_debug_build() or not (event is InputEventKey):
+	if not _peut_ouvrir() or not (event is InputEventKey):
 		return
 	if event.pressed and not event.echo and event.keycode == KEY_F6:
 		basculer_panneau()
@@ -41,6 +47,7 @@ func _creer_interface() -> void:
 	_bouton.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_bouton.position = Vector2(-150, 12)
 	_bouton.size = Vector2(138, 42)
+	_bouton.visible = _peut_ouvrir()
 	_bouton.pressed.connect(basculer_panneau)
 	add_child(_bouton)
 	session_modifiee.connect(func(active: bool) -> void:
@@ -50,13 +57,13 @@ func _creer_interface() -> void:
 	add_child(_panneau)
 
 func basculer_panneau() -> void:
-	if not OS.is_debug_build() or _panneau == null:
+	if not _peut_ouvrir() or _panneau == null:
 		return
 	if _panneau.visible:
 		_panneau.hide()
 		return
-	if Personnage.en_ligne:
-		_journaliser("Refus : les outils développeur sont désactivés en multijoueur.")
+	if Personnage.en_ligne and not Personnage.est_admin:
+		_journaliser("Refus : les outils développeur sont réservés aux comptes administrateur en multijoueur.")
 		_panneau.show()
 		return
 	_panneau.show()
@@ -64,11 +71,11 @@ func basculer_panneau() -> void:
 		commencer_session()
 
 func _autorise() -> bool:
-	if not OS.is_debug_build():
-		_journaliser("Refus : commande disponible uniquement en build debug.")
+	if not _peut_ouvrir():
+		_journaliser("Refus : commande réservée aux builds debug ou aux comptes administrateur.")
 		return false
-	if Personnage.en_ligne:
-		_journaliser("Refus : les commandes développeur sont désactivées en multijoueur.")
+	if Personnage.en_ligne and not Personnage.est_admin:
+		_journaliser("Refus : les commandes développeur sont réservées aux comptes administrateur en multijoueur.")
 		return false
 	if not session_active:
 		_journaliser("Refus : aucune session temporaire active.")
@@ -76,10 +83,10 @@ func _autorise() -> bool:
 	return true
 
 func commencer_session() -> bool:
-	if not OS.is_debug_build():
+	if not _peut_ouvrir():
 		return false
-	if Personnage.en_ligne:
-		_journaliser("Impossible d'isoler une session multijoueur.")
+	if Personnage.en_ligne and not Personnage.est_admin:
+		_journaliser("Impossible d'isoler une session multijoueur sans rôle administrateur.")
 		return false
 	if session_active:
 		return true
@@ -226,7 +233,7 @@ func journal() -> Array[String]:
 	return _journal.duplicate()
 
 func exporter_journal() -> bool:
-	if not OS.is_debug_build():
+	if not _peut_ouvrir():
 		return false
 	var fichier := FileAccess.open(DOSSIER_SESSION + "/journal.txt", FileAccess.WRITE)
 	if fichier == null:

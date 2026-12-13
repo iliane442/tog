@@ -21,14 +21,9 @@ const ICONES_SORTS := preload("res://scripts/ui/icones_sorts.gd")
 const LOT_OUVERTURE_MAX := 1000
 
 const FICHE_MENU := preload("res://themes/fiche_menu.tres")
-const TAILLE_MENU := Vector2(1380, 840)
-const TAILLE_CARNET := Vector2(768, 1024)
-const TAILLE_CATALOGUE := Vector2(1152, 768)
-const LARGEUR_NAVIGATION_FICHE := 1180.0
-const HAUTEUR_NAVIGATION_FICHE := 56.0
 const LIBELLES_DETAILS := {
 	"personnage": "Apparence et navire",
-	"metiers": "Vue d’ensemble de l’atelier",
+	"metiers": "Aperçu de l’atelier",
 }
 const TAILLE_CASE_EQUIP := Vector2(58, 58)
 const ESPACEMENT_CASE_EQUIP := 8.0
@@ -51,7 +46,8 @@ const FONDS := {
 	"inventaire": preload("res://assets/ui/planches/sac.jpg"),
 }
 const FOND_AUTRES := preload("res://assets/ui/fond_menu_pirate.png")
-# Coordonnées du bouton illustré dans chaque planche de 1380 × 840.
+const TAILLE_PLANCHE := Vector2(1380, 840)
+# Coordonnées de la croix dans les planches d’origine.
 const FERMETURES := {
 	"personnage": Rect2(1212, 12, 98, 108),
 	"inventaire": Rect2(1242, 76, 81, 63),
@@ -88,7 +84,9 @@ var _vue_details := false
 @onready var fiche_personnage: FichePersonnage = $Fenetre/FichePersonnage
 @onready var fiche_sorts: FicheSorts = $Fenetre/FicheSorts
 @onready var fiche_metiers: FicheMetiers = $Fenetre/FicheMetiers
-@onready var retour_accueil: Button = $Fenetre/RetourAccueil
+@onready var actions_session: HBoxContainer = $Fenetre/ActionsSession
+@onready var retour_accueil: Button = $Fenetre/ActionsSession/RetourAccueil
+@onready var bouton_deconnexion: Button = $Fenetre/ActionsSession/Deconnexion
 var filtre_portables := false
 # clic sur un emplacement du paperdoll : la grille ne montre plus
 # que ce qui peut prendre cette place ("" = pas de filtre)
@@ -378,7 +376,8 @@ func _ready() -> void:
 	btn_manger_fruit.pressed.connect(_on_bouton_manger_fruit)
 	btn_barre_objets.pressed.connect(_on_bouton_barre_objets)
 	btn_vendre.pressed.connect(_on_bouton_vendre)
-	retour_accueil.pressed.connect(_confirmer_retour_accueil)
+	retour_accueil.pressed.connect(_confirmer_sortie_partie.bind(false))
+	bouton_deconnexion.pressed.connect(_confirmer_sortie_partie.bind(true))
 	_creer_emplacements()
 	silhouette.resized.connect(_positionner_emplacements)
 	call_deferred("_positionner_emplacements")
@@ -399,7 +398,7 @@ func _ready() -> void:
 	$Fenetre/Entete/Fermer.pressed.connect(fermer)
 	btn_valider.pressed.connect(_on_valider_points)
 	btn_reinitialiser.pressed.connect(_on_reinitialiser_points)
-	outils_dev.visible = OS.is_debug_build()
+	outils_dev.visible = OS.is_debug_build() or Personnage.est_admin
 	outils_dev.get_node("BtnEffacerPerso").pressed.connect(_on_effacer_perso)
 	outils_dev.get_node("BtnBerry").pressed.connect(_on_debug_berry)
 	outils_dev.get_node("BtnDebugNiveau").pressed.connect(_on_debug_niveau_200)
@@ -455,22 +454,10 @@ func _ready() -> void:
 
 func _ajuster_fenetre() -> void:
 	var taille_ecran := get_viewport().get_visible_rect().size
-	var taille_fenetre := TAILLE_MENU
-	var fiche := _affiche_fiche_illustree()
-	var hauteur_navigation := HAUTEUR_NAVIGATION_FICHE if fiche else 0.0
-	if fiche:
-		taille_fenetre = TAILLE_CARNET if section_actuelle == "personnage" else TAILLE_CATALOGUE
-	var largeur := maxf(taille_fenetre.x, LARGEUR_NAVIGATION_FICHE) if fiche else taille_fenetre.x
-	var hauteur := taille_fenetre.y + hauteur_navigation
-	var facteur := minf(1.0, minf(taille_ecran.x / largeur, taille_ecran.y / hauteur) * 0.96)
-	fenetre.offset_left = -taille_fenetre.x * 0.5
-	fenetre.offset_right = taille_fenetre.x * 0.5
-	fenetre.offset_top = (hauteur_navigation - taille_fenetre.y) * 0.5
-	fenetre.offset_bottom = hauteur * 0.5
-	fenetre.pivot_offset = Vector2(-fenetre.offset_left, -fenetre.offset_top)
+	var hauteur := fenetre.size.y - actions_session.position.y
+	var facteur := minf(1.0, minf(taille_ecran.x / fenetre.size.x, taille_ecran.y / hauteur) * 0.96)
 	fenetre.scale = Vector2.ONE * facteur
 	_adapter_inventaire(facteur < 0.82)
-	_adapter_navigation(fiche, taille_fenetre.x)
 
 
 func _construire_navigation_sections() -> void:
@@ -488,19 +475,20 @@ func _construire_navigation_sections() -> void:
 		navigation_sections.add_child(onglet)
 		_onglets_sections[id] = onglet
 	_bouton_details_section = Button.new()
+	_bouton_details_section.text = LIBELLES_DETAILS["personnage"]
 	_bouton_details_section.add_theme_font_size_override("font_size", 16)
 	_bouton_details_section.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_bouton_details_section.pressed.connect(_basculer_details_section)
+	var emplacement_details := Control.new()
+	emplacement_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	navigation_sections.add_child(emplacement_details)
+	emplacement_details.add_child(_bouton_details_section)
+	emplacement_details.custom_minimum_size = _bouton_details_section.get_minimum_size()
+	_bouton_details_section.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_bouton_details_section.hide()
-	navigation_sections.add_child(_bouton_details_section)
 
 
-func _adapter_navigation(fiche: bool, largeur_fenetre: float) -> void:
-	navigation_sections.position = Vector2((largeur_fenetre - LARGEUR_NAVIGATION_FICHE) * 0.5,
-		-HAUTEUR_NAVIGATION_FICHE) if fiche else Vector2(55, 166)
-	navigation_sections.size = Vector2(LARGEUR_NAVIGATION_FICHE, 44) if fiche else Vector2(1270, 48)
-	if not _onglets_sections.has(section_actuelle):
-		return
+func _actualiser_navigation() -> void:
 	_onglets_sections["fruit"].visible = not Personnage.fruit_id.is_empty()
 	_onglets_sections[section_actuelle].button_pressed = true
 	_bouton_details_section.visible = LIBELLES_DETAILS.has(section_actuelle)
@@ -513,7 +501,6 @@ func _affiche_fiche_illustree() -> bool:
 
 func _basculer_details_section() -> void:
 	_vue_details = not _vue_details
-	_ajuster_fenetre()
 	maj_section()
 	_bouton_details_section.grab_focus()
 
@@ -535,8 +522,8 @@ func _adapter_inventaire(compact: bool) -> void:
 		panneau_detail.custom_minimum_size = Vector2(0, 260)
 	else:
 		panneau_personnage_inventaire.custom_minimum_size = Vector2(320, 0)
-		panneau_sac.custom_minimum_size = Vector2(500, 0)
-		panneau_detail.custom_minimum_size = Vector2(380, 0)
+		panneau_sac.custom_minimum_size = Vector2(420, 0)
+		panneau_detail.custom_minimum_size = Vector2(300, 0)
 	zone_inventaire.visible = not compact
 	zone_inventaire_compacte.visible = compact
 	call_deferred("_positionner_emplacements")
@@ -668,16 +655,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		ouvrir()
 		get_viewport().set_input_as_handled()
 
-func _confirmer_retour_accueil() -> void:
-	var combat := get_tree().current_scene.get_node_or_null("CombatManager")
-	if combat != null and combat.en_combat:
+func _combat_en_cours() -> bool:
+	var scene := get_tree().current_scene
+	var combat := scene.get_node_or_null("CombatManager") if scene != null else null
+	return combat != null and combat.en_combat
+
+func _confirmer_sortie_partie(deconnexion: bool) -> void:
+	if _combat_en_cours():
 		return
 	var dialogue := ConfirmationDialog.new()
-	dialogue.title = "Retour à l’accueil"
-	dialogue.dialog_text = "Ta prochaine partie commencera à Fushia."
-	dialogue.ok_button_text = "Revenir à l’accueil"
+	dialogue.title = "Déconnexion" if deconnexion else "Retour à l’accueil"
+	dialogue.dialog_text = "Ta session en ligne sera fermée." if Personnage.en_ligne else "Veux-tu revenir à l’accueil ?"
+	dialogue.ok_button_text = "Se déconnecter" if deconnexion else "Revenir à l’accueil"
 	dialogue.cancel_button_text = "Continuer la partie"
-	dialogue.confirmed.connect(func(): Reseau.revenir_accueil())
+	dialogue.confirmed.connect(func():
+		if _combat_en_cours():
+			return
+		if deconnexion:
+			Reseau.revenir_accueil("Tu es déconnecté.", false)
+		else:
+			Reseau.revenir_accueil())
 	dialogue.visibility_changed.connect(func():
 		if not dialogue.visible:
 			dialogue.queue_free())
@@ -700,11 +697,12 @@ func ouvrir(section: String = "") -> void:
 		section_actuelle = "personnage"
 	elif section_actuelle == "fruit" and Personnage.fruit_id.is_empty():
 		section_actuelle = "sorts"
-	_ajuster_fenetre()
 	var etait_fermee := not fenetre.visible
-	var combat := get_tree().current_scene.get_node_or_null("CombatManager")
-	retour_accueil.disabled = combat != null and combat.en_combat
+	retour_accueil.disabled = _combat_en_cours()
+	bouton_deconnexion.disabled = retour_accueil.disabled
+	bouton_deconnexion.visible = Personnage.en_ligne
 	fenetre.visible = true
+	outils_dev.visible = OS.is_debug_build() or Personnage.est_admin
 	if etait_fermee:
 		set_process(true)
 		$FondModal.show()
@@ -733,6 +731,7 @@ func fermer() -> void:
 	menu_ferme.emit()
 
 func maj_section() -> void:
+	_actualiser_navigation()
 	var illustre := FONDS.has(section_actuelle)
 	var fiche_illustree := _affiche_fiche_illustree()
 	$Fenetre/FondIllustration.texture = FONDS.get(section_actuelle, FOND_AUTRES)
@@ -740,16 +739,16 @@ func maj_section() -> void:
 	$Fenetre/Entete.visible = not illustre and not fiche_illustree
 	$Fenetre/EmblemePirate.visible = not illustre and not fiche_illustree
 	$Fenetre/Corps.visible = not fiche_illustree
-	retour_accueil.visible = not fiche_illustree
 	fiche_personnage.visible = fiche_illustree and section_actuelle == "personnage"
 	fiche_sorts.visible = fiche_illustree and section_actuelle == "sorts"
 	fiche_metiers.visible = fiche_illustree and section_actuelle == "metiers"
 	var fermer_planche: Button = $Fenetre/FermerPlanche
 	fermer_planche.visible = illustre and not fiche_illustree
-	if illustre:
+	if fermer_planche.visible:
 		var rect: Rect2 = FERMETURES[section_actuelle]
-		fermer_planche.position = rect.position
-		fermer_planche.size = rect.size
+		var echelle_planche := fenetre.size / TAILLE_PLANCHE
+		fermer_planche.position = rect.position * echelle_planche
+		fermer_planche.size = rect.size * echelle_planche
 	var est_inventaire := section_actuelle == "inventaire"
 	zone_inventaire.visible = est_inventaire and not _mode_inventaire_compact
 	zone_inventaire_compacte.visible = est_inventaire and _mode_inventaire_compact
@@ -2112,7 +2111,7 @@ func maj_detail_wiki(id: String) -> void:
 	type_wiki.remove_theme_color_override("font_color")
 	var details := Inventaire.details_objet(id)
 	var est_fruit := str(details.get("type", "")) == "fruit_demon"
-	btn_donner_item_wiki.visible = Personnage.peut_tester_maitrise_fruit() if est_fruit else OS.is_debug_build()
+	btn_donner_item_wiki.visible = Personnage.peut_tester_maitrise_fruit() if est_fruit else OS.is_debug_build() or Personnage.est_admin
 	# l'encyclopédie des fruits du démon révèle leur fiche sans rencontre
 	var fruit_revele := est_fruit and _encyclopedie_fruits_possedee()
 	# les ressources sont des repères de terrain : leur fiche est
@@ -2258,7 +2257,7 @@ func maj_detail_aucun_wiki() -> void:
 
 # debug : ajoute 5 exemplaires de l'objet affiché dans la fiche du wiki
 func _on_donner_item_wiki() -> void:
-	if OS.is_debug_build() and id_wiki_courant != "":
+	if (OS.is_debug_build() or Personnage.est_admin) and id_wiki_courant != "":
 		var id := id_wiki_courant
 		if Inventaire.details_objet(id).get("type", "") == "fruit_demon" and not Personnage.peut_tester_maitrise_fruit():
 			return
@@ -2790,6 +2789,7 @@ func _construire_ventes_hotel() -> void:
 	if HotelVentes.ventes.is_empty():
 		var vide := Label.new()
 		vide.text = "Aucune mise en vente. Vos objets en vente attendent ici leurs acheteurs."
+		vide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		liste_ventes_hotel.add_child(vide)
 		return
 	for i in HotelVentes.ventes.size():
