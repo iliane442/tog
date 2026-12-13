@@ -130,6 +130,8 @@ const SCENE_CASE_EQUIPEMENT := preload("res://scenes/case_equipement.tscn")
 @onready var defilement_inventaire: ScrollContainer = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/DefilementInventaire
 @onready var label_vide: Label = $Fenetre/Corps/ContenuInventaire/ZoneInventaire/PanneauSac/ColonneSac/Vide
 @onready var liste_quetes: VBoxContainer = $Fenetre/Corps/ContenuQuetes/DefilementQuetes/ListeQuetes
+@onready var quetes_histoire: VBoxContainer = liste_quetes.get_node("Histoire/Fiches")
+@onready var quetes_secondaires: VBoxContainer = liste_quetes.get_node("Secondaires/Fiches")
 @onready var label_aucune_quete: Label = $Fenetre/Corps/ContenuQuetes/Aucune
 @onready var contenu_fruit: VBoxContainer = $Fenetre/Corps/ContenuFruit
 @onready var liste_pouvoirs_fruit: VBoxContainer = $Fenetre/Corps/ContenuFruit/DefilementFruit/ListePouvoirs
@@ -414,6 +416,12 @@ func _ready() -> void:
 	option_type_wiki.item_selected.connect(func(_i): maj_wiki())
 	btn_donner_item_wiki.pressed.connect(_on_donner_item_wiki)
 	Inventaire.inventaire_modifie.connect(_sur_inventaire_modifie)
+	var titre_histoire: Label = liste_quetes.get_node("Histoire/Titre")
+	titre_histoire.text = QuestManager.LIBELLE_HISTOIRE
+	titre_histoire.add_theme_color_override("font_color", QuestManager.COULEUR_HISTOIRE)
+	var titre_secondaires: Label = liste_quetes.get_node("Secondaires/Titre")
+	titre_secondaires.text = QuestManager.LIBELLE_SECONDAIRE
+	titre_secondaires.add_theme_color_override("font_color", QuestManager.COULEUR_SECONDAIRE)
 	QuestManager.quete_acceptee.connect(maj_quetes)
 	QuestManager.quete_progressee.connect(maj_quetes)
 	QuestManager.quete_etape_changee.connect(maj_quetes.unbind(1))
@@ -1246,52 +1254,60 @@ func _on_utiliser_pouvoir_fruit(id: String) -> void:
 func maj_quetes(_quest_id: String = "") -> void:
 	if not fenetre.visible or section_actuelle != "quetes":
 		return
-	for enfant in liste_quetes.get_children():
-		enfant.queue_free()
-	var visibles := QuestManager.quetes_actives.keys()
-	label_aucune_quete.visible = visibles.is_empty()
+	for section in [quetes_histoire, quetes_secondaires]:
+		for enfant in section.get_children():
+			section.remove_child(enfant)
+			enfant.queue_free()
+	for id: String in QuestManager.quetes_actives:
+		var section := quetes_histoire if QuestManager.est_quete_histoire(id) else quetes_secondaires
+		section.add_child(_fiche_quete(id))
+	quetes_histoire.get_parent().visible = quetes_histoire.get_child_count() > 0
+	quetes_secondaires.get_parent().visible = quetes_secondaires.get_child_count() > 0
+	label_aucune_quete.visible = QuestManager.quetes_actives.is_empty()
 	(liste_quetes.get_parent() as ScrollContainer).visible = not label_aucune_quete.visible
-	for id in visibles:
-		var quest: Dictionary = QuestManager.get_quest(id)
-		var encadre := PanelContainer.new()
-		encadre.add_theme_stylebox_override("panel", FICHE_MENU)
-		var boite := VBoxContainer.new()
-		var titre_quete := Label.new()
-		titre_quete.text = quest.titre
-		titre_quete.add_theme_font_size_override("font_size", 24)
-		boite.add_child(titre_quete)
-		var ile := QuestManager.ile_de(id)
-		if ile != "":
-			var label_ile := Label.new()
-			label_ile.text = "Île : %s" % ile
-			label_ile.add_theme_font_size_override("font_size", 20)
-			label_ile.add_theme_color_override("font_color", Color("#8ddce3"))
-			boite.add_child(label_ile)
-		var description := Label.new()
-		description.text = quest.description
-		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var progression := Label.new()
-		if QuestManager.est_prete(id):
-			progression.text = "Prête à être rendue au PNJ"
-		else:
-			var etape := QuestManager.etape_actuelle(id)
-			progression.text = "%s · %s (%d / %d)" % [QuestManager.lieu_etape(id),
-				QuestManager.texte_etape(id), QuestManager.progression_etape(id), QuestManager.objectif_etape(id)]
-			var nombre := QuestManager.nombre_etapes(id)
-			if nombre > 1:
-				progression.text = "Étape %d/%d · " % [etape + 1, nombre] + progression.text
-		progression.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var btn_abandonner := Button.new()
-		btn_abandonner.text = "Abandonner"
-		btn_abandonner.pressed.connect(_on_abandonner_quete.bind(id))
-		boite.add_child(description)
-		boite.add_child(progression)
-		var actions := HBoxContainer.new()
-		actions.alignment = BoxContainer.ALIGNMENT_END
-		actions.add_child(btn_abandonner)
-		boite.add_child(actions)
-		encadre.add_child(boite)
-		liste_quetes.add_child(encadre)
+
+func _fiche_quete(id: String) -> PanelContainer:
+	var quest: Dictionary = QuestManager.get_quest(id)
+	var encadre := PanelContainer.new()
+	encadre.add_theme_stylebox_override("panel", FICHE_MENU)
+	var boite := VBoxContainer.new()
+	var titre_quete := Label.new()
+	titre_quete.text = quest.titre
+	titre_quete.add_theme_font_size_override("font_size", 24)
+	titre_quete.add_theme_color_override("font_color", QuestManager.couleur_quete(id, true))
+	boite.add_child(titre_quete)
+	var ile := QuestManager.ile_de(id)
+	if ile != "":
+		var label_ile := Label.new()
+		label_ile.text = "Île : %s" % ile
+		label_ile.add_theme_font_size_override("font_size", 20)
+		label_ile.add_theme_color_override("font_color", Color("#8ddce3"))
+		boite.add_child(label_ile)
+	var description := Label.new()
+	description.text = quest.description
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var progression := Label.new()
+	if QuestManager.est_prete(id):
+		progression.text = "Prête à être rendue au PNJ"
+	else:
+		var etape := QuestManager.etape_actuelle(id)
+		progression.text = "%s · %s (%d / %d)" % [QuestManager.lieu_etape(id),
+			QuestManager.texte_etape(id), QuestManager.progression_etape(id), QuestManager.objectif_etape(id)]
+		var nombre := QuestManager.nombre_etapes(id)
+		if nombre > 1:
+			progression.text = "Étape %d/%d · " % [etape + 1, nombre] + progression.text
+	progression.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var btn_abandonner := Button.new()
+	btn_abandonner.text = "Abandonner"
+	btn_abandonner.pressed.connect(_on_abandonner_quete.bind(id))
+	boite.add_child(description)
+	boite.add_child(progression)
+	var actions := HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_END
+	actions.add_child(btn_abandonner)
+	boite.add_child(actions)
+	encadre.add_child(boite)
+	return encadre
 
 func _on_abandonner_quete(id: String) -> void:
 	QuestManager.abandonner_quete(id)

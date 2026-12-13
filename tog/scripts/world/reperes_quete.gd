@@ -4,13 +4,14 @@ const ENNEMI := preload("res://scenes/ennemy.tscn")
 const ACTIONS := ["repere", "defi", "livraison", "paiement", "choix_repere"]
 
 class AncreQuete extends Node2D:
+	var quete: String
 	var titre: String
 	var objectif: String
 
 	func repere_minicarte() -> Dictionary:
 		if not visible:
 			return {}
-		return {"categorie": "objectif", "nom": titre, "role": objectif}
+		return {"categorie": "objectif", "quete": quete, "nom": titre, "role": objectif}
 
 var _carte: Node2D
 var _scene: String
@@ -70,6 +71,8 @@ func _actualiser() -> void:
 		var action := str(etape.get("action", ""))
 		if action not in ACTIONS or not QuestManager.lieu_correspond(etape, _scene):
 			continue
+		if action == "paiement" and etape.has("cibles"):
+			continue
 		var dernier := int(etape["nombre"]) if action == "repere" else 1
 		var sources: Array = QuestManager.quetes_actives[id].get("sources", [])
 		for numero in range(dernier):
@@ -78,6 +81,7 @@ func _actualiser() -> void:
 			if str(numero) in sources:
 				continue
 			var ancre := AncreQuete.new()
+			ancre.quete = id
 			ancre.titre = str(QuestManager.get_quest(id)["titre"])
 			ancre.objectif = str(etape["texte"])
 			_carte.add_child(ancre)
@@ -90,6 +94,8 @@ func _actualiser() -> void:
 				titre += " (%d/%d)" % [numero + 1, dernier]
 			var bouton: Button = _carte.ajouter_repere_voyage(ancre, Vector2.ZERO, titre,
 				_approcher.bind(ancre, id, action, numero, QuestManager.etape_actuelle(id)), decalage)
+			for etat in ["font_color", "font_hover_color", "font_pressed_color"]:
+				bouton.add_theme_color_override(etat, QuestManager.couleur_quete(id))
 			bouton.tooltip_text = str(etape["texte"])
 
 func _approcher(ancre: Node2D, id: String, action: String, numero: int, index: int) -> void:
@@ -108,7 +114,7 @@ func _interagir(id: String, action: String, numero: int, index: int) -> void:
 			var interface_dialogue: Node = _carte.get_node("DialogueUI")
 			interface_dialogue.ouvrir_choix(str(QuestManager.get_quest(id)["titre"]), "Laisser ton emblème ?",
 				"Poser l’emblème", QuestManager.choisir.bind(id, "poser_embleme", action, _scene),
-				"Ne rien faire", QuestManager.choisir.bind(id, "ne_rien_faire", action, _scene))
+				"Ne rien faire", QuestManager.choisir.bind(id, "ne_rien_faire", action, _scene), id)
 		_:
 			var message := QuestManager.action_au_repere(id, action, _scene, str(numero))
 			if message.is_empty():
@@ -124,9 +130,24 @@ func _lancer_defi(id: String) -> void:
 	var rang := QuestManager.progression_etape(id)
 	ennemi.nom = str(etape["ennemi"])
 	ennemi.mob_id = int(etape.get("mob", 4))
-	ennemi.pv_max = 54 + rang * 8
-	ennemi.degats_attaque = 7 + rang
-	ennemi.niveau_personnalise = 2 + rang
+	# niveau et stats depuis le catalogue du mob : un boss de quête
+	# (Don Krieg, Smoker…) garde le niveau de sa fiche, pas un niveau
+	# arbitraire ; la progression n'ajoute qu'un léger bonus pour les
+	# défis répétés (combats d'arène, soldats…)
+	var niveau := 2 + rang
+	var pv := 54 + rang * 8
+	var degats := 7 + rang
+	if BaseDonnees.disponible and ennemi.mob_id > 0:
+		var lignes := BaseDonnees.lire(
+			"SELECT level, health, attack FROM mobs WHERE id = %d AND is_active = 1;" % ennemi.mob_id)
+		if not lignes.is_empty():
+			var fiche: Dictionary = lignes[0]
+			niveau = maxi(int(fiche.get("level", niveau)), 1)
+			pv = maxi(int(fiche.get("health", pv)), 1) + rang * 8
+			degats = maxi(int(fiche.get("attack", degats)), 1) + rang
+	ennemi.pv_max = pv
+	ennemi.degats_attaque = degats
+	ennemi.niveau_personnalise = niveau
 	ennemi.utiliser_nom_personnalise = true
 	ennemi.rayon_patrouille = 0.0
 	ennemi.attaques_par_tour = 1
@@ -138,7 +159,10 @@ func _lancer_defi(id: String) -> void:
 	else:
 		ennemi.queue_free()
 
-func _terminer_defi(victoire: bool, id: String, ennemi: Node) -> void:
+# ennemi non typé : au moment où combat_termine est émis (après
+# l'animation du coup fatal), l'ennemi est déjà libéré — un paramètre
+# typé Node ferait échouer la conversion et la quête ne serait jamais validée
+func _terminer_defi(victoire: bool, id: String, ennemi = null) -> void:
 	if is_instance_valid(ennemi):
 		ennemi.queue_free()
 	if victoire:

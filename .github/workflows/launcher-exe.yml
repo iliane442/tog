@@ -1,0 +1,42 @@
+# Construit tog-launcher.exe (Windows) à chaque changement du launcher
+# et le publie dans la pre-release "launcher-test".
+#
+# URL de téléchargement stable pour les joueurs :
+#   https://github.com/iliane442/tog/releases/download/launcher-test/tog-launcher.exe
+#
+# L'exe embarque la logique de mise à jour : à chaque lancement, il récupère
+# le dernier commit de main. Ce workflow ne sert qu'à régénérer l'exe
+# quand le code du launcher lui-même change.
+
+name: Launcher EXE (test)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "launcher/**"
+      - ".github/workflows/launcher-exe.yml"
+  workflow_dispatch:
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer PyInstaller
+        run: pip install pyinstaller
+
+      - name: Compiler le launcher en .exe
+        run: pyinstaller --onefile --name tog-launcher --distpath dist launcher/tog-launcher.py
+
+      - name: Publier l'exe dans la pre-release launcher-test
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: launcher-test
+          prerelease: true
+          files: dist/tog-launcher.exe

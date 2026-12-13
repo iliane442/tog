@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/mohji.png" id="sprite_ile_mohji"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/richie.png" id="sprite_ile_richie"]
 [ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
+[ext_resource type="Script" path="res://scripts/world/rencontre_cales.gd" id="RencontreCales"]
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/crabe_cotier.png" id="sprite_ile_crabe_cotier"]
 
 [ext_resource type="PackedScene" path="res://scenes/pnj_marchand.tscn" id="MarchandPnj"]
@@ -95,6 +96,24 @@ position = Vector2(5792, 8160)
 position = Vector2(5792, 7008)
 
 [node name="DecorsOrangeTown" parent="Paysage" instance=ExtResource("Decors")]
+
+[node name="RencontreRatsBoutique" type="Node2D" parent="."]
+position = Vector2(5024, 6560)
+script = ExtResource("RencontreCales")
+groupe = "meute_boutique"
+quetes = Array[String](["orange_rats"])
+nombre = 4
+etiquette = "Boutique de Chouchou"
+
+[node name="Etiquette" type="Label" parent="RencontreRatsBoutique"]
+position = Vector2(-90, -124)
+size = Vector2(180, 28)
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.95, 0.75, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_constants/outline_size = 7
+text = "Boutique de Chouchou"
+horizontal_alignment = 1
 
 [node name="Chouchou" type="Node2D" parent="." groups=["pnj_fushia"]]
 position = Vector2(5088, 6624)
@@ -241,7 +260,7 @@ degats_attaque = 10
 portee_attaque = 1
 pm_max = 3
 mob_id = 1
-quetes_a_progresser = Array[String](["c2_patrouille", "c2_chouchou", "orange_baggy"])
+quetes_a_progresser = Array[String](["c2_chouchou", "orange_baggy"])
 niveau_personnalise = 8
 groupe = "patrouille_baggy"
 texture_personnalisee = ExtResource("sprite_ile_cabaji")
@@ -254,7 +273,7 @@ degats_attaque = 11
 portee_attaque = 1
 pm_max = 4
 mob_id = 3
-quetes_a_progresser = Array[String](["c2_patrouille", "c2_chouchou", "orange_baggy"])
+quetes_a_progresser = Array[String](["c2_chouchou", "orange_baggy"])
 niveau_personnalise = 9
 groupe = "patrouille_baggy"
 texture_personnalisee = ExtResource("sprite_ile_mohji")
@@ -267,7 +286,7 @@ degats_attaque = 13
 portee_attaque = 2
 pm_max = 3
 mob_id = 1
-quetes_a_progresser = Array[String](["c2_patrouille", "c2_chouchou", "orange_baggy"])
+quetes_a_progresser = Array[String](["c2_chouchou", "orange_baggy"])
 niveau_personnalise = 10
 groupe = "patrouille_baggy"
 texture_personnalisee = ExtResource("sprite_ile_richie")
@@ -300,7 +319,7 @@ texture_personnalisee = ExtResource("sprite_ile_crabe_cotier")
 
 [node name="ColinDuChapiteau" parent="." instance=ExtResource("DonneurQuetes")]
 position = Vector2(5664, 7776)
-chain_quetes = Array[String](["c2_zone_libre", "c2_patrouille"])
+chain_quetes = Array[String](["c2_zone_libre"])
 nom_affiche = "Colin, le guetteur"
 paroles = "Je surveille la route du chapiteau et j'attends des nouvelles de la ville."
 apparence = "mink_lynx"

@@ -230,15 +230,24 @@ func _message_navire(texte: String) -> void:
 
 func _ouvrir_cabine() -> void:
 	_etiquette(_contenu, "Journal de bord")
-	var entrees := PackedStringArray(["Corbin m’a confié la Lanterne à Fushia. J’ai désormais un pont et un fanal où revenir entre deux escales."])
-	for id in QuestManager.quetes_terminees:
-		if QuestManager.quetes.has(id):
-			entrees.append("✓  " + str(QuestManager.quetes[id]["titre"]))
 	var journal := RichTextLabel.new()
 	journal.custom_minimum_size.y = 265
 	journal.add_theme_font_size_override("normal_font_size", 19)
-	journal.text = "\n\n".join(entrees)
 	_contenu.add_child(journal)
+	journal.add_text("Corbin m’a confié la Lanterne à Fushia. J’ai désormais un pont et un fanal où revenir entre deux escales.")
+	for histoire: bool in [true, false]:
+		var groupe := QuestManager.quetes_terminees.keys().filter(func(id: String) -> bool:
+			return QuestManager.quetes.has(id) and QuestManager.est_quete_histoire(id) == histoire)
+		if groupe.is_empty():
+			continue
+		journal.add_text("\n\n")
+		journal.push_bold()
+		journal.push_color(QuestManager.couleur_quete(groupe[0], true))
+		journal.add_text(QuestManager.LIBELLE_HISTOIRE if histoire else QuestManager.LIBELLE_SECONDAIRE)
+		journal.pop()
+		journal.pop()
+		for id: String in groupe:
+			journal.add_text("\n✓  " + str(QuestManager.quetes[id]["titre"]))
 	var actions := HBoxContainer.new()
 	_contenu.add_child(actions)
 	_etiquette(actions, "Trophée exposé")

@@ -682,7 +682,33 @@ size_flags_vertical = 3
 [node name="ListeQuetes" type="VBoxContainer" parent="Fenetre/Corps/ContenuQuetes/DefilementQuetes"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 24
+
+[node name="Histoire" type="VBoxContainer" parent="Fenetre/Corps/ContenuQuetes/DefilementQuetes/ListeQuetes"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Titre" type="Label" parent="Fenetre/Corps/ContenuQuetes/DefilementQuetes/ListeQuetes/Histoire"]
+layout_mode = 2
+theme_type_variation = "Ribbon"
+theme_override_font_sizes/font_size = 22
+
+[node name="Fiches" type="VBoxContainer" parent="Fenetre/Corps/ContenuQuetes/DefilementQuetes/ListeQuetes/Histoire"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Secondaires" type="VBoxContainer" parent="Fenetre/Corps/ContenuQuetes/DefilementQuetes/ListeQuetes"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Titre" type="Label" parent="Fenetre/Corps/ContenuQuetes/DefilementQuetes/ListeQuetes/Secondaires"]
+layout_mode = 2
+theme_type_variation = "Ribbon"
+theme_override_font_sizes/font_size = 22
+
+[node name="Fiches" type="VBoxContainer" parent="Fenetre/Corps/ContenuQuetes/DefilementQuetes/ListeQuetes/Secondaires"]
+layout_mode = 2
+theme_override_constants/separation = 10
 
 [node name="Aucune" type="Label" parent="Fenetre/Corps/ContenuQuetes"]
 theme_override_styles/normal = ExtResource("14_fiche")

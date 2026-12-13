@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_orange.tscn" id="FerryOrange"]
 [ext_resource type="Script" path="res://scripts/pnj.gd" id="PNJ"]
 [ext_resource type="Script" path="res://scripts/world/point_fushia.gd" id="Recolte"]
+[ext_resource type="Script" path="res://scripts/world/rencontre_cales.gd" id="RencontreCales"]
 [ext_resource type="Texture2D" path="res://assets/world/kit_cartes/nature/fleurs_medicinales.png" id="Fleurs"]
 [ext_resource type="Texture2D" path="res://assets/world/syrup_village/caveau.png" id="Caveau"]
 [ext_resource type="Texture2D" path="res://assets/world/syrup_village/panneau.png" id="Panneau"]
@@ -61,6 +62,27 @@ Vector2(6010.513, 4461.282): "Source de la lisière",
 Vector2(5782.885, 5545.064): "Baie des Crêtes",
 Vector2(4913.141, 6312.885): "Chantier de Merry"
 })
+
+[node name="RencontreLoupsCretes" type="Node2D" parent="."]
+position = Vector2(5782.885, 5545.064)
+script = ExtResource("RencontreCales")
+mob_id = 5
+groupe = "meute_cretes"
+quetes = Array[String](["syrup_loups"])
+nombre = 3
+pv_max = 60
+degats = 8
+etiquette = "Crêtes de la Baie"
+
+[node name="Etiquette" type="Label" parent="RencontreLoupsCretes"]
+position = Vector2(-90, -124)
+size = Vector2(180, 28)
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.95, 0.75, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_constants/outline_size = 7
+text = "Crêtes de la Baie"
+horizontal_alignment = 1
 
 [node name="DepuisOrangeTown" type="Marker2D" parent="Arrivees"]
 position = Vector2(5045.641, 6615.256)
@@ -396,7 +418,7 @@ position = Vector2(4254.038, 6156.603)
 script = ExtResource("Recolte")
 titre = "Longue-vue du cap"
 description = "Dans le verre de Kaya, la côte ouest tourne lentement : des silhouettes creusent le sable de la plage basse, et rien de ce qu'elles exhume ne retourne au village."
-quete = "trm_c3_kaya"
+quete = "trm_c3_kuro"
 objet = ""
 quantite = 1
 retour_secondes = 0.0
@@ -423,7 +445,7 @@ position = Vector2(4840.096, 4551.314)
 script = ExtResource("Recolte")
 titre = "Longue-vue des crêtes"
 description = "Vue sur l'est : trois tentes grises sur la lisière, des cartes étendues comme du linge. Un homme au nez d'aiguille vérifie des coordonnées sur un grand livre plat."
-quete = "trm_c3_kaya"
+quete = "trm_c3_kuro"
 objet = ""
 quantite = 1
 retour_secondes = 0.0
@@ -450,7 +472,7 @@ position = Vector2(4352.564, 6003.718)
 script = ExtResource("Recolte")
 titre = "Longue-vue du verger"
 description = "Le sud ouest cette fois : un canot repart sans feu, sans fanal, sans bruit. Sur sa poupe, une lanterne barrée d'une diagonale. La marque de la Vigie."
-quete = "trm_c3_kaya"
+quete = "trm_c3_kuro"
 objet = ""
 quantite = 1
 retour_secondes = 0.0
@@ -477,7 +499,7 @@ position = Vector2(5944.263, 4187.788)
 script = ExtResource("Recolte")
 titre = "Cache de la lisière est"
 description = "Sous une toile goudronnée : des planches à croix, des listes de coordonnées, des rubans gris. L'encre est fraîche. Le Tailleur travaille près d'ici."
-quete = "trm_c3_atelier"
+quete = "c3_caches"
 objet = ""
 quantite = 1
 retour_secondes = 0.0
@@ -504,7 +526,7 @@ position = Vector2(6051.282, 4576.795)
 script = ExtResource("Recolte")
 titre = "Cache de la source"
 description = "Une fausse croix au trésor, plantée à côté d'un carnet de comptes : chaque croix vendue est soldée, chaque chasseur égaré est noté. « Effacer avant retour. »"
-quete = "trm_c3_atelier"
+quete = "c3_caches"
 objet = ""
 quantite = 1
 retour_secondes = 0.0
@@ -531,7 +553,7 @@ position = Vector2(4333.878, 5954.455)
 script = ExtResource("Recolte")
 titre = "Cache du vieux moulin"
 description = "Dans la farine du moulin abandonné, des paquets d'éclats de verre taillés : de faux Éclats, douze fois la même coupe, douze fois le même mensonge."
-quete = "trm_c3_atelier"
+quete = "c3_caches"
 objet = ""
 quantite = 1
 retour_secondes = 0.0
@@ -654,7 +676,7 @@ apparence = "humaine_loguetown"
 
 [node name="BasileDesCretes" parent="." instance=ExtResource("DonneurQuetes")]
 position = Vector2(4768, 6624)
-chain_quetes = Array[String](["c3_veillee", "syrup_loups", "trm_c3_kaya", "trm_c3_atelier"])
+chain_quetes = Array[String](["syrup_loups"])
 nom_affiche = "Basile, le veilleur"
 paroles = "Depuis les crêtes, on voit les caches et les allées et venues autour du manoir."
 apparence = "humain_pirate"

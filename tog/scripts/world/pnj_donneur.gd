@@ -16,7 +16,10 @@ func _ready() -> void:
 	_actualiser_marqueur()
 
 func _actualiser_marqueur() -> void:
-	var a_rendre := not quete_a_valider().is_empty()
-	marqueur.visible = a_rendre or not quest_suivante().is_empty()
+	var id := quete_a_valider()
+	var a_rendre := not id.is_empty()
+	if not a_rendre:
+		id = quest_suivante()
+	marqueur.visible = not id.is_empty()
 	marqueur.text = "?" if a_rendre else "!"
-	marqueur.add_theme_color_override("font_color", Color("#a9df88") if a_rendre else Color("#ffda7c"))
+	marqueur.add_theme_color_override("font_color", QuestManager.couleur_quete(id))

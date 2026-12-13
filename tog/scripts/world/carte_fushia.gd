@@ -10,11 +10,11 @@ const CATEGORIES := {
 	"butin": {"libelle": "Butin", "symbole": "×", "couleur": Color("#d6a9fa"), "rayon": 5.5},
 	"voyages": {"libelle": "Passages", "symbole": "›", "couleur": Color("#8ddce3"), "rayon": 5.5},
 	"marchands": {"libelle": "Marchands", "symbole": "B", "couleur": Color("#76deb2"), "rayon": 6.0},
-	"quetes": {"libelle": "Quêtes", "symbole": "!", "couleur": Color("#ffda74"), "rayon": 6.0},
-	"validation": {"libelle": "À valider", "symbole": "✓", "couleur": Color("#8ce99a"), "rayon": 6.0},
-	"objectif": {"libelle": "Objectifs de quête", "symbole": "◎", "couleur": Color("#ffa94d"), "rayon": 6.5},
+	"secondaires": {"libelle": "Secondaires", "symbole": "!", "couleur": QuestManager.COULEUR_SECONDAIRE, "rayon": 6.0},
+	"histoire": {"libelle": "Histoire", "symbole": "!", "couleur": QuestManager.COULEUR_HISTOIRE, "rayon": 6.0},
 }
-const ORDRE_LEGENDE := ["objectif", "validation", "quetes", "marchands", "pnj", "ennemis", "voyages", "ressources", "butin", "joueurs"]
+const ORDRE_LEGENDE := ["histoire", "secondaires", "marchands", "pnj", "ennemis", "voyages", "ressources", "butin", "joueurs"]
+const SYMBOLES_QUETES := {"quetes": "!", "validation": "✓", "objectif": "◎"}
 const CONTOUR := Color("#231b18")
 const INTERVALLE_ACTUALISATION := 0.12
 const SCRIPT_CARTE_AGRANDIE := preload("res://scripts/world/carte_agrandie.gd")
@@ -130,6 +130,10 @@ func _actualiser_marqueurs() -> void:
 				continue
 			var fiche: Dictionary = entite.repere_minicarte()
 			var categorie := str(fiche.get("categorie", ""))
+			var symbole := ""
+			if fiche.has("quete"):
+				symbole = SYMBOLES_QUETES[categorie]
+				categorie = "histoire" if QuestManager.est_quete_histoire(fiche["quete"]) else "secondaires"
 			if not par_categorie.has(categorie) or _categories_masquees.has(categorie):
 				continue
 			if categorie == "joueurs" and fiche.get("groupe", false):
@@ -140,6 +144,7 @@ func _actualiser_marqueurs() -> void:
 				"position": entite.global_position,
 				"categorie": categorie,
 				"texte": texte,
+				"symbole": symbole if not symbole.is_empty() else style["symbole"],
 			})
 	_marqueurs.clear()
 	for position in reperes:
@@ -169,7 +174,7 @@ func _dessiner_marqueurs() -> void:
 		_calque.draw_circle(point, rayon + 1.0, CONTOUR, true, -1.0, true)
 		_calque.draw_circle(point, rayon, couleur, true, -1.0, true)
 		if rayon >= 5.0:
-			var symbole: String = style["symbole"]
+			var symbole: String = marqueur["symbole"]
 			var taille := 11
 			var avance := _font.get_string_size(symbole, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
 			var ligne := _font.get_ascent(taille) - _font.get_height(taille) / 2.0

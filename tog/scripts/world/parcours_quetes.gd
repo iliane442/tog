@@ -127,12 +127,6 @@ const DEFINITIONS := {
 			{"action": "livraison", "scene": "orange_town", "texte": "Remettre trois rations aux familles d'Orange Town", "nombre": 1, "objet": "14", "quantite": 3},
 		],
 	},
-	"c2_patrouille": {
-		"lieu": "orange_town",
-		"etapes": [
-			{"action": "combat", "scene": "orange_town", "texte": "Vaincre les trois gardiens du chapiteau", "nombre": 3},
-		],
-	},
 	"orange_oranges": {
 		"lieu": "orange_town",
 		"etapes": [
@@ -142,13 +136,13 @@ const DEFINITIONS := {
 	"orange_rats": {
 		"lieu": "orange_town",
 		"etapes": [
-			{"action": "defi", "scene": "orange_town", "texte": "Chasser quatre nuisibles de la boutique", "nombre": 4, "ennemi": "Nuisible de la boutique", "mob": 18},
+			{"action": "combat", "scene": "orange_town", "texte": "Cliquer sur la boutique de Chouchou pour affronter les quatre rats en un seul combat", "nombre": 4, "ennemi": "Rat des cales", "mob": 25},
 		],
 	},
 	"trm_c3_kuro": {
 		"lieu": "syrup_village",
 		"etapes": [
-			{"action": "lecture", "scene": "syrup_village", "texte": "Observer les trois positions autour du village", "nombre": 3},
+			{"action": "lecture", "scene": "syrup_village", "texte": "Observer les hommes de Kuro depuis les trois longues-vues de Kaya", "nombre": 3},
 			{"action": "combat", "scene": "donjon_manoir_kaya", "texte": "Vaincre Kuro dans le manoir de Kaya", "nombre": 1},
 		],
 	},
@@ -168,12 +162,6 @@ const DEFINITIONS := {
 		"lieu": "syrup_village", "prerequis": "trm_c3_kuro",
 		"etapes": [
 			{"action": "dialogue", "scene": "syrup_village", "texte": "Parler à Kaya de l'argent des écoles", "nombre": 1},
-		],
-	},
-	"c3_veillee": {
-		"lieu": "syrup_village",
-		"etapes": [
-			{"action": "lecture", "scene": "syrup_village", "texte": "Observer trois positions depuis les crêtes", "nombre": 3},
 		],
 	},
 	"c3_caches": {
@@ -197,32 +185,20 @@ const DEFINITIONS := {
 	"syrup_loups": {
 		"lieu": "syrup_village",
 		"etapes": [
-			{"action": "defi", "scene": "syrup_village", "texte": "Repousser trois loups sur les crêtes", "nombre": 3, "ennemi": "Loup des crêtes", "mob": 5},
+			{"action": "combat", "scene": "syrup_village", "texte": "Cliquer sur les crêtes de la Baie pour affronter les trois loups en un seul combat", "nombre": 3, "ennemi": "Loup marin", "mob": 5},
 		],
 	},
 	"trm_c4_krieg": {
 		"lieu": "baratie",
 		"etapes": [
-			{"action": "combat", "scene": "baratie", "texte": "Défendre les pontons en gagnant quatre combats contre ses hommes", "nombre": 4},
+			{"action": "combat", "scene": "baratie", "texte": "Vaincre les trois hommes de Krieg sur les pontons", "nombre": 3},
 			{"action": "defi", "scene": "baratie", "texte": "Vaincre Don Krieg sur le ponton", "nombre": 1, "ennemi": "Don Krieg", "mob": 11},
 		],
 	},
 	"c4_zeff": {
 		"lieu": "baratie",
 		"etapes": [
-			{"action": "lecture", "scene": "baratie", "texte": "Écouter Johnny et Yosaku à la table de Zeff", "nombre": 2},
-		],
-	},
-	"c4_rumeur": {
-		"lieu": "baratie",
-		"etapes": [
-			{"action": "lecture", "scene": "baratie", "texte": "Recueillir deux témoignages sur le retour de Krieg", "nombre": 2},
-		],
-	},
-	"c4_pontons": {
-		"lieu": "baratie",
-		"etapes": [
-			{"action": "combat", "scene": "baratie", "texte": "Vaincre quatre hommes de Krieg sur les pontons", "nombre": 4},
+			{"action": "lecture", "scene": "baratie", "texte": "Recueillir deux témoignages auprès de Zeff, Johnny ou Yosaku", "nombre": 2},
 		],
 	},
 	"baratie_poissons": {
@@ -240,7 +216,7 @@ const DEFINITIONS := {
 	"baratie_galopins": {
 		"lieu": "baratie",
 		"etapes": [
-			{"action": "combat", "scene": "baratie", "texte": "Repousser trois pillards du port", "nombre": 3},
+			{"action": "defi", "scene": "baratie", "texte": "Repousser trois pillards du port", "nombre": 3, "ennemi": "Pillard du port", "mob": 2},
 		],
 	},
 	"c5_nezumi": {
@@ -283,16 +259,10 @@ const DEFINITIONS := {
 			{"action": "recolte", "scene": "coco_village", "texte": "Récolter six paniers au jardin", "nombre": 6},
 		],
 	},
-	"coco_patrouille": {
-		"lieu": "coco_village",
-		"etapes": [
-			{"action": "combat", "scene": "coco_village", "texte": "Vaincre quatre hommes-poissons", "nombre": 4},
-		],
-	},
 	"coco_requins": {
 		"lieu": "coco_village",
 		"etapes": [
-			{"action": "defi", "scene": "coco_village", "texte": "Repousser deux prédateurs le long de la côte", "nombre": 2, "ennemi": "Prédateur de la côte", "mob": 5},
+			{"action": "combat", "scene": "coco_village", "texte": "Cliquer sur le quai de Cocoyashi pour affronter les deux prédateurs en un seul combat", "nombre": 2, "ennemi": "Loup marin", "mob": 5},
 		],
 	},
 	"c6_arrivee": {
@@ -304,7 +274,7 @@ const DEFINITIONS := {
 	"c6_passage_payer": {
 		"lieu": "loguetown",
 		"etapes": [
-			{"action": "paiement", "scene": "loguetown", "texte": "Payer 500 Berry au guichet des Départs", "nombre": 1, "cout": 500},
+			{"action": "paiement", "scene": "loguetown", "texte": "Payer 500 Berry au guichet des Départs", "nombre": 1, "cout": 500, "cibles": ["GuichetDesDeparts"]},
 		],
 	},
 	"c6_passage_forcer": {
@@ -325,12 +295,6 @@ const DEFINITIONS := {
 		"etapes": [
 			{"action": "lecture", "scene": "loguetown", "texte": "Récupérer les trois bordereaux de paiement", "nombre": 3},
 			{"action": "combat", "scene": "loguetown", "texte": "Vaincre l'agent Mistral", "nombre": 1},
-		],
-	},
-	"c6_smoker": {
-		"lieu": "loguetown",
-		"etapes": [
-			{"action": "defi", "scene": "loguetown", "texte": "Remporter le duel contre Smoker", "nombre": 1, "ennemi": "Smoker", "mob": 4},
 		],
 	},
 	"c6_depart": {
@@ -393,29 +357,29 @@ const DEFINITIONS := {
 	"logue_rats": {
 		"lieu": "loguetown",
 		"etapes": [
-			{"action": "defi", "scene": "loguetown", "texte": "Chasser six nuisibles des égouts", "nombre": 6, "ennemi": "Nuisible des égouts", "mob": 18},
+			{"action": "combat", "scene": "loguetown", "texte": "Cliquer sur les égouts de la Cour des Citernes pour affronter les six rats en un seul combat", "nombre": 6, "ennemi": "Rat des cales", "mob": 25},
 		],
 	},
 	"trm_c6_releve": {
-		"titre": "Relevés du désert", "lieu": "alabasta",
+		"titre": "Relevés du désert", "lieu": "alabasta", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "alabasta", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
 	"trm_c6_pillards": {
-		"titre": "Les pillards de Baroque Works", "lieu": "alabasta",
+		"titre": "Les pillards de Baroque Works", "lieu": "alabasta", "categorie": "histoire",
 		"etapes": [
 			{"action": "combat", "scene": "alabasta", "texte": "Vaincre les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
 	"trm_c6_gds": {
-		"titre": "Défier Crocodile", "lieu": "alabasta",
+		"titre": "Défier Crocodile", "lieu": "alabasta", "categorie": "histoire",
 		"etapes": [
 			{"action": "combat", "scene": "alabasta", "texte": "Vaincre Crocodile (Mr. 0)", "nombre": 1},
 		],
 	},
 	"trm_c6_inscription": {
-		"titre": "L'inscription d'Alubarna", "lieu": "alabasta",
+		"titre": "L'inscription d'Alubarna", "lieu": "alabasta", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "alabasta", "texte": "Interagir avec L'inscription d'Alubarna", "nombre": 1},
 		],
@@ -432,12 +396,6 @@ const DEFINITIONS := {
 			{"action": "recolte", "scene": "alabasta", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
-	"trm_c4_baratie": {
-		"titre": "La table du patron", "lieu": "baratie",
-		"etapes": [
-			{"action": "lecture", "scene": "baratie", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
-		],
-	},
 	"baratie_epices": {
 		"titre": "Les épices du Baratie", "lieu": "baratie",
 		"etapes": [
@@ -451,43 +409,43 @@ const DEFINITIONS := {
 		],
 	},
 	"trm_c4_bouteille": {
-		"titre": "La bouteille de Bellemère", "lieu": "coco_village",
+		"titre": "La bouteille de Bellemère", "lieu": "coco_village", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "coco_village", "texte": "Interagir avec La bouteille de Bellemère", "nombre": 1},
 		],
 	},
 	"trm_c4_sel": {
-		"titre": "La part du sel", "lieu": "coco_village",
+		"titre": "La part du sel", "lieu": "coco_village", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "coco_village", "texte": "Interagir avec La part du sel", "nombre": 1},
 		],
 	},
 	"trm_c4_compteuse": {
-		"titre": "La Compteuse", "lieu": "coco_village",
+		"titre": "La Compteuse", "lieu": "coco_village", "categorie": "histoire",
 		"etapes": [
 			{"action": "combat", "scene": "coco_village", "texte": "Vaincre Pélagie, la Compteuse", "nombre": 1},
 		],
 	},
 	"trm_drum_retour": {
-		"titre": "Retour à Drum", "lieu": "drum",
+		"titre": "Retour à Drum", "lieu": "drum", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "drum", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
 	"trm_drum_ours": {
-		"titre": "La piste des Lapahns", "lieu": "drum",
+		"titre": "La piste des Lapahns", "lieu": "drum", "categorie": "histoire",
 		"etapes": [
 			{"action": "combat", "scene": "drum", "texte": "Vaincre les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
 	"trm_drum_wapol": {
-		"titre": "Le retour de Wapol", "lieu": "drum",
+		"titre": "Le retour de Wapol", "lieu": "drum", "categorie": "histoire",
 		"etapes": [
 			{"action": "combat", "scene": "drum", "texte": "Vaincre Wapol", "nombre": 1},
 		],
 	},
 	"trm_drum_pavillon": {
-		"titre": "Le pavillon du docteur", "lieu": "drum",
+		"titre": "Le pavillon du docteur", "lieu": "drum", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "drum", "texte": "Interagir avec Le pavillon du docteur", "nombre": 1},
 		],
@@ -517,31 +475,31 @@ const DEFINITIONS := {
 		],
 	},
 	"trm_lg_duel": {
-		"titre": "Sur la piste du duel", "lieu": "little_garden",
+		"titre": "Sur la piste du duel", "lieu": "little_garden", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "little_garden", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
 	"trm_lg_ramasseurs": {
-		"titre": "Les ramasseurs de Baroque Works", "lieu": "little_garden",
+		"titre": "Les ramasseurs de Baroque Works", "lieu": "little_garden", "categorie": "histoire",
 		"etapes": [
 			{"action": "combat", "scene": "little_garden", "texte": "Vaincre les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
 	"trm_lg_depot": {
-		"titre": "Le dépôt des ramasseurs", "lieu": "little_garden",
+		"titre": "Le dépôt des ramasseurs", "lieu": "little_garden", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "little_garden", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
 	"trm_lg_gardien": {
-		"titre": "Défier Mr. 3", "lieu": "little_garden",
+		"titre": "Défier Mr. 3", "lieu": "little_garden", "categorie": "histoire",
 		"etapes": [
 			{"action": "combat", "scene": "little_garden", "texte": "Vaincre Mr. 3", "nombre": 1},
 		],
 	},
 	"trm_lg_toast": {
-		"titre": "Le toast des géants", "lieu": "little_garden",
+		"titre": "Le toast des géants", "lieu": "little_garden", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "little_garden", "texte": "Interagir avec Le toast des géants", "nombre": 1},
 		],
@@ -559,21 +517,9 @@ const DEFINITIONS := {
 		],
 	},
 	"trm_c5b_registre": {
-		"titre": "Le registre du Départ", "lieu": "loguetown",
+		"titre": "Le registre du Départ", "lieu": "loguetown", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "loguetown", "texte": "Interagir avec les 2 cibles signalées sur la carte", "nombre": 2},
-		],
-	},
-	"trm_c5b_comptoir": {
-		"titre": "Les lots du comptoir", "lieu": "loguetown",
-		"etapes": [
-			{"action": "lecture", "scene": "loguetown", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
-		],
-	},
-	"trm_c5b_visa": {
-		"titre": "Le guichet des Départs", "lieu": "loguetown",
-		"etapes": [
-			{"action": "lecture", "scene": "loguetown", "texte": "Interagir avec Le guichet des Départs", "nombre": 1},
 		],
 	},
 	"logue_panneaux": {
@@ -586,12 +532,6 @@ const DEFINITIONS := {
 		"titre": "Les vivres de Loguetown", "lieu": "loguetown",
 		"etapes": [
 			{"action": "recolte", "scene": "loguetown", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
-		],
-	},
-	"trm_c5b_fourgant": {
-		"titre": "L'agent du comptoir", "lieu": "loguetown",
-		"etapes": [
-			{"action": "combat", "scene": "loguetown", "texte": "Vaincre Agent Mistral", "nombre": 1},
 		],
 	},
 	"fushia_provisions_dadan": {
@@ -613,25 +553,25 @@ const DEFINITIONS := {
 		],
 	},
 	"trm_c6_courant": {
-		"titre": "Les marques du courant", "lieu": "reverse_mountain",
+		"titre": "Les marques du courant", "lieu": "reverse_mountain", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "reverse_mountain", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
 	"trm_c6_remorqueurs": {
-		"titre": "Les remorqueurs de la Vigie", "lieu": "reverse_mountain",
+		"titre": "Les remorqueurs de la Vigie", "lieu": "reverse_mountain", "categorie": "histoire",
 		"etapes": [
 			{"action": "combat", "scene": "reverse_mountain", "texte": "Vaincre les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
 	"trm_c6_pilote": {
-		"titre": "Le pilote du chenal", "lieu": "reverse_mountain",
+		"titre": "Le pilote du chenal", "lieu": "reverse_mountain", "categorie": "histoire",
 		"etapes": [
 			{"action": "combat", "scene": "reverse_mountain", "texte": "Vaincre Pilote de la Vigie", "nombre": 1},
 		],
 	},
 	"trm_c6_logpose": {
-		"titre": "Le cap du Log Pose", "lieu": "reverse_mountain",
+		"titre": "Le cap du Log Pose", "lieu": "reverse_mountain", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "reverse_mountain", "texte": "Interagir avec Le cap du Log Pose", "nombre": 1},
 		],
@@ -660,44 +600,32 @@ const DEFINITIONS := {
 			{"action": "lecture", "scene": "syrup_village", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
-	"trm_c3_kaya": {
-		"titre": "Les longues-vues de Kaya", "lieu": "syrup_village",
-		"etapes": [
-			{"action": "lecture", "scene": "syrup_village", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
-		],
-	},
-	"trm_c3_atelier": {
-		"titre": "Les trois caches", "lieu": "syrup_village",
-		"etapes": [
-			{"action": "lecture", "scene": "syrup_village", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
-		],
-	},
 	"trm_c3_argent": {
-		"titre": "Le caveau du vieux Kaya", "lieu": "syrup_village",
+		"titre": "Le caveau du vieux Kaya", "lieu": "syrup_village", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "syrup_village", "texte": "Interagir avec Le caveau du vieux Kaya", "nombre": 1},
 		],
 	},
 	"trm_wp_fete": {
-		"titre": "La fête des chasseurs", "lieu": "whisky_peak",
+		"titre": "La fête des chasseurs", "lieu": "whisky_peak", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "whisky_peak", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
 	"trm_wp_disparus": {
-		"titre": "Les disparus du comptoir", "lieu": "whisky_peak",
+		"titre": "Les disparus du comptoir", "lieu": "whisky_peak", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "whisky_peak", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
 	"trm_wp_vermouth": {
-		"titre": "Le chasseur explosif", "lieu": "whisky_peak",
+		"titre": "Le chasseur explosif", "lieu": "whisky_peak", "categorie": "histoire",
 		"etapes": [
 			{"action": "combat", "scene": "whisky_peak", "texte": "Vaincre Mr. 5", "nombre": 1},
 		],
 	},
 	"trm_wp_toast": {
-		"titre": "Le toast du départ", "lieu": "whisky_peak",
+		"titre": "Le toast du départ", "lieu": "whisky_peak", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "whisky_peak", "texte": "Interagir avec Le toast du départ", "nombre": 1},
 		],
@@ -721,25 +649,25 @@ const DEFINITIONS := {
 		],
 	},
 	"trm_c7_deblais": {
-		"titre": "Dégager les sentiers de Zou", "lieu": "zou",
+		"titre": "Dégager les sentiers de Zou", "lieu": "zou", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "zou", "texte": "Interagir avec les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
 	"trm_c7_traqueurs": {
-		"titre": "Les traqueurs des Cent Bêtes", "lieu": "zou",
+		"titre": "Les traqueurs des Cent Bêtes", "lieu": "zou", "categorie": "histoire",
 		"etapes": [
 			{"action": "combat", "scene": "zou", "texte": "Vaincre les 3 cibles signalées sur la carte", "nombre": 3},
 		],
 	},
 	"trm_c7_margol": {
-		"titre": "Défier Sheepshead", "lieu": "zou",
+		"titre": "Défier Sheepshead", "lieu": "zou", "categorie": "histoire",
 		"etapes": [
 			{"action": "combat", "scene": "zou", "texte": "Vaincre Sheepshead", "nombre": 1},
 		],
 	},
 	"trm_c7_pierre": {
-		"titre": "La pierre rouge", "lieu": "zou",
+		"titre": "La pierre rouge", "lieu": "zou", "categorie": "histoire",
 		"etapes": [
 			{"action": "lecture", "scene": "zou", "texte": "Interagir avec La pierre rouge", "nombre": 1},
 		],

@@ -32,6 +32,7 @@ const THEME_COMBAT := preload("res://themes/theme_combat.tres")
 @onready var bouton_fuir: Button = $PupitreCombat/Colonnes/Commandes/Colonne/Fuir
 @onready var label_berry: Label = $BerryPanel/BerryRow/Berry
 @onready var label_action: Label = $BarreDeSorts/Colonne/Entete/Action
+@onready var titre_suivi_quete: Label = $QuestPanel/Marges/Colonne/QuestTitle
 @onready var label_quete: Label = $QuestPanel/Marges/Colonne/QuestName
 @onready var label_progression_quete: Label = $QuestPanel/Marges/Colonne/QuestProgress
 @onready var panneau_quete: PanelContainer = $QuestPanel
@@ -173,6 +174,9 @@ func maj() -> void:
 func maj_quete(_quest_id: String = "") -> void:
 	var ids_actifs: Array = QuestManager.quetes_actives.keys()
 	if ids_actifs.is_empty():
+		titre_suivi_quete.text = "QUÊTE EN COURS"
+		titre_suivi_quete.remove_theme_color_override("font_color")
+		label_quete.remove_theme_color_override("font_color")
 		label_quete.text = "Aucune quête en cours"
 		label_progression_quete.text = "Ouvre le carnet pour consulter tes quêtes."
 		return
@@ -180,6 +184,9 @@ func maj_quete(_quest_id: String = "") -> void:
 	var quete: Dictionary = QuestManager.quetes.get(id_quete, {})
 	var nb_etapes: int = QuestManager.nombre_etapes(id_quete)
 	var etape: int = QuestManager.etape_actuelle(id_quete)
+	titre_suivi_quete.text = "QUÊTE D’HISTOIRE" if QuestManager.est_quete_histoire(id_quete) else "QUÊTE SECONDAIRE"
+	titre_suivi_quete.add_theme_color_override("font_color", QuestManager.couleur_quete(id_quete))
+	label_quete.add_theme_color_override("font_color", QuestManager.couleur_quete(id_quete, true))
 	label_quete.text = str(quete.get("titre", "Quête"))
 	if QuestManager.est_prete(id_quete):
 		label_progression_quete.text = "Prête à être validée ! - %s" % str(quete.get("description", ""))

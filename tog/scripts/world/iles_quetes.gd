@@ -27,7 +27,6 @@ const ILE_PAR_QUETE := {
 	"c2_zone_libre": "Orange Town",
 	"c2_chouchou": "Orange Town",
 	"c2_resistance": "Orange Town",
-	"c2_patrouille": "Orange Town",
 	"orange_oranges": "Orange Town",
 	"orange_rats": "Orange Town",
 	# Chapitre 3 — Village de Sirop
@@ -35,7 +34,6 @@ const ILE_PAR_QUETE := {
 	"c3_bibliotheque": "Village de Sirop",
 	"c3_poneglyphe": "Village de Sirop",
 	"c3_ecoles": "Village de Sirop",
-	"c3_veillee": "Village de Sirop",
 	"c3_caches": "Village de Sirop",
 	"syrup_herbes": "Village de Sirop",
 	"syrup_guet": "Village de Sirop",
@@ -43,8 +41,6 @@ const ILE_PAR_QUETE := {
 	# Chapitre 4 — Baratie
 	"trm_c4_krieg": "Baratie",
 	"c4_zeff": "Baratie",
-	"c4_rumeur": "Baratie",
-	"c4_pontons": "Baratie",
 	"baratie_poissons": "Baratie",
 	"baratie_moules": "Baratie",
 	"baratie_galopins": "Baratie",
@@ -55,7 +51,6 @@ const ILE_PAR_QUETE := {
 	"c5_loyaute": "Village Coco",
 	"c5_jardin": "Village Coco",
 	"coco_mandarines": "Village Coco",
-	"coco_patrouille": "Village Coco",
 	"coco_requins": "Village Coco",
 	# Chapitre 6 — Loguetown
 	"c6_arrivee": "Loguetown",
@@ -63,7 +58,6 @@ const ILE_PAR_QUETE := {
 	"c6_passage_forcer": "Loguetown",
 	"c6_echafaud": "Loguetown",
 	"c6_mistral": "Loguetown",
-	"c6_smoker": "Loguetown",
 	"c6_depart": "Loguetown",
 	"c6_reconstruction": "Loguetown",
 	"c6_tashigi": "Loguetown",

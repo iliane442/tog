@@ -37,6 +37,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/iles/poule_du_quai.png" id="sprite_ile_poule_du_quai"]
 
 [ext_resource type="PackedScene" path="res://scenes/pnj_marchand.tscn" id="MarchandPnj"]
+[ext_resource type="Script" path="res://scripts/world/rencontre_cales.gd" id="RencontreCales"]
 [sub_resource type="CircleShape2D" id="RayonDialogue"]
 radius = 47.0
 
@@ -167,6 +168,24 @@ Vector2(3540, 2048): "Halles du Bassin",
 Vector2(3200, 3104): "Bassin des Entrepôts",
 Vector2(3744, 736): "Quartier de la Marine"
 })
+
+[node name="RencontreRatsEgouts" type="Node2D" parent="."]
+position = Vector2(1760, -544)
+script = ExtResource("RencontreCales")
+groupe = "meute_egouts"
+quetes = Array[String](["logue_rats"])
+nombre = 6
+etiquette = "Égouts de la Cour des Citernes"
+
+[node name="Etiquette" type="Label" parent="RencontreRatsEgouts"]
+position = Vector2(-110, -124)
+size = Vector2(220, 28)
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.95, 0.75, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_constants/outline_size = 7
+text = "Égouts de la Cour des Citernes"
+horizontal_alignment = 1
 
 [node name="DepuisVillageCoco" type="Marker2D" parent="Arrivees"]
 position = Vector2(1472.0, 2112.0)
@@ -538,7 +557,7 @@ position = Vector2(2784, 1312)
 script = ExtResource("Recolte")
 titre = "Lot de l'entrepôt du Nord"
 description = "Sous une toile : des registres de quai rachetés à des héritiers pressés — trois liasses, un seul cachet : un fanal barré d'une diagonale. La Vigie paie en pièces d'or et fait disparaître les originaux."
-quete = "trm_c5b_comptoir"
+quete = "c6_mistral"
 objet = ""
 quantite = 1
 retour_secondes = 0.0
@@ -565,7 +584,7 @@ position = Vector2(1376, 1888)
 script = ExtResource("Recolte")
 titre = "Lot de l'arrière-boutique"
 description = "Derrière l'imprimerie grise, une presse encore chaude : les pages copiées sont parfaites — trop parfaites. Le copiste ne recopie pas : il réécrit, en adoucissant les sondages dangereux."
-quete = "trm_c5b_comptoir"
+quete = "c6_mistral"
 objet = ""
 quantite = 1
 retour_secondes = 0.0
@@ -592,7 +611,7 @@ position = Vector2(1056, 1376)
 script = ExtResource("Recolte")
 titre = "Lot de la ruelle des Enchères"
 description = "Au fond de la ruelle, des pages d'adieux empilées comme des contrats : chaque lot vendu porte la même référence, celle du bordereau de Shells Town. Le courtier de la Vigie se cache derrière une enseigne d'huissier."
-quete = "trm_c5b_comptoir"
+quete = "c6_mistral"
 objet = ""
 quantite = 1
 retour_secondes = 0.0
@@ -618,8 +637,9 @@ horizontal_alignment = 1
 position = Vector2(1440.0, 1600.0)
 script = ExtResource("Recolte")
 titre = "Le guichet des Départs"
-description = "Tashigi appose le sceau du port sur ton journal : « Autorisé à remonter le courant. » Elle ajoute à la main, un nom au registre des secours — le tien. La première page de ton journal de bord d'East Blue est complète : le courant qui remonte est ouvert."
-quete = "trm_c5b_visa"
+description = "Le bureau de la Marine délivre le visa pour Grand Line. Le tarif affiché est de 500 Berry."
+quete = "c6_passage_payer"
+action_quete = "paiement"
 objet = ""
 quantite = 1
 retour_secondes = 0.0
@@ -851,7 +871,7 @@ degats_attaque = 34
 portee_attaque = 2
 pm_max = 3
 mob_id = 0
-quetes_a_progresser = Array[String](["trm_c5b_fourgant", "c6_mistral"])
+quetes_a_progresser = Array[String](["c6_mistral"])
 niveau_personnalise = 28
 groupe = ""
 texture_personnalisee = ExtResource("sprite_ile_mistral")
@@ -885,21 +905,21 @@ texture_personnalisee = ExtResource("sprite_ile_poule_du_quai")
 
 [node name="LouDeLaCapitainerie" parent="." instance=ExtResource("DonneurQuetes")]
 position = Vector2(1632, 2272)
-chain_quetes = Array[String](["c6_arrivee", "c6_echafaud", "c6_depart", "trm_c5b_registre", "trm_c5b_visa", "logue_panneaux"])
+chain_quetes = Array[String](["c6_arrivee", "c6_echafaud", "c6_depart", "trm_c5b_registre", "logue_panneaux"])
 nom_affiche = "Lou, la capitainerie"
 paroles = "Je tiens le registre des navires. Je peux te renseigner sur le quai, les départs et les formalités."
 apparence = "humaine_pirate"
 
 [node name="DianeDeLaMarine" parent="." instance=ExtResource("DonneurQuetes")]
 position = Vector2(1568, 1824)
-chain_quetes = Array[String](["c6_smoker", "c6_tashigi", "c6_arene", "logue_filous", "logue_marins"])
+chain_quetes = Array[String](["c6_tashigi", "c6_arene", "logue_filous", "logue_marins"])
 nom_affiche = "Diane, la vigie"
 paroles = "La Marine surveille le quai et le quartier de l'arène. J'ai plusieurs affaires à régler dans les rues."
 apparence = "humaine_duelliste"
 
 [node name="NoraDesEntrepots" parent="." instance=ExtResource("DonneurQuetes")]
 position = Vector2(1952, 2272)
-chain_quetes = Array[String](["c6_reconstruction", "logue_bois", "logue_fer", "logue_rats", "trm_c5b_comptoir", "logue_vivres", "trm_c5b_fourgant"])
+chain_quetes = Array[String](["c6_reconstruction", "logue_bois", "logue_fer", "logue_rats", "logue_vivres"])
 nom_affiche = "Nora, l'intendante"
 paroles = "La ville doit refaire ses réserves et réparer ses bâtiments. Je m'occupe des livraisons et des entrepôts."
 apparence = "humaine_loguetown"

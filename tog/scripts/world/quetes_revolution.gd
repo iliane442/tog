@@ -3,14 +3,14 @@ extends RefCounted
 # Quêtes de l'Acte I — East Blue (voir ACTE1_EAST_BLUE.md)
 # Format : DEFINITIONS avec titre, description, type, objectif, recompenses.
 # Types : dialogue, combat, collecte, exploration, livraison, sabotage, boss, lecture, choix
-# Catégories : "histoire" (🔴), "annexe" (🟡), "zone" (🟢), "cachee" (🔒)
+# Catégories : "histoire" (🟢), "annexe" (🟡), "zone" (🟡), "cachee" (🟡)
 
 const DEFINITIONS := {
 	# ============================================================
 	# CHAPITRE 0 — FUSHIA
 	# ============================================================
 
-	# 🔴 Histoire
+	# 🟢 Histoire
 	"c0_corbin_promesse": {
 		"titre": "La promesse du veilleur",
 		"description": "Parle à Corbin au port de Fushia. Il offre sa goélette La Lanterne contre une promesse : revenir un jour lui conter des histoires sur le monde.",
@@ -54,7 +54,7 @@ const DEFINITIONS := {
 		"etapes": ["Observer les guetteurs au camp du nord", "Tuer 3 guetteurs", "Constater avec un PNJ que la Marine laisse faire"],
 	},
 
-	# 🟢 Zone
+	# 🟡 Zone
 	"fushia_bois": {
 		"titre": "Bois flotté",
 		"description": "Ramasse 5 morceaux de bois flotté sur les plages de Fushia.",
@@ -96,7 +96,7 @@ const DEFINITIONS := {
 	# CHAPITRE 1 — SHELLS TOWN
 	# ============================================================
 
-	# 🔴 Histoire
+	# 🟢 Histoire
 	"c1_ravitaillement": {
 		"titre": "Courses bloquées",
 		"description": "Va au commerce de Shells Town : la porte est verrouillée, Morgan bloque les étrangers. Des hommes de Morgan t'attaquent dans la rue.",
@@ -155,7 +155,7 @@ const DEFINITIONS := {
 		"etapes": ["Aller au chantier de la statue", "Saboter 3 fondations", "Récupérer 4 caisses de fer", "Distribuer aux pauvres avec Lise"],
 	},
 
-	# 🟢 Zone
+	# 🟡 Zone
 	"shells_patrouille": {
 		"titre": "Guérilla urbaine",
 		"description": "Tuer 3 soldats de Morgan qui matraquent les étrangers (2 marins au nord, sergent à l'esplanade).",
@@ -188,7 +188,7 @@ const DEFINITIONS := {
 	# CHAPITRE 2 — ORANGE TOWN
 	# ============================================================
 
-	# 🔴 Histoire
+	# 🟢 Histoire
 	"orange_baggy": {
 		"titre": "Baggy abandonne",
 		"description": "Monte au chapiteau de Baggy (tue 3 hommes en chemin), vaincs-le. Fouille son butin : un message de Roger. Baggy s'enfuit, jure de repartir de zéro et abandonne son île.",
@@ -232,16 +232,7 @@ const DEFINITIONS := {
 		"etapes": ["Rencontrer Boodle à la taverne", "Collecter 3 sacs de nourriture", "Distribuer aux familles → réputation village +"],
 	},
 
-	# 🟢 Zone
-	"c2_patrouille": {
-		"titre": "Patrouille du chapiteau",
-		"description": "Tuer 3 hommes de Baggy gardant l'accès au chapiteau.",
-		"type": "combat",
-		"categorie": "zone",
-		"objectif": 3,
-		"recompense_xp": 240, "recompense_berry": 380,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-	},
+	# 🟡 Zone
 	"orange_oranges": {
 		"titre": "Les récoltes du verger",
 		"description": "Cueillir 6 oranges dans les vergers d'Orange Town.",
@@ -253,7 +244,7 @@ const DEFINITIONS := {
 	},
 	"orange_rats": {
 		"titre": "Rats de la boutique",
-		"description": "Tuer 4 rats dans la boutique de Chouchou.",
+		"description": "Clique sur la boutique de Chouchou pour affronter les 4 rats en même temps.",
 		"type": "combat",
 		"categorie": "zone",
 		"objectif": 4,
@@ -265,7 +256,7 @@ const DEFINITIONS := {
 	# CHAPITRE 3 — VILLAGE DE SIROP
 	# ============================================================
 
-	# 🔴 Histoire
+	# 🟢 Histoire
 	"trm_c3_kuro": {
 		"titre": "Arrêter Kuro",
 		"description": "Observe les rondes de Kuro depuis les crêtes, fouille ses 3 caches, puis entre dans le manoir de Kaya et vaincs Kuro dans le grand salon. Il tente de s'enfuir avec la fortune : arrête-le.",
@@ -312,16 +303,6 @@ const DEFINITIONS := {
 		"recompenses_objets": [{"item_id": 12, "quantity": 3}],
 		"etapes": ["Parler à Kaya après le boss Kuro", "Elle révèle les écoles clandestines", "Fortune restituée aux écoles"],
 	},
-	"c3_veillee": {
-		"titre": "La veillée du village",
-		"description": "Monte sur les crêtes du village, observe 3 positions de surveillance de Kuro avec la longue-vue, signale les rondes aux gardes.",
-		"type": "exploration",
-		"categorie": "annexe",
-		"objectif": 3,
-		"recompense_xp": 350, "recompense_berry": 560,
-		"recompenses_objets": [{"item_id": 12, "quantity": 3}],
-		"etapes": ["Monter sur les crêtes", "Observer 3 positions avec la longue-vue", "Signaler aux gardes du village"],
-	},
 	"c3_caches": {
 		"titre": "Les planques de Kuro",
 		"description": "Fouille les 3 caches de Kuro (lisière est, source, vieux moulin). Trouve plans d'assassinat, armes, liste de noms dénoncés au Gouvernement.",
@@ -333,7 +314,7 @@ const DEFINITIONS := {
 		"etapes": ["Lisière est → plan d'assassinat", "Source → armes", "Vieux moulin → liste de dénonciations", "Rapporter les preuves à Kaya"],
 	},
 
-	# 🟢 Zone
+	# 🟡 Zone
 	"syrup_herbes": {
 		"titre": "Herbes médicinales",
 		"description": "Cueillir 5 herbes dans la forêt de Sirop.",
@@ -354,7 +335,7 @@ const DEFINITIONS := {
 	},
 	"syrup_loups": {
 		"titre": "Loups des crêtes",
-		"description": "Tuer 3 loups sur les crêtes de Sirop.",
+		"description": "Clique sur les crêtes de la Baie pour affronter les 3 loups en même temps.",
 		"type": "combat",
 		"categorie": "zone",
 		"objectif": 3,
@@ -366,16 +347,16 @@ const DEFINITIONS := {
 	# CHAPITRE 4 — BARATIE
 	# ============================================================
 
-	# 🔴 Histoire
+	# 🟢 Histoire
 	"trm_c4_krieg": {
 		"titre": "La revanche de Krieg",
-		"description": "La flotte de Don Krieg assiège le Baratie. Parle à Zeff, défends les pontons est (4 hommes), puis vaincs Don Krieg sur l'esplanade.",
+		"description": "La flotte de Don Krieg assiège le Baratie. Parle à Zeff, défends les pontons contre trois hommes de Krieg, puis vaincs Don Krieg sur l'esplanade.",
 		"type": "boss",
 		"categorie": "histoire",
 		"objectif": 4,
 		"recompense_xp": 600, "recompense_berry": 1000,
 		"recompenses_objets": [{"item_id": 866, "quantity": 2}],
-		"etapes": ["Arriée au Baratie → flotte de Krieg", "Parler à Zeff", "Défendre les pontons est (4 hommes)", "Boss : vaincre Don Krieg"],
+		"etapes": ["Arrivée au Baratie → flotte de Krieg", "Parler à Zeff", "Vaincre trois hommes sur les pontons", "Boss : vaincre Don Krieg"],
 	},
 
 	# 🟡 Annexe
@@ -389,27 +370,8 @@ const DEFINITIONS := {
 		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
 		"etapes": ["Parler à Zeff dans la cuisine", "Écouter Johnny et Yosaku", "Accepter leur aide → alliés débloqués"],
 	},
-	"c4_rumeur": {
-		"titre": "La rumeur de Krieg",
-		"description": "Parle à des PNJ du port : rumeur que Don Krieg a été vaincu autrefois et revient se venger du Baratie.",
-		"type": "dialogue",
-		"categorie": "annexe",
-		"objectif": 2,
-		"recompense_xp": 150, "recompense_berry": 250,
-		"recompenses_objets": [],
-		"etapes": ["Parler à un PNJ du port", "Un autre PNJ confirme la rumeur"],
-	},
 
-	# 🟢 Zone
-	"c4_pontons": {
-		"titre": "Hommes de Krieg",
-		"description": "Tuer 4 hommes de Krieg sur les pontons est du Baratie.",
-		"type": "combat",
-		"categorie": "zone",
-		"objectif": 4,
-		"recompense_xp": 400, "recompense_berry": 650,
-		"recompenses_objets": [{"item_id": 2, "quantity": 2}],
-	},
+	# 🟡 Zone
 	"baratie_poissons": {
 		"titre": "Pêche du Baratie",
 		"description": "Pêcher 5 gros poissons autour du restaurant flottant.",
@@ -442,7 +404,7 @@ const DEFINITIONS := {
 	# CHAPITRE 5 — VILLAGE COCO (COCOYASHI)
 	# ============================================================
 
-	# 🔴 Histoire
+	# 🟢 Histoire
 	"c5_nezumi": {
 		"titre": "Nezumi le corrompu",
 		"description": "Des marins saisissent la caisse du village. Suis le capitaine Nezumi jusqu'à son bureau, confronte-le (mandat bidon, il vole pour le Gouvernement), puis vaincs-le.",
@@ -462,7 +424,7 @@ const DEFINITIONS := {
 		"recompense_xp": 950, "recompense_berry": 1600,
 		"recompenses_objets": [{"item_id": 866, "quantity": 2}],
 		"etapes": ["Voir Arlong proclamer le rachat (100M)", "Tuer Hachi, Kuroobi, Chew (mini-boss)", "Entrer dans Arlong Park, monter à la salle des cartes", "Boss : vaincre Arlong avec les villageois levés", "Monter sur le toit → CHOIX : poser emblème ou non", "Si emblème posé → conséquence pirate à Loguetown"],
-		"choix": {"poser_emblement": {"consequence": "pirate_tag_loguetown"}},
+		"choix": {"poser_embleme": {"consequence": "pirate_tag_loguetown"}, "ne_rien_faire": {}},
 	},
 
 	# 🟡 Annexe
@@ -497,7 +459,7 @@ const DEFINITIONS := {
 		"etapes": ["Aller au jardin de mandariniers", "Lire l'inscription sur la tombe", "Protéger le jardin → plant de mandarinier"],
 	},
 
-	# 🟢 Zone
+	# 🟡 Zone
 	"coco_mandarines": {
 		"titre": "Les paniers de Bellemère",
 		"description": "Cueillir 6 mandarines dans le jardin de Bellemère.",
@@ -507,18 +469,9 @@ const DEFINITIONS := {
 		"recompense_xp": 100, "recompense_berry": 180,
 		"recompenses_objets": [{"item_id": 14, "quantity": 6}],
 	},
-	"coco_patrouille": {
-		"titre": "Hommes d'Arlong",
-		"description": "Tuer 4 hommes-poissons qui rackettent les habitants de Cocoyashi.",
-		"type": "combat",
-		"categorie": "zone",
-		"objectif": 4,
-		"recompense_xp": 200, "recompense_berry": 320,
-		"recompenses_objets": [{"item_id": 2, "quantity": 1}, {"item_id": 110, "quantity": 4}],
-	},
 	"coco_requins": {
 		"titre": "Requins de la côte",
-		"description": "Tuer 2 requins près du quai de Cocoyashi.",
+		"description": "Clique sur le quai de Cocoyashi pour affronter les 2 prédateurs en même temps.",
 		"type": "combat",
 		"categorie": "zone",
 		"objectif": 2,
@@ -530,7 +483,7 @@ const DEFINITIONS := {
 	# CHAPITRE 6 — LOGUETOWN
 	# ============================================================
 
-	# 🔴 Histoire
+	# 🟢 Histoire
 	"c6_arrivee": {
 		"titre": "La ville de la Marine",
 		"description": "Arrive au port de Loguetown. Bâtiments Marine reconstruits, reste en ruines. Si emblème posé à Cocoyashi : les gardes reconnaissent le symbole → attaque immédiate, vu comme pirate.",
@@ -588,16 +541,6 @@ const DEFINITIONS := {
 		"recompenses_objets": [{"item_id": 866, "quantity": 1}, {"item_id": 192, "quantity": 3}],
 		"etapes": ["Repérer Mistral sur la grand-place", "Le suivre jusqu'au marché noir", "Voler 3 bordereaux (pickpocket/combat)", "Lire les bordereaux → preuve"],
 	},
-	"c6_smoker": {
-		"titre": "Smoker le incorruptible",
-		"description": "Entre dans le QG Marine, dialogue avec Smoker (il poursuit par devoir, pas par haine). Combat de fuite scénarisé impossible à gagner seul.",
-		"type": "boss",
-		"categorie": "histoire",
-		"objectif": 3,
-		"recompense_xp": 1200, "recompense_berry": 2100,
-		"recompenses_objets": [{"item_id": 866, "quantity": 1}],
-		"etapes": ["Entrer dans le QG Marine", "Dialoguer avec Smoker", "Combat de fuite scénarisé → s'échapper"],
-	},
 	"c6_depart": {
 		"titre": "Cap sur Grand Line",
 		"description": "Retourne au port avec le visa (si payé) ou après la fuite forcée. Embarque sur la Lanterne → cinématique de départ vers Grand Line.",
@@ -652,7 +595,7 @@ const DEFINITIONS := {
 		"debloque_quete": "c3_bibliotheque",
 	},
 
-	# 🟢 Zone
+	# 🟡 Zone
 	"logue_filous": {
 		"titre": "Filous du quai",
 		"description": "Tuer 3 filous qui volent les marchandises du quai de Loguetown.",
@@ -691,7 +634,7 @@ const DEFINITIONS := {
 	},
 	"logue_rats": {
 		"titre": "Rats des égouts",
-		"description": "Tuer 6 rats dans les égouts reconstruits de Loguetown.",
+		"description": "Clique sur les égouts de la Cour des Citernes pour affronter les 6 rats en même temps.",
 		"type": "combat",
 		"categorie": "zone",
 		"objectif": 6,

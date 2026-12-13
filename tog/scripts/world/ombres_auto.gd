@@ -10,8 +10,9 @@ func _ready() -> void:
 	get_tree().node_added.connect(_sur_noeud_ajoute)
 	call_deferred("_installer_ombres", get_tree().current_scene)
 
-func _sur_scene_changee(scene: Node) -> void:
-	call_deferred("_installer_ombres", scene)
+# scene_changed n'émet aucun argument : la scène courante est déjà la nouvelle
+func _sur_scene_changee() -> void:
+	call_deferred("_installer_ombres", get_tree().current_scene)
 
 func _installer_ombres(scene: Node) -> void:
 	if not is_instance_valid(scene) or scene.find_child("player", true, false) == null:

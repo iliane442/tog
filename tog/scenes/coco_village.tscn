@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/pnj_donneur.tscn" id="DonneurQuetes"]
 [ext_resource type="PackedScene" path="res://scenes/lagune_cocoyashi.tscn" id="Lagune"]
 [ext_resource type="Script" path="res://scripts/world/passage_zone.gd" id="Passage"]
+[ext_resource type="Script" path="res://scripts/world/rencontre_cales.gd" id="RencontreCales"]
 [ext_resource type="Texture2D" path="res://assets/world/syrup_village/chaloupe.png" id="Chaloupe"]
 [ext_resource type="PackedScene" path="res://scenes/ennemy.tscn" id="Ennemi"]
 [ext_resource type="PackedScene" path="res://scenes/pnj_capitaine_baratie.tscn" id="FerryBaratie"]
@@ -48,6 +49,27 @@ Vector2(6624.000, 2272.000): "Passerelle de la lagune",
 Vector2(7272.000, 664.000): "Entrée d’Arlong Park",
 Vector2(9507.200, 1244.800): "Rive de l’Est"
 })
+
+[node name="RencontreRequinsCote" type="Node2D" parent="."]
+position = Vector2(6368, 3744)
+script = ExtResource("RencontreCales")
+mob_id = 5
+groupe = "meute_cote"
+quetes = Array[String](["coco_requins"])
+nombre = 2
+pv_max = 90
+degats = 12
+etiquette = "Quai de Cocoyashi"
+
+[node name="Etiquette" type="Label" parent="RencontreRequinsCote"]
+position = Vector2(-90, -124)
+size = Vector2(180, 28)
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.95, 0.75, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_constants/outline_size = 7
+text = "Quai de Cocoyashi"
+horizontal_alignment = 1
 
 [node name="DepuisBaratie" type="Marker2D" parent="Arrivees"]
 position = Vector2(6304.000, 3424.000)
@@ -386,7 +408,7 @@ degats_attaque = 24
 portee_attaque = 1
 pm_max = 3
 mob_id = 0
-quetes_a_progresser = Array[String](["coco_patrouille", "trm_c4_arlong"])
+quetes_a_progresser = Array[String](["trm_c4_arlong"])
 niveau_personnalise = 21
 groupe = "patrouille_arlong"
 texture_personnalisee = ExtResource("sprite_ile_hachi")
@@ -399,7 +421,7 @@ degats_attaque = 26
 portee_attaque = 2
 pm_max = 3
 mob_id = 0
-quetes_a_progresser = Array[String](["coco_patrouille", "trm_c4_arlong"])
+quetes_a_progresser = Array[String](["trm_c4_arlong"])
 niveau_personnalise = 22
 groupe = "patrouille_arlong"
 texture_personnalisee = ExtResource("sprite_ile_kuroobi")
@@ -412,7 +434,7 @@ degats_attaque = 27
 portee_attaque = 2
 pm_max = 3
 mob_id = 0
-quetes_a_progresser = Array[String](["coco_patrouille", "trm_c4_arlong"])
+quetes_a_progresser = Array[String](["trm_c4_arlong"])
 niveau_personnalise = 23
 groupe = "patrouille_arlong"
 texture_personnalisee = ExtResource("sprite_ile_chew")
@@ -475,7 +497,7 @@ text = "Entrer dans Arlong Park"
 
 [node name="LeonieDeLaVigie" parent="." instance=ExtResource("DonneurQuetes")]
 position = Vector2(5856, 3296)
-chain_quetes = Array[String](["c5_nezumi", "trm_c4_arlong", "coco_patrouille", "coco_requins", "trm_c4_compteuse"])
+chain_quetes = Array[String](["c5_nezumi", "trm_c4_arlong", "coco_requins", "trm_c4_compteuse"])
 nom_affiche = "Léonie, la vigie"
 paroles = "Je surveille la côte et la grille d'Arlong Park. Si tu as des nouvelles des patrouilles, je suis ici."
 apparence = "humaine_duelliste"

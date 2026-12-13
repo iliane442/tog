@@ -15,12 +15,16 @@ const ENNEMI := preload("res://scenes/ennemy.tscn")
 @export var nombre := 5
 @export var pv_max := 30
 @export var degats := 4
+@export var etiquette := "Cales du bateau"
 
 var _rats: Array = []
 var _nettoyage_connecte := false
 
 func _ready() -> void:
 	add_to_group("entites_minicarte")
+	var label := get_node_or_null("Etiquette")
+	if label != null:
+		label.text = etiquette
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
@@ -84,5 +88,10 @@ func _nettoyer_rats(_victoire: bool) -> void:
 	_rats.clear()
 
 func repere_minicarte() -> Dictionary:
-	return {"categorie": "rencontres", "nom": "Bateau des cales",
-		"role": "Affronter les %d rats des cales en un seul combat" % nombre}
+	var scene := get_tree().current_scene.scene_file_path.get_file().get_basename()
+	for id in quetes:
+		if QuestManager.action_valide(id, "combat", scene):
+			return {"categorie": "objectif", "quete": id, "nom": etiquette,
+				"role": str(QuestManager.get_quest(id)["titre"])}
+	return {"categorie": "rencontres", "nom": etiquette,
+		"role": "Affronter les %d rats en un seul combat" % nombre}

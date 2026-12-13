@@ -152,10 +152,18 @@ func repere_minicarte() -> Dictionary:
 	# un ennemi qui fait progresser une quête en cours est l'objectif
 	# à atteindre : il passe devant la simple rencontre (sauf si la
 	# quête est déjà prête à être rendue ailleurs)
+	var objectif := ""
 	for quest_id in quetes_a_progresser:
-		if QuestManager.action_valide(quest_id, "combat", get_tree().current_scene.scene_file_path.get_file().get_basename(), str(name)):
-			return {"categorie": "objectif", "nom": nom,
-				"role": "Vaincre · " + str(QuestManager.quetes[quest_id]["titre"])}
+		if not QuestManager.action_valide(quest_id, "combat", get_tree().current_scene.scene_file_path.get_file().get_basename(), str(name)):
+			continue
+		if QuestManager.est_quete_histoire(quest_id):
+			objectif = quest_id
+			break
+		if objectif.is_empty():
+			objectif = quest_id
+	if not objectif.is_empty():
+		return {"categorie": "objectif", "quete": objectif, "nom": nom,
+			"role": "Vaincre · " + str(QuestManager.quetes[objectif]["titre"])}
 	return {"categorie": "ennemis", "nom": nom, "role": "Rencontre"}
 
 # survol : surligne l'ennemi, ou tout son camp s'il porte une étiquette

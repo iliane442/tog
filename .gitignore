@@ -7,7 +7,7 @@
 /temporaire
 /maquettes
 /ia
-
+/apercus
 # Tests locaux (non versionnés)
 /tog/tests/verifier_tout.sh
 /tog/tests/lancer_test_combat.sh
@@ -22,3 +22,11 @@
 /tog/tests/test_hotel_ventes.*
 /tog/tests/test_touches.*
 /tog/tests/test_fonctionnalites.*
+/TRAME.md
+/TRAME_REVOLUTION.md
+/ACTE1_EAST_BLUE.md
+/SYSTEME_PRIME_REPUTATION.md
+/tog/addons/godot-sqlite/bin/libgodot-cpp.ios.*
+/tog/addons/godot-sqlite/bin/libgdsqlite.ios.*
+/tog/addons/godot-sqlite/bin/libgdsqlite.android.*
+/tog/addons/godot-sqlite/bin/libgdsqlite.web.*

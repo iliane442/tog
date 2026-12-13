@@ -7,6 +7,26 @@ const QUETES_REVOLUTION := preload("res://scripts/world/quetes_revolution.gd")
 const PARCOURS := preload("res://scripts/world/parcours_quetes.gd")
 const VERSION_PARCOURS := 1
 const ILES_QUETES := preload("res://scripts/world/iles_quetes.gd")
+const COULEUR_HISTOIRE := Color("#8ce99a")
+const COULEUR_SECONDAIRE := Color("#ffda74")
+const LIBELLE_HISTOIRE := "Quêtes d’histoire"
+const LIBELLE_SECONDAIRE := "Quêtes secondaires"
+
+# Une étape est indiquée quand l'ancienne quête ne couvrait qu'une partie du parcours.
+const QUETES_FUSIONNEES := {
+	"c2_patrouille": {"quete": "orange_baggy", "etape": 0},
+	"trm_c3_kaya": {"quete": "trm_c3_kuro", "etape": 0},
+	"c3_veillee": {"quete": "trm_c3_kuro", "etape": 0},
+	"trm_c3_atelier": {"quete": "c3_caches"},
+	"trm_c4_baratie": {"quete": "c4_zeff"},
+	"c4_rumeur": {"quete": "c4_zeff"},
+	"c4_pontons": {"quete": "trm_c4_krieg", "etape": 0},
+	"coco_patrouille": {"quete": "trm_c4_arlong", "etape": 0},
+	"trm_c5b_comptoir": {"quete": "c6_mistral", "etape": 0},
+	"trm_c5b_fourgant": {"quete": "c6_mistral", "etape": 1},
+	"trm_c5b_visa": {"quete": "c6_passage_payer"},
+	"c6_smoker": {"quete": "c6_passage_forcer", "etape": 1},
+}
 
 # Catalogue issu de la trame et des objectifs présents sur les cartes.
 var quetes: Dictionary = {}
@@ -15,6 +35,7 @@ var quetes: Dictionary = {}
 #   etape       : index de l'étape courante (0-based)
 #   progression : progression dans l'étape courante
 #   sources     : objectifs uniques déjà visités pour l'étape courante
+#   etapes_reprises : étapes déjà accomplies dans une quête fusionnée
 var quetes_actives: Dictionary = {}
 var quetes_terminees: Dictionary = {}  # id -> true (persisté, impossible de refaire)
 
@@ -30,7 +51,7 @@ func _ready() -> void:
 		var parcours: Dictionary = PARCOURS.DEFINITIONS[id]
 		var definition: Dictionary = quetes.get(id, {})
 		if definition.is_empty():
-			definition = {"titre": parcours["titre"], "categorie": "zone",
+			definition = {"titre": parcours["titre"], "categorie": parcours.get("categorie", "zone"),
 				"recompense_xp": 80, "recompense_berry": 130, "recompenses_objets": []}
 		var textes: Array[String] = []
 		var nombres: Array[int] = []
@@ -47,14 +68,6 @@ func _ready() -> void:
 				break
 		quetes[id] = definition
 	charger_quetes()
-	_nettoyer_actives_orphelines()
-
-# une quête en cours dans une ancienne sauvegarde mais absente de la
-# trame révolutionnaire est abandonnée (ex. quêtes génériques de la base)
-func _nettoyer_actives_orphelines() -> void:
-	for id in quetes_actives.keys():
-		if not quetes.has(id):
-			quetes_actives.erase(id)
 
 # île où se déroule la quête ("" si inconnue) — affichée dans le menu
 func ile_de(id: String) -> String:
@@ -63,6 +76,14 @@ func ile_de(id: String) -> String:
 
 func get_quest(id: String) -> Dictionary:
 	return quetes.get(id, {})
+
+func est_quete_histoire(id: String) -> bool:
+	return get_quest(id).get("categorie") == "histoire"
+
+func couleur_quete(id: String, fond_clair := false) -> Color:
+	if est_quete_histoire(id):
+		return Color("#245d35") if fond_clair else COULEUR_HISTOIRE
+	return Color("#775100") if fond_clair else COULEUR_SECONDAIRE
 
 func etape_en_cours(id: String) -> Dictionary:
 	var etapes: Array = PARCOURS.DEFINITIONS.get(id, {}).get("etapes", [])
@@ -101,8 +122,8 @@ func signaler_arrivee(scene: String) -> void:
 	for id: String in quetes_actives.keys():
 		progresser_action(id, "arrivee", scene)
 
-func action_au_repere(id: String, action: String, scene: String, source: String) -> String:
-	if not action_valide(id, action, scene):
+func action_au_repere(id: String, action: String, scene: String, source: String, cible := "") -> String:
+	if not action_valide(id, action, scene, cible):
 		return ""
 	var etape := etape_en_cours(id)
 	if action == "paiement":
@@ -116,7 +137,7 @@ func action_au_repere(id: String, action: String, scene: String, source: String)
 		if int(Inventaire.objets.get(objet, 0)) < quantite:
 			return "Il te faut %d × %s." % [quantite, Inventaire.nom_objet(objet)]
 		Inventaire.retirer_objet(objet, quantite)
-	progresser_action(id, action, scene, "", source)
+	progresser_action(id, action, scene, cible, source)
 	return ""
 
 # --- structure multi-étapes -------------------------------------------------
@@ -216,10 +237,8 @@ func progresser(id: String, source: String = "") -> void:
 
 	if prog >= obj:
 		# étape validée → passer à la suivante
-		entry["progression"] = 0
-		entry["sources"] = []
-		entry["etape"] = etape + 1
-		quete_etape_changee.emit(id, etape + 1)
+		_avancer_etape(entry)
+		quete_etape_changee.emit(id, int(entry["etape"]))
 	else:
 		quete_progressee.emit(id)
 
@@ -338,24 +357,109 @@ func charger_quetes() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(chemin_quetes_actif) != OK:
 		return
-	var actives = cfg.get_value("quetes", "actives", {})
-	if actives is Dictionary:
-		for id in actives:
-			var val = actives[id]
-			if val is Dictionary and int(val.get("version", 0)) == VERSION_PARCOURS:
-				quetes_actives[str(id)] = val
-			elif quetes.has(str(id)):
-				# Les anciennes étapes utilisaient des déclencheurs différents.
-				var progression := _nouvelle_progression()
-				var etapes: Array = PARCOURS.DEFINITIONS[str(id)]["etapes"]
-				if etapes.size() == 1 and str(etapes[0]["action"]) in ["combat", "recolte"]:
-					var ancien := int(val) if val is int else int(val.get("progression", 0))
-					if val is Dictionary and int(val.get("etape", 0)) >= 1:
-						progression["etape"] = 1
-					else:
-						progression["progression"] = clampi(ancien, 0, int(etapes[0]["nombre"]) - 1)
-				quetes_actives[str(id)] = progression
+	var sauvegarde: Variant = cfg.get_value("quetes", "actives", {})
+	var actives: Dictionary = sauvegarde if sauvegarde is Dictionary else {}
+	for cle in actives:
+		var id := str(cle)
+		if not quetes.has(id):
+			continue
+		var val: Variant = actives[cle]
+		if val is Dictionary and int(val.get("version", 0)) == VERSION_PARCOURS:
+			var etape := int(val.get("etape", 0))
+			if etape < nombre_etapes(id) and _compteur_sauvegarde(val) >= objectif_etape(id, etape):
+				_avancer_etape(val)
+			quetes_actives[id] = val
+			continue
+		# Les anciennes étapes utilisaient des déclencheurs différents.
+		var progression := _nouvelle_progression()
+		var etapes: Array = PARCOURS.DEFINITIONS[id]["etapes"]
+		if etapes.size() == 1 and str(etapes[0]["action"]) in ["combat", "recolte"]:
+			if val is Dictionary and int(val.get("etape", 0)) >= 1:
+				progression["etape"] = 1
+			else:
+				progression["progression"] = clampi(_compteur_sauvegarde(val), 0, int(etapes[0]["nombre"]) - 1)
+		quetes_actives[id] = progression
 	var terminees = cfg.get_value("quetes", "terminees", [])
 	if terminees is Array:
 		for id in terminees:
 			quetes_terminees[str(id)] = true
+	_reprendre_quetes_fusionnees(actives)
+
+func _compteur_sauvegarde(progression: Variant) -> int:
+	if progression is Dictionary:
+		return int(progression.get("progression", 0))
+	return int(progression) if progression is int else 0
+
+func _avancer_etape(progression: Dictionary) -> void:
+	progression["etape"] = int(progression.get("etape", 0)) + 1
+	progression["progression"] = 0
+	progression["sources"] = []
+	_sauter_etapes_reprises(progression)
+
+func _reprendre_quetes_fusionnees(actives: Dictionary) -> void:
+	var etapes_rendues := {}
+	var modifie := false
+	for ancienne: String in QUETES_FUSIONNEES:
+		var terminee := quetes_terminees.erase(ancienne)
+		if not terminee and not actives.has(ancienne):
+			continue
+		modifie = true
+		var fusion: Dictionary = QUETES_FUSIONNEES[ancienne]
+		var id: String = fusion["quete"]
+		if est_deja_terminee(id):
+			continue
+		if terminee and not fusion.has("etape"):
+			quetes_terminees[id] = true
+			continue
+
+		var etape: int = fusion.get("etape", 0)
+		var progression: Dictionary = quetes_actives.get_or_add(id, _nouvelle_progression())
+		var ancienne_progression: Variant = actives.get(ancienne, {})
+		var objectif := objectif_etape(id, etape)
+		var compteur := _compteur_sauvegarde(ancienne_progression)
+		var sources: Array = []
+		if ancienne_progression is Dictionary:
+			sources = ancienne_progression.get("sources", [])
+			if int(ancienne_progression.get("etape", 0)) >= 1:
+				compteur = objectif
+		if etape == int(progression["etape"]):
+			var sources_reprises: Array = progression.get_or_add("sources", [])
+			for source in sources:
+				if source not in sources_reprises:
+					sources_reprises.append(source)
+			compteur = maxi(compteur, maxi(int(progression["progression"]), sources_reprises.size()))
+			progression["progression"] = mini(compteur, objectif)
+		if terminee or compteur >= objectif:
+			var reprises: Array = progression.get_or_add("etapes_reprises", [])
+			if etape not in reprises:
+				reprises.append(etape)
+		if terminee:
+			var rendues: Array = etapes_rendues.get_or_add(id, [])
+			if etape not in rendues:
+				rendues.append(etape)
+
+	for id in etapes_rendues:
+		if etapes_rendues[id].size() == nombre_etapes(id):
+			quetes_terminees[id] = true
+	for id in quetes_actives.keys():
+		if est_deja_terminee(id):
+			quetes_actives.erase(id)
+		else:
+			_sauter_etapes_reprises(quetes_actives[id])
+	if modifie:
+		sauvegarder_quetes()
+
+func _sauter_etapes_reprises(progression: Dictionary) -> void:
+	var reprises: Array = progression.get("etapes_reprises", [])
+	var etape := int(progression["etape"])
+	while etape in reprises:
+		etape += 1
+	if etape != int(progression["etape"]):
+		progression["etape"] = etape
+		progression["progression"] = 0
+		progression["sources"] = []
+	for index in reprises.duplicate():
+		if int(index) < etape:
+			reprises.erase(index)
+	if reprises.is_empty():
+		progression.erase("etapes_reprises")

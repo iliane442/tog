@@ -5,6 +5,7 @@ const CLIC_EXPLORATION := preload("res://scripts/world/clic_exploration.gd")
 @export var titre: String
 @export_multiline var description: String
 @export var quete: String
+@export_enum("lecture", "paiement") var action_quete := "lecture"
 @export var objet: String
 @export var quantite := 1
 @export var retour_secondes := 45.0
@@ -15,10 +16,6 @@ const CLIC_EXPLORATION := preload("res://scripts/world/clic_exploration.gd")
 
 var _disponible := true
 const AUTRES_QUETES := {
-	"trm_c3_atelier": ["c3_caches"],
-	"trm_c3_kaya": ["trm_c3_kuro", "c3_veillee"],
-	"trm_c4_baratie": ["c4_zeff", "c4_rumeur"],
-	"trm_c5b_comptoir": ["c6_mistral"],
 	"logue_panneaux": ["c6_reconstruction"],
 	"orange_vivres": ["orange_oranges"],
 }
@@ -35,6 +32,8 @@ func _ready() -> void:
 	var action := "Lire · "
 	if objet != "":
 		action = "Récolter · "
+	elif action_quete == "paiement":
+		action = "Utiliser · "
 	elif interlocuteur:
 		action = "Parler à "
 	etiquette.text = action + titre
@@ -43,10 +42,10 @@ func _ready() -> void:
 func repere_minicarte() -> Dictionary:
 	if not _disponible:
 		return {}
+	var action := action_quete if objet.is_empty() else "recolte"
 	for id: String in _ids_quetes():
-		var action := "lecture" if objet.is_empty() else "recolte"
-		if QuestManager.action_valide(id, action, _scene_actuelle()) or QuestManager.action_valide(id, "choix_point", _scene_actuelle()):
-			return {"categorie": "objectif", "nom": titre,
+		if QuestManager.action_valide(id, action, _scene_actuelle(), str(name)) or QuestManager.action_valide(id, "choix_point", _scene_actuelle()):
+			return {"categorie": "objectif", "quete": id, "nom": titre,
 				"role": str(QuestManager.get_quest(id)["titre"])}
 	if objet == "":
 		return {}
@@ -73,12 +72,22 @@ func _interagir() -> void:
 		return
 	var scene := _scene_actuelle()
 	if objet == "":
+		var dialogue := get_tree().current_scene.get_node("DialogueUI")
 		if QuestManager.action_valide(quete, "choix_point", scene):
 			_ouvrir_choix_quete(quete, scene)
 			return
+		if action_quete == "paiement":
+			var message := description
+			if QuestManager.action_valide(quete, "paiement", scene, str(name)):
+				var refus := QuestManager.action_au_repere(quete, "paiement", scene, "", str(name))
+				message = "Le visa pour Grand Line est accordé." if refus.is_empty() else refus
+			elif QuestManager.est_prete(quete) or QuestManager.est_deja_terminee(quete):
+				message = "Ton visa pour Grand Line est déjà accordé."
+			dialogue.ouvrir_texte(titre, message)
+			return
 		for id: String in _ids_quetes():
 			QuestManager.progresser_action(id, "lecture", scene, str(name), scene + ":" + str(name))
-		get_tree().current_scene.get_node("DialogueUI").ouvrir_texte(titre, description)
+		dialogue.ouvrir_texte(titre, description)
 		return
 	_disponible = false
 	sprite.modulate.a = 0.38
@@ -107,4 +116,4 @@ func _ouvrir_choix_quete(id_quete: String, scene: String) -> void:
 		titre, description,
 		str(libelles.get(b1, b1)), QuestManager.choisir.bind(id_quete, b1, "choix_point", scene),
 		str(libelles.get(b2, b2)) if b2 != "" else "",
-		QuestManager.choisir.bind(id_quete, b2, "choix_point", scene) if b2 != "" else Callable())
+		QuestManager.choisir.bind(id_quete, b2, "choix_point", scene) if b2 != "" else Callable(), id_quete)

@@ -74,11 +74,12 @@ func _clic_sur_pnj(point: Vector2) -> bool:
 	)
 	return zone.has_point(CLIC_EXPLORATION.point_local(self, self, point))
 
-# Détermine la quête à proposer : la première de la chaîne qui n'est ni déjà
-# en cours ni terminée (y compris lors d'une session précédente).
-# Renvoie "" quand il n'y a plus de quête à proposer.
+# Le marqueur d'un PNJ indique en priorité une quête d'histoire disponible.
 func quest_suivante() -> String:
 	var proposables := quetes_proposables()
+	for id: String in proposables:
+		if QuestManager.est_quete_histoire(id):
+			return id
 	return str(proposables[0]) if not proposables.is_empty() else ""
 
 # Toutes les quêtes de la chaîne encore proposables (non faites, disponibles) :
@@ -114,11 +115,11 @@ func repere_minicarte() -> Dictionary:
 	var nom := nom_affiche if not nom_affiche.is_empty() else str(name)
 	var a_valider := quete_a_valider()
 	if not a_valider.is_empty():
-		return {"categorie": "validation", "nom": nom,
+		return {"categorie": "validation", "quete": a_valider, "nom": nom,
 			"role": "À valider · " + str(QuestManager.quetes[a_valider]["titre"])}
 	var quete := quest_suivante()
 	if not quete.is_empty():
-		return {"categorie": "quetes", "nom": nom, "role": str(QuestManager.quetes[quete]["titre"])}
+		return {"categorie": "quetes", "quete": quete, "nom": nom, "role": str(QuestManager.quetes[quete]["titre"])}
 	return {"categorie": "pnj", "nom": nom, "role": "Dialogue"}
 
 func ouvrir_dialogue() -> void:
@@ -162,4 +163,4 @@ func _ouvrir_choix_quete(id_quete: String, scene: String) -> void:
 		str(quest.get("titre", nom_affiche)), str(quest.get("description", "")),
 		str(libelles.get(b1, b1)), QuestManager.choisir.bind(id_quete, b1, "choix_pnj", scene),
 		str(libelles.get(b2, b2)) if b2 != "" else "",
-		QuestManager.choisir.bind(id_quete, b2, "choix_pnj", scene) if b2 != "" else Callable())
+		QuestManager.choisir.bind(id_quete, b2, "choix_pnj", scene) if b2 != "" else Callable(), id_quete)
