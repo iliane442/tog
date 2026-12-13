@@ -10,6 +10,10 @@
 
 name: Launcher EXE (test)
 
+# contents: write est requis pour publier une release avec le GITHUB_TOKEN.
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
